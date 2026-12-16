@@ -1,0 +1,501 @@
+local okRun, errRun = pcall(function()
+if not game:IsLoaded() then game.Loaded:Wait() end
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UIS = game:GetService("UserInputService")
+local HttpService = game:GetService("HttpService")
+local StarterGui = game:GetService("StarterGui")
+
+local LP = Players.LocalPlayer
+while not LP do task.wait(0.2) LP = Players.LocalPlayer end
+
+local env = _G
+if type(getgenv) == "function" then
+    local okE, g = pcall(getgenv)
+    if okE and type(g) == "table" then env = g end
+end
+local isHop = (env.CS_HOP == true) or (_G.CS_HOP == true)
+env.CS_HOP = false
+_G.CS_HOP = false
+
+local GUI_NAME = "ChillStore_OrderHUD"
+local WH_FILE = "ChillStore_WH.txt"
+local SAVE_FILE = "ChillStore_Don_" .. tostring(LP.Name) .. ".json"
+local AUTO_FILE = "chillstore_hud.lua"
+
+local function note(t, m)
+    pcall(function() StarterGui:SetCore("SendNotification", { Title = tostring(t), Text = tostring(m), Duration = 5 }) end)
+end
+
+local function trim(v)
+    local s = tostring(v or "")
+    s = string.gsub(s, "^%s+", "")
+    s = string.gsub(s, "%s+$", "")
+    return s
+end
+
+local function parseBeli(raw)
+    local s = string.lower(tostring(raw or ""))
+    s = string.gsub(s, "beli", "")
+    s = string.gsub(s, "vnd", "")
+    s = string.gsub(s, "%s+", "")
+    if s == "" then return 0 end
+    local numPart, suf = string.match(s, "^([%d%.,]+)([kmb])$")
+    if numPart and suf then
+        local cNum = string.gsub(numPart, ",", ".")
+        local val = tonumber(cNum)
+        if not val then return 0 end
+        if suf == "k" then return math.floor(val * 1000) end
+        if suf == "m" then return math.floor(val * 1000000) end
+        if suf == "b" then return math.floor(val * 1000000000) end
+    end
+    local digits = string.gsub(s, "[^%d]", "")
+    return tonumber(digits) or 0
+end
+
+local function fmtNum(n)
+    n = tonumber(n)
+    if not n then return "..." end
+    if n >= 1e9 then local s = string.format("%.2fB", n / 1e9); s = string.gsub(s, "%.00B$", "B"); return s end
+    if n >= 1e6 then local s = string.format("%.2fM", n / 1e6); s = string.gsub(s, "%.00M$", "M"); return s end
+    if n >= 1e3 then local s = string.format("%.1fk", n / 1e3); s = string.gsub(s, "%.0k$", "k"); return s end
+    return tostring(math.floor(n))
+end
+
+local function fmtDot(n)
+    local s = tostring(math.floor(tonumber(n) or 0))
+    while true do
+        local ns, k = string.gsub(s, "^(-?%d+)(%d%d%d)", "%1.%2")
+        s = ns
+        if k == 0 then break end
+    end
+    return s
+end
+
+local function fmtTime(sec)
+    sec = math.max(0, math.floor(sec))
+    return string.format("%02d:%02d:%02d", math.floor(sec / 3600), math.floor((sec % 3600) / 60), sec % 60)
+end
+
+local ordTxt, disTxt, whUrl, beliRaw = "", "", "", ""
+local tgBeli, sentBeli, startTs, isClosed = 0, false, os.time(), false
+
+pcall(function()
+    if type(isfile) == "function" and type(readfile) == "function" then
+        if isfile(WH_FILE) then whUrl = trim(readfile(WH_FILE)) end
+        if isfile(SAVE_FILE) then
+            local raw = readfile(SAVE_FILE)
+            if type(raw) == "string" and #raw > 2 then
+                local d = HttpService:JSONDecode(raw)
+                if type(d) == "table" then
+                    ordTxt = tostring(d.o or "")
+                    disTxt = tostring(d.d or "")
+                    if type(d.w) == "string" and d.w ~= "" then whUrl = d.w end
+                    beliRaw = tostring(d.br or "")
+                    tgBeli = tonumber(d.tb) or parseBeli(beliRaw)
+                    sentBeli = (d.sb == true)
+                    if tonumber(d.ts) then startTs = tonumber(d.ts) end
+                    isClosed = (d.cl == true)
+                end
+            end
+        end
+    end
+end)
+if isHop and isClosed then return end
+
+local function saveAll()
+    pcall(function()
+        if type(writefile) == "function" then
+            if whUrl ~= "" then writefile(WH_FILE, whUrl) end
+            writefile(SAVE_FILE, HttpService:JSONEncode({o = ordTxt, d = disTxt, w = whUrl, br = beliRaw, tb = tgBeli, sb = sentBeli, ts = startTs, cl = isClosed}))
+        end
+    end)
+end
+if (not isHop) and isClosed then isClosed = false; saveAll() end
+
+local function sendWH(url, title, desc, col, ping)
+    local u = trim(url)
+    if u == "" or not string.find(u, "^https?://") then return false, "Link Webhook sai!" end
+    local req = (type(http_request) == "function" and http_request)
+        or (type(request) == "function" and request)
+        or (type(syn) == "table" and type(syn.request) == "function" and syn.request)
+        or (type(fluxus) == "table" and type(fluxus.request) == "function" and fluxus.request)
+        or (type(http) == "table" and type(http.request) == "function" and http.request)
+    if not req then return false, "Executor ko ho tro HTTP!" end
+    local body = HttpService:JSONEncode({
+        username = "Chill Store HUD",
+        content = ping or "",
+        embeds = { { title = title, description = desc, color = col or 65433, footer = { text = "Acc: " .. tostring(LP.Name) } } }
+    })
+    local ok, res = pcall(req, { Url = u, Method = "POST", Headers = { ["Content-Type"] = "application/json" }, Body = body })
+    if not ok then return false, tostring(res) end
+    if type(res) == "table" and res.StatusCode and (res.StatusCode < 200 or res.StatusCode >= 300) then
+        return false, "HTTP " .. tostring(res.StatusCode)
+    end
+    return true, "OK"
+end
+
+local function getStats()
+    local lv, beli, frag = nil, nil, nil
+    local dt = LP:FindFirstChild("Data")
+    if dt then
+        local a = dt:FindFirstChild("Level")
+        local b = dt:FindFirstChild("Beli")
+        local c = dt:FindFirstChild("Fragments")
+        if a then lv = tonumber(a.Value) end
+        if b then beli = tonumber(b.Value) end
+        if c then frag = tonumber(c.Value) end
+    end
+    local ls = LP:FindFirstChild("leaderstats")
+    if ls then
+        if not lv then local a = ls:FindFirstChild("Level") or ls:FindFirstChild("Lv"); if a then lv = tonumber(a.Value) end end
+        if not beli then local b = ls:FindFirstChild("Beli") or ls:FindFirstChild("Money"); if b then beli = tonumber(b.Value) end end
+        if not frag then local c = ls:FindFirstChild("Fragments") or ls:FindFirstChild("F"); if c then frag = tonumber(c.Value) end end
+    end
+    return lv, beli, frag
+end
+
+pcall(function() if type(gethui) == "function" then local h = gethui(); if h and h:FindFirstChild(GUI_NAME) then h[GUI_NAME]:Destroy() end end end)
+pcall(function() local cg = game:GetService("CoreGui"); if cg and cg:FindFirstChild(GUI_NAME) then cg[GUI_NAME]:Destroy() end end)
+pcall(function() local pg = LP:FindFirstChild("PlayerGui"); if pg and pg:FindFirstChild(GUI_NAME) then pg[GUI_NAME]:Destroy() end end)
+
+local gui = Instance.new("ScreenGui")
+gui.Name = GUI_NAME
+gui.ResetOnSpawn = false
+gui.IgnoreGuiInset = true
+gui.DisplayOrder = 999999
+
+local attached = false
+if type(gethui) == "function" then
+    local okH, h = pcall(gethui)
+    if okH and h then attached = pcall(function() gui.Parent = h end) end
+end
+if not attached then attached = pcall(function() gui.Parent = game:GetService("CoreGui") end) end
+if not attached then gui.Parent = LP:WaitForChild("PlayerGui") end
+
+local function cr(o, r) local c = Instance.new("UICorner"); c.CornerRadius = UDim.new(0, r); c.Parent = o end
+local function st(o, col, th) local s = Instance.new("UIStroke"); s.Color = col; s.Thickness = th or 1.4; s.Parent = o end
+local function mkDrag(h, tgt)
+    local drag, ds, sp = false, nil, nil
+    h.InputBegan:Connect(function(i)
+        if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then
+            drag, ds, sp = true, i.Position, tgt.Position
+            i.Changed:Connect(function() if i.UserInputState == Enum.UserInputState.End then drag = false end end)
+        end
+    end)
+    UIS.InputChanged:Connect(function(i)
+        if drag and (i.UserInputType == Enum.UserInputType.MouseMovement or i.UserInputType == Enum.UserInputType.Touch) then
+            local d = i.Position - ds
+            tgt.Position = UDim2.new(sp.X.Scale, sp.X.Offset + d.X, sp.Y.Scale, sp.Y.Offset + d.Y)
+        end
+    end)
+end
+
+local avUrl = "rbxthumb://type=AvatarHeadShot&id=" .. tostring(LP.UserId) .. "&w=150&h=150"
+
+local pop = Instance.new("Frame")
+pop.AnchorPoint = Vector2.new(0.5, 0)
+pop.Position = UDim2.new(0.5, 0, 0, 12)
+pop.Size = UDim2.new(0, 420, 0, 206)
+pop.BackgroundColor3 = Color3.fromRGB(20, 22, 28)
+pop.BorderSizePixel = 0
+pop.Parent = gui
+cr(pop, 12); st(pop, Color3.fromRGB(0, 230, 180), 1.5)
+
+local pHead = Instance.new("Frame")
+pHead.Size = UDim2.new(1, 0, 0, 32)
+pHead.BackgroundColor3 = Color3.fromRGB(28, 32, 42)
+pHead.BorderSizePixel = 0
+pHead.Parent = pop
+cr(pHead, 12)
+
+local pAv = Instance.new("ImageLabel")
+pAv.Size = UDim2.new(0, 22, 0, 22)
+pAv.Position = UDim2.new(0, 8, 0.5, -11)
+pAv.BackgroundColor3 = Color3.fromRGB(40, 45, 58)
+pAv.Image = avUrl
+pAv.Parent = pHead
+cr(pAv, 11)
+
+local pTitle = Instance.new("TextLabel")
+pTitle.Size = UDim2.new(1, -68, 1, 0)
+pTitle.Position = UDim2.new(0, 36, 0, 0)
+pTitle.BackgroundTransparency = 1
+pTitle.Text = "CHILL STORE - " .. tostring(LP.Name)
+pTitle.TextColor3 = Color3.fromRGB(0, 255, 200)
+pTitle.Font = Enum.Font.GothamBold
+pTitle.TextSize = 12
+pTitle.TextXAlignment = Enum.TextXAlignment.Left
+pTitle.TextTruncate = Enum.TextTruncate.AtEnd
+pTitle.Parent = pHead
+
+local pClose = Instance.new("TextButton")
+pClose.Size = UDim2.new(0, 22, 0, 22)
+pClose.Position = UDim2.new(1, -28, 0.5, -11)
+pClose.BackgroundColor3 = Color3.fromRGB(210, 55, 65)
+pClose.Text = "X"
+pClose.TextColor3 = Color3.fromRGB(255, 255, 255)
+pClose.Font = Enum.Font.GothamBold
+pClose.TextSize = 11
+pClose.Parent = pHead
+cr(pClose, 6)
+
+local pStat = Instance.new("TextLabel")
+pStat.Size = UDim2.new(1, -20, 0, 16)
+pStat.Position = UDim2.new(0, 10, 0, 36)
+pStat.BackgroundTransparency = 1
+pStat.Text = "Lv:... | Beli:... | F:... | -- FPS"
+pStat.TextColor3 = Color3.fromRGB(160, 225, 255)
+pStat.Font = Enum.Font.GothamBold
+pStat.TextSize = 11
+pStat.TextXAlignment = Enum.TextXAlignment.Left
+pStat.Parent = pop
+
+local function mkIn(xs, xo, y, lbl, ph, val)
+    local lb = Instance.new("TextLabel")
+    lb.Size = UDim2.new(0.5, -14, 0, 15)
+    lb.Position = UDim2.new(xs, xo, 0, y)
+    lb.BackgroundTransparency = 1
+    lb.Text = lbl
+    lb.TextColor3 = Color3.fromRGB(220, 225, 235)
+    lb.Font = Enum.Font.GothamBold
+    lb.TextSize = 11
+    lb.TextXAlignment = Enum.TextXAlignment.Left
+    lb.TextTruncate = Enum.TextTruncate.AtEnd
+    lb.Parent = pop
+    local bx = Instance.new("TextBox")
+    bx.Size = UDim2.new(0.5, -14, 0, 30)
+    bx.Position = UDim2.new(xs, xo, 0, y + 16)
+    bx.BackgroundColor3 = Color3.fromRGB(32, 36, 46)
+    bx.TextColor3 = Color3.fromRGB(255, 255, 255)
+    bx.PlaceholderText = ph
+    bx.PlaceholderColor3 = Color3.fromRGB(130, 140, 160)
+    bx.Text = val
+    bx.ClearTextOnFocus = false
+    bx.Font = Enum.Font.Gotham
+    bx.TextSize = 12
+    bx.TextXAlignment = Enum.TextXAlignment.Left
+    bx.ClipsDescendants = true
+    bx.Parent = pop
+    cr(bx, 7)
+    local pd = Instance.new("UIPadding"); pd.PaddingLeft = UDim.new(0, 8); pd.PaddingRight = UDim.new(0, 8); pd.Parent = bx
+    return bx
+end
+
+local oBox = mkIn(0, 10, 56, "1. Noi dung don cay:", "Up V4, CDK A-Z...", ordTxt)
+local dBox = mkIn(0.5, 4, 56, "2. Name Discord khach:", "@tenkhach", disTxt)
+local wBox = mkIn(0, 10, 108, "3. Link Webhook Dis:", "https://discord.com/api/webhooks/...", whUrl)
+local bBox = mkIn(0.5, 4, 108, "4. Beli muc tieu (80.000/80m):", "80m beli hoac 80.000", beliRaw)
+
+local function mkPopBtn(xs, xo, ws, wo, txt, bg, tc)
+    local b = Instance.new("TextButton")
+    b.Size = UDim2.new(ws, wo, 0, 32)
+    b.Position = UDim2.new(xs, xo, 1, -40)
+    b.BackgroundColor3 = bg
+    b.Text = txt
+    b.TextColor3 = tc
+    b.Font = Enum.Font.GothamBold
+    b.TextSize = 11
+    b.Parent = pop
+    cr(b, 8)
+    return b
+end
+
+local okBtn = mkPopBtn(0, 10, 0.48, -12, "Xac Nhan & Ghim", Color3.fromRGB(0, 195, 130), Color3.fromRGB(15, 20, 25))
+local testBtn = mkPopBtn(0.48, 2, 0.30, -6, "Test Webhook", Color3.fromRGB(45, 120, 240), Color3.fromRGB(255, 255, 255))
+local clrBtn = mkPopBtn(0.78, 0, 0.22, -10, "Xoa Don", Color3.fromRGB(60, 65, 80), Color3.fromRGB(255, 255, 255))
+mkDrag(pHead, pop)
+
+local bar = Instance.new("Frame")
+bar.AnchorPoint = Vector2.new(0.5, 0)
+bar.Position = UDim2.new(0.5, 0, 0, 6)
+bar.Size = UDim2.new(0, 435, 0, 68)
+bar.BackgroundColor3 = Color3.fromRGB(15, 18, 24)
+bar.BackgroundTransparency = 0.12
+bar.BorderSizePixel = 0
+bar.Visible = false
+bar.Parent = gui
+cr(bar, 10); st(bar, Color3.fromRGB(0, 230, 180), 1.4)
+
+local avBox = Instance.new("Frame")
+avBox.Size = UDim2.new(0, 50, 0, 50)
+avBox.Position = UDim2.new(0, 8, 0.5, -25)
+avBox.BackgroundColor3 = Color3.fromRGB(28, 32, 42)
+avBox.BorderSizePixel = 0
+avBox.Parent = bar
+cr(avBox, 10); st(avBox, Color3.fromRGB(0, 230, 180), 1.2)
+
+local avImg = Instance.new("ImageLabel")
+avImg.Size = UDim2.new(1, 0, 1, 0)
+avImg.BackgroundTransparency = 1
+avImg.Image = avUrl
+avImg.Parent = avBox
+cr(avImg, 10)
+
+task.spawn(function()
+    local okT, th, rdy = pcall(function() return Players:GetUserThumbnailAsync(LP.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size150x150) end)
+    if okT and rdy and th and th ~= "" then
+        if avImg and avImg.Parent then avImg.Image = th end
+        if pAv and pAv.Parent then pAv.Image = th end
+    end
+end)
+
+local function mkLn(y, col, sz)
+    local l = Instance.new("TextLabel")
+    l.Size = UDim2.new(1, -158, 0, 19)
+    l.Position = UDim2.new(0, 66, 0, y)
+    l.BackgroundTransparency = 1
+    l.Text = ""
+    l.TextColor3 = col
+    l.Font = Enum.Font.GothamBold
+    l.TextSize = sz
+    l.TextXAlignment = Enum.TextXAlignment.Left
+    l.TextTruncate = Enum.TextTruncate.AtEnd
+    l.Parent = bar
+    return l
+end
+local l1 = mkLn(4, Color3.fromRGB(0, 255, 200), 12)
+local l2 = mkLn(24, Color3.fromRGB(255, 235, 130), 12)
+local l3 = mkLn(44, Color3.fromRGB(155, 230, 255), 11)
+
+local function mkBarBtn(x, t, bg)
+    local b = Instance.new("TextButton")
+    b.Size = UDim2.new(0, 26, 0, 22)
+    b.Position = UDim2.new(1, x, 0, 6)
+    b.BackgroundColor3 = bg
+    b.Text = t
+    b.TextColor3 = Color3.fromRGB(255, 255, 255)
+    b.Font = Enum.Font.GothamBold
+    b.TextSize = 10
+    b.Parent = bar
+    cr(b, 6)
+    return b
+end
+local editBtn = mkBarBtn(-86, "Sua", Color3.fromRGB(45, 120, 240))
+local miniBtn = mkBarBtn(-56, "-", Color3.fromRGB(70, 75, 92))
+local xBtn = mkBarBtn(-28, "X", Color3.fromRGB(210, 55, 65))
+
+local fpsLbl = Instance.new("TextLabel")
+fpsLbl.Size = UDim2.new(0, 84, 0, 26)
+fpsLbl.Position = UDim2.new(1, -86, 0, 34)
+fpsLbl.BackgroundColor3 = Color3.fromRGB(26, 30, 40)
+fpsLbl.Text = "-- FPS"
+fpsLbl.TextColor3 = Color3.fromRGB(80, 255, 140)
+fpsLbl.Font = Enum.Font.GothamBold
+fpsLbl.TextSize = 11
+fpsLbl.Parent = bar
+cr(fpsLbl, 6); st(fpsLbl, Color3.fromRGB(60, 70, 90), 1)
+mkDrag(bar, bar)
+
+local mini, fps, fc, fa, busyWh = false, 60, 0, 0, false
+local fpsConn = RunService.RenderStepped:Connect(function(dt)
+    fc = fc + 1; fa = fa + dt
+    if fa >= 0.5 then fps = math.floor((fc / fa) + 0.5); fc = 0; fa = 0 end
+end)
+gui.AncestryChanged:Connect(function(_, p) if not p and fpsConn then pcall(function() fpsConn:Disconnect() end) end end)
+
+local function checkBeli(lvN, bN, fN)
+    if busyWh or sentBeli or tgBeli <= 0 or type(bN) ~= "number" or bN < tgBeli then return end
+    busyWh = true; sentBeli = true; saveAll()
+    local desc = "**Acc:** `" .. tostring(LP.Name) .. "`\n**Khach Dis:** `" .. (disTxt ~= "" and disTxt or "Chua nhap") .. "`\n**Don:** `" .. (ordTxt ~= "" and ordTxt or "Cay Beli") .. "`\n**Beli:** `" .. fmtDot(bN) .. "` (" .. fmtNum(bN) .. ") / `" .. fmtDot(tgBeli) .. "`\n**Lv:** `" .. tostring(lvN and math.floor(lvN) or "...") .. "` | **F:** `" .. fmtNum(fN) .. "` | **Time:** `" .. fmtTime(os.time() - startTs) .. "`"
+    task.spawn(function()
+        if whUrl ~= "" then
+            local okW, msgW = sendWH(whUrl, "DA DU BELI!", desc, 65380, "@everyone Acc **" .. tostring(LP.Name) .. "** da du **" .. fmtNum(tgBeli) .. " Beli**!")
+            note(okW and "Webhook OK" or "Loi Webhook", okW and ("Da bao du " .. fmtNum(tgBeli) .. " Beli!") or tostring(msgW))
+        else
+            note("Da du Beli!", fmtNum(bN) .. "/" .. fmtNum(tgBeli) .. " (Chua dien Webhook)")
+        end
+        busyWh = false
+    end)
+end
+
+local function refresh()
+    local lvN, bN, fN = getStats()
+    local lv, bl, fr = lvN and tostring(math.floor(lvN)) or "...", fmtNum(bN), fmtNum(fN)
+    checkBeli(lvN, bN, fN)
+    local bPart = tgBeli > 0 and (bl .. "/" .. fmtNum(tgBeli) .. (sentBeli and " [DU]" or "")) or bl
+    local dS, oS = disTxt ~= "" and disTxt or "Chua nhap", ordTxt ~= "" and ordTxt or "Chua nhap don"
+    pStat.Text = string.format("Lv:%s | Beli:%s | F:%s | %d FPS", lv, bPart, fr, fps)
+    fpsLbl.Text = tostring(fps) .. " FPS"
+    if fps >= 50 then fpsLbl.TextColor3 = Color3.fromRGB(80, 255, 140)
+    elseif fps >= 30 then fpsLbl.TextColor3 = Color3.fromRGB(255, 220, 90)
+    else fpsLbl.TextColor3 = Color3.fromRGB(255, 95, 95) end
+    if mini then
+        bar.Size = UDim2.new(0, 435, 0, 34)
+        avBox.Size = UDim2.new(0, 22, 0, 22); avBox.Position = UDim2.new(0, 8, 0.5, -11)
+        l1.Position = UDim2.new(0, 36, 0, 7); l1.Size = UDim2.new(1, -126, 0, 20)
+        l1.Text = string.format("Dis:%s | Beli:%s | Lv:%s | %d FPS", dS, bPart, lv, fps)
+        l2.Visible = false; l3.Visible = false; fpsLbl.Visible = false
+        editBtn.Position = UDim2.new(1, -86, 0.5, -11); miniBtn.Position = UDim2.new(1, -56, 0.5, -11); xBtn.Position = UDim2.new(1, -28, 0.5, -11)
+    else
+        bar.Size = UDim2.new(0, 435, 0, 68)
+        avBox.Size = UDim2.new(0, 50, 0, 50); avBox.Position = UDim2.new(0, 8, 0.5, -25)
+        l1.Position = UDim2.new(0, 66, 0, 4); l1.Size = UDim2.new(1, -158, 0, 19)
+        l1.Text = "Acc: " .. tostring(LP.Name) .. " | Dis: " .. dS
+        l2.Text = "Don: " .. oS .. " (" .. fmtTime(os.time() - startTs) .. ")"
+        l3.Text = string.format("Lv: %s | Beli: %s | F: %s", lv, bPart, fr)
+        l2.Visible = true; l3.Visible = true; fpsLbl.Visible = true
+        editBtn.Position = UDim2.new(1, -86, 0, 6); miniBtn.Position = UDim2.new(1, -56, 0, 6); xBtn.Position = UDim2.new(1, -28, 0, 6)
+    end
+end
+
+if isHop and (ordTxt ~= "" or disTxt ~= "" or tgBeli > 0) then pop.Visible = false; bar.Visible = true else pop.Visible = true; bar.Visible = false end
+refresh()
+
+okBtn.MouseButton1Click:Connect(function()
+    local o, d, w, br = trim(oBox.Text), trim(dBox.Text), trim(wBox.Text), trim(bBox.Text)
+    local nt = parseBeli(br)
+    if o ~= ordTxt or d ~= disTxt then startTs = os.time() end
+    if nt ~= tgBeli then sentBeli = false end
+    ordTxt, disTxt, whUrl, beliRaw, tgBeli, isClosed = o, d, w, br, nt, false
+    saveAll()
+    pop.Visible = false; bar.Visible = true
+    refresh()
+    if tgBeli > 0 then note("Da luu Beli", "Se bao Webhook khi dat " .. fmtDot(tgBeli) .. " (" .. fmtNum(tgBeli) .. ")") end
+end)
+
+testBtn.MouseButton1Click:Connect(function()
+    local w, tg = trim(wBox.Text), parseBeli(bBox.Text)
+    testBtn.Text = "Dang gui..."
+    task.spawn(function()
+        local lvN, bN, fN = getStats()
+        local desc = "**Acc:** `" .. tostring(LP.Name) .. "` | **Lv:** `" .. tostring(lvN and math.floor(lvN) or "...") .. "` | **Beli:** `" .. fmtNum(bN) .. "` | **F:** `" .. fmtNum(fN) .. "`\n**Muc tieu:** `" .. (tg > 0 and fmtDot(tg) or "Chua dat") .. "`"
+        local okW, msgW = sendWH(w, "TEST WEBHOOK OK!", desc, 65484, "")
+        if okW then whUrl = w; saveAll(); testBtn.Text = "Test OK!"; note("Test Webhook", "Gui thu thanh cong!") else testBtn.Text = "Loi WH!"; note("Loi Webhook", tostring(msgW)) end
+        task.wait(2)
+        if testBtn and testBtn.Parent then testBtn.Text = "Test Webhook" end
+    end)
+end)
+
+clrBtn.MouseButton1Click:Connect(function() oBox.Text = ""; dBox.Text = ""; bBox.Text = "" end)
+editBtn.MouseButton1Click:Connect(function() oBox.Text = ordTxt; dBox.Text = disTxt; wBox.Text = whUrl; bBox.Text = beliRaw; bar.Visible = false; pop.Visible = true; refresh() end)
+miniBtn.MouseButton1Click:Connect(function() mini = not mini; miniBtn.Text = mini and "+" or "-"; refresh() end)
+pClose.MouseButton1Click:Connect(function() if ordTxt ~= "" or disTxt ~= "" or tgBeli > 0 then pop.Visible = false; bar.Visible = true; refresh() else isClosed = true; saveAll(); gui:Destroy() end end)
+xBtn.MouseButton1Click:Connect(function() isClosed = true; saveAll(); gui:Destroy() end)
+
+task.spawn(function()
+    local qot = (type(queue_on_teleport) == "function" and queue_on_teleport)
+        or (type(queueonteleport) == "function" and queueonteleport)
+        or (type(syn) == "table" and type(syn.queue_on_teleport) == "function" and syn.queue_on_teleport)
+        or (type(fluxus) == "table" and type(fluxus.queue_on_teleport) == "function" and fluxus.queue_on_teleport)
+    if qot and type(isfile) == "function" and isfile(AUTO_FILE) then
+        pcall(qot, 'if type(getgenv)=="function" then getgenv().CS_HOP=true end; _G.CS_HOP=true; local f=loadstring(readfile("' .. AUTO_FILE .. '")); if f then f() end')
+    end
+end)
+
+task.spawn(function()
+    while gui and gui.Parent do refresh(); task.wait(0.5) end
+end)
+end)
+
+if not okRun then
+    warn("[ChillStore HUD Error]:", errRun)
+    pcall(function()
+        local pg = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
+        local eg = Instance.new("ScreenGui"); eg.Name = "CS_Err"; eg.DisplayOrder = 999999; eg.Parent = pg
+        local lb = Instance.new("TextLabel"); lb.Size = UDim2.new(0.9, 0, 0, 60); lb.Position = UDim2.new(0.05, 0, 0, 20)
+        lb.BackgroundColor3 = Color3.fromRGB(180, 30, 30); lb.TextColor3 = Color3.fromRGB(255, 255, 255)
+        lb.TextWrapped = true; lb.TextSize = 13; lb.Font = Enum.Font.GothamBold
+        lb.Text = "LOI SCRIPT: " .. tostring(errRun); lb.Parent = eg
+    end)
+end
