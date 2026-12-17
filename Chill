@@ -28,6 +28,7 @@ local ESP_FILE = "ChillStore_ESP.txt"
 local AIM_FILE = "ChillStore_Aim.txt"
 local V4_FILE = "ChillStore_AutoV4.txt"
 local V4BUY_FILE = "ChillStore_AutoBuyV4.txt"
+local AUTOEX_FILE = "ChillStore_AutoExec.txt"
 local SAVE_FILE = "ChillStore_Don_" .. tostring(LP.Name) .. ".json"
 local AUTO_FILE = "chillstore_hud.lua"
 
@@ -90,7 +91,9 @@ local cfg = {
     startTs = os.time(), closed = false, fixLag = true, espOn = false, aimBody = false, glassMode = 1,
     farmOn = false, farmIsland = "autolv", autoQuest = true, render3D = true,
     farmHeight = 7, weaponType = "Melee", uiScale = 1.0, activeTab = 1,
-    autoV4 = false, autoBuyV4 = false, autoTrial = false, flyFollow = true
+    autoV4 = false, autoBuyV4 = false, autoTrial = false, flyFollow = true, showLogo = true,
+    autoRandomFruit = false, autoStoreFruit = true,
+    autoExec = true, meleeBackFarm = true
 }
 
 pcall(function()
@@ -102,6 +105,7 @@ pcall(function()
         if isfile(AIM_FILE) and trim(readfile(AIM_FILE)) == "1" then cfg.aimBody = true end
         if isfile(V4_FILE) and trim(readfile(V4_FILE)) == "1" then cfg.autoV4 = true end
         if isfile(V4BUY_FILE) and trim(readfile(V4BUY_FILE)) == "1" then cfg.autoBuyV4 = true end
+        if isfile(AUTOEX_FILE) and trim(readfile(AUTOEX_FILE)) == "0" then cfg.autoExec = false end
         if isfile(SAVE_FILE) then
             local raw = readfile(SAVE_FILE)
             if type(raw) == "string" and #raw > 2 then
@@ -126,6 +130,11 @@ pcall(function()
                     if d.abv4 ~= nil then cfg.autoBuyV4 = (d.abv4 == true) end
                     if d.atr ~= nil then cfg.autoTrial = (d.atr == true) end
                     if d.ff ~= nil then cfg.flyFollow = (d.ff == true) end
+                    if d.sl ~= nil then cfg.showLogo = (d.sl == true) end
+                    if d.arf ~= nil then cfg.autoRandomFruit = (d.arf == true) end
+                    if d.asf ~= nil then cfg.autoStoreFruit = (d.asf == true) end
+                    if d.ae ~= nil then cfg.autoExec = (d.ae == true) end
+                    if d.mbf ~= nil then cfg.meleeBackFarm = (d.mbf == true) end
                     if tonumber(d.gm) then cfg.glassMode = math.clamp(math.floor(tonumber(d.gm)), 1, 3) end
                     if d.fo ~= nil then cfg.farmOn = (d.fo == true) end
                     if type(d.fi) == "string" and (d.fi == "autolv" or d.fi == "near" or d.fi == "haunted" or d.fi == "cake" or d.fi == "tiki") then
@@ -149,10 +158,11 @@ local function saveAll()
             writefile(PING_FILE, cfg.ping); writefile(LAG_FILE, cfg.fixLag and "1" or "0")
             writefile(ESP_FILE, cfg.espOn and "1" or "0"); writefile(AIM_FILE, cfg.aimBody and "1" or "0")
             writefile(V4_FILE, cfg.autoV4 and "1" or "0"); writefile(V4BUY_FILE, cfg.autoBuyV4 and "1" or "0")
+            writefile(AUTOEX_FILE, cfg.autoExec and "1" or "0")
             writefile(SAVE_FILE, HttpService:JSONEncode({
                 o = cfg.ord, d = cfg.dis, w = cfg.wh, pg = cfg.ping, br = cfg.beliRaw, fr = cfg.fRaw, tb = cfg.tgBeli, tf = cfg.tgF,
                 mb = cfg.mBeli, mf = cfg.mF, mc = cfg.mCDK, mv = cfg.mV4, sb = cfg.sentBeli, sf = cfg.sentF, sc = cfg.sentCDK, sv = cfg.sentV4,
-                ts = cfg.startTs, cl = cfg.closed, fl = cfg.fixLag, esp = cfg.espOn, aim = cfg.aimBody, av4 = cfg.autoV4, abv4 = cfg.autoBuyV4, atr = cfg.autoTrial, ff = cfg.flyFollow, gm = cfg.glassMode,
+                ts = cfg.startTs, cl = cfg.closed, fl = cfg.fixLag, esp = cfg.espOn, aim = cfg.aimBody, av4 = cfg.autoV4, abv4 = cfg.autoBuyV4, atr = cfg.autoTrial, ff = cfg.flyFollow, sl = cfg.showLogo, arf = cfg.autoRandomFruit, asf = cfg.autoStoreFruit, ae = cfg.autoExec, mbf = cfg.meleeBackFarm, gm = cfg.glassMode,
                 fo = cfg.farmOn, fi = cfg.farmIsland, aq = cfg.autoQuest, fh = cfg.farmHeight, wt = cfg.weaponType, scv = cfg.uiScale, v9 = true
             }))
         end
@@ -506,18 +516,18 @@ local QUEST_DB = {
         { lv = 1850, q = "DeepForestIsland",    i = 2, mob = "Mythological Pirate",  npc = Vector3.new(-13234, 332, -7625),spot = Vector3.new(-13450, 470, -6980),isl = "turtle",    lbl = "Dao Rua" },
         { lv = 1900, q = "DeepForestIsland2",   i = 1, mob = "Jungle Pirate",        npc = Vector3.new(-12680, 390, -9902),spot = Vector3.new(-12250, 338,-10460),isl = "turtle",    lbl = "Dao Rua" },
         { lv = 1925, q = "DeepForestIsland2",   i = 2, mob = "Musketeer Pirate",     npc = Vector3.new(-12680, 390, -9902),spot = Vector3.new(-13457, 395, -9859),isl = "turtle",    lbl = "Dao Rua" },
-        { lv = 1975, q = "HauntedQuest1",       i = 1, mob = "Reborn Skeleton",      npc = Vector3.new(-9480, 142, 5566),  spot = Vector3.new(-8765, 150, 6040),  isl = "haunted",   lbl = "LD Bong Toi" },
-        { lv = 2000, q = "HauntedQuest1",       i = 2, mob = "Living Zombie",        npc = Vector3.new(-9480, 142, 5566),  spot = Vector3.new(-10130, 150, 5930), isl = "haunted",   lbl = "LD Bong Toi" },
-        { lv = 2025, q = "HauntedQuest2",       i = 1, mob = "Demonic Soul",         npc = Vector3.new(-9516, 172, 6078),  spot = Vector3.new(-9505, 178, 6155),  isl = "haunted",   lbl = "LD Bong Toi" },
-        { lv = 2050, q = "HauntedQuest2",       i = 2, mob = "Posessed Mummy",       npc = Vector3.new(-9516, 172, 6078),  spot = Vector3.new(-9580, 178, 6160),  isl = "haunted",   lbl = "LD Bong Toi" },
-        { lv = 2075, q = "NutsIslandQuest",     i = 1, mob = "Peanut Scout",         npc = Vector3.new(-2105, 38, -10194), spot = Vector3.new(-2140, 48, -10030), isl = "peanut",    lbl = "Dao Dau Phong" },
-        { lv = 2100, q = "NutsIslandQuest",     i = 2, mob = "Peanut President",     npc = Vector3.new(-2105, 38, -10194), spot = Vector3.new(-2150, 48, -10390), isl = "peanut",    lbl = "Dao Dau Phong" },
-        { lv = 2125, q = "IceCreamIslandQuest", i = 1, mob = "Ice Cream Chef",       npc = Vector3.new(-820, 66, -10965),  spot = Vector3.new(-780, 72, -11090),  isl = "icecream",  lbl = "Dao Kem" },
-        { lv = 2150, q = "IceCreamIslandQuest", i = 2, mob = "Ice Cream Commander",  npc = Vector3.new(-820, 66, -10965),  spot = Vector3.new(-640, 126, -11060), isl = "icecream",  lbl = "Dao Kem" },
-        { lv = 2200, q = "CakeQuest1",          i = 1, mob = "Cookie Crafter",       npc = Vector3.new(-2021, 38, -12028), spot = Vector3.new(-2370, 72, -12095), isl = "cake",      lbl = "Dao Banh" },
-        { lv = 2225, q = "CakeQuest1",          i = 2, mob = "Cake Guard",           npc = Vector3.new(-2021, 38, -12028), spot = Vector3.new(-1600, 72, -12330), isl = "cake",      lbl = "Dao Banh" },
-        { lv = 2250, q = "CakeQuest2",          i = 1, mob = "Baking Staff",         npc = Vector3.new(-1928, 38, -12842), spot = Vector3.new(-1885, 72, -12980), isl = "cake",      lbl = "Dao Banh" },
-        { lv = 2275, q = "CakeQuest2",          i = 2, mob = "Head Baker",           npc = Vector3.new(-1928, 38, -12842), spot = Vector3.new(-2270, 72, -12850), isl = "cake",      lbl = "Dao Banh" },
+        { lv = 1975, q = "HauntedQuest1",       i = 1, mob = "Reborn Skeleton",      npc = Vector3.new(-9480, 142, 5566),  spot = Vector3.new(-8765, 146, 6040),  isl = "haunted",   lbl = "LD Bong Toi" },
+        { lv = 2000, q = "HauntedQuest1",       i = 2, mob = "Living Zombie",        npc = Vector3.new(-9480, 142, 5566),  spot = Vector3.new(-10130, 146, 5930), isl = "haunted",   lbl = "LD Bong Toi" },
+        { lv = 2025, q = "HauntedQuest2",       i = 1, mob = "Demonic Soul",         npc = Vector3.new(-9516, 172, 6078),  spot = Vector3.new(-9505, 175, 6155),  isl = "haunted",   lbl = "LD Bong Toi" },
+        { lv = 2050, q = "HauntedQuest2",       i = 2, mob = "Posessed Mummy",       npc = Vector3.new(-9516, 172, 6078),  spot = Vector3.new(-9580, 175, 6220),  isl = "haunted",   lbl = "LD Bong Toi" },
+        { lv = 2075, q = "NutsIslandQuest",     i = 1, mob = "Peanut Scout",         npc = Vector3.new(-2105, 38, -10194), spot = Vector3.new(-2140, 44, -10030), isl = "peanut",    lbl = "Dao Dau Phong" },
+        { lv = 2100, q = "NutsIslandQuest",     i = 2, mob = "Peanut President",     npc = Vector3.new(-2105, 38, -10194), spot = Vector3.new(-2150, 44, -10390), isl = "peanut",    lbl = "Dao Dau Phong" },
+        { lv = 2125, q = "IceCreamIslandQuest", i = 1, mob = "Ice Cream Chef",       npc = Vector3.new(-820, 66, -10965),  spot = Vector3.new(-780, 70, -11090),  isl = "icecream",  lbl = "Dao Kem" },
+        { lv = 2150, q = "IceCreamIslandQuest", i = 2, mob = "Ice Cream Commander",  npc = Vector3.new(-820, 66, -10965),  spot = Vector3.new(-640, 122, -11060), isl = "icecream",  lbl = "Dao Kem" },
+        { lv = 2200, q = "CakeQuest1",          i = 1, mob = "Cookie Crafter",       npc = Vector3.new(-2021, 38, -12028), spot = Vector3.new(-2370, 44, -12095), isl = "cake",      lbl = "Dao Banh" },
+        { lv = 2225, q = "CakeQuest1",          i = 2, mob = "Cake Guard",           npc = Vector3.new(-2021, 38, -12028), spot = Vector3.new(-1600, 44, -12330), isl = "cake",      lbl = "Dao Banh" },
+        { lv = 2250, q = "CakeQuest2",          i = 1, mob = "Baking Staff",         npc = Vector3.new(-1928, 38, -12842), spot = Vector3.new(-1885, 44, -12980), isl = "cake",      lbl = "Dao Banh" },
+        { lv = 2275, q = "CakeQuest2",          i = 2, mob = "Head Baker",           npc = Vector3.new(-1928, 38, -12842), spot = Vector3.new(-2270, 44, -12850), isl = "cake",      lbl = "Dao Banh" },
         { lv = 2300, q = "ChocQuest1",          i = 1, mob = "Cocoa Warrior",        npc = Vector3.new(233, 25, -12200),   spot = Vector3.new(95, 34, -12240),    isl = "choco",     lbl = "Dao Socola" },
         { lv = 2325, q = "ChocQuest1",          i = 2, mob = "Chocolate Bar Battler",npc = Vector3.new(233, 25, -12200),   spot = Vector3.new(580, 34, -12580),   isl = "choco",     lbl = "Dao Socola" },
         { lv = 2350, q = "ChocQuest2",          i = 1, mob = "Sweet Thief",          npc = Vector3.new(150, 25, -12775),   spot = Vector3.new(115, 34, -12610),   isl = "choco",     lbl = "Dao Socola" },
@@ -539,7 +549,8 @@ local farm = {
     noclipConn = nil, holdConn = nil, bv = nil, netAtk = nil, netHit = nil, netChecked = false,
     curTarget = nil, curTargetHp = 0, curTargetDmgAt = 0, inRangeAt = 0,
     blacklist = {}, desiredPos = nil, hoverPos = nil,
-    detectedLabel = "", questFails = 0, questPauseUntil = 0
+    detectedLabel = "", questFails = 0, questPauseUntil = 0,
+    wallCache = {}, lastWallScan = 0, pausedByFruit = false, pausedByMelee = false
 }
 
 local function getNetRemotes()
@@ -552,12 +563,131 @@ local function getNetRemotes()
     return farm.netAtk, farm.netHit
 end
 
+-- Khoi phuc cac tuong da tam tat va cham khi xuyen tuong (LD Bong Toi / Dao Banh)
+local function restorePassedWalls(forceAll)
+    local now = os.clock()
+    for part, expAt in pairs(farm.wallCache) do
+        if forceAll or (not part) or (not part.Parent) or now >= expAt then
+            if part and part.Parent then pcall(function() part.CanCollide = true end) end
+            farm.wallCache[part] = nil
+        end
+    end
+end
+
+-- Quet & tam tat va cham cua tuong/tran chan duong bay (xuyen 100% tuong day LD Bong Toi)
+local function passThroughWalls(ch, rootPos, dirUnit, dist)
+    local now = os.clock()
+    if now - farm.lastWallScan < 0.06 then return end
+    farm.lastWallScan = now
+    restorePassedWalls(false)
+
+    pcall(function()
+        local ignore = { ch }
+        local en = workspace:FindFirstChild("Enemies"); if en then table.insert(ignore, en) end
+        local chars = workspace:FindFirstChild("Characters"); if chars then table.insert(ignore, chars) end
+
+        -- 1. Raycast phia truoc huong bay
+        local rp = RaycastParams.new()
+        rp.FilterType = Enum.RaycastFilterType.Exclude
+        rp.FilterDescendantsInstances = ignore
+        local rayLen = math.min(math.max(dist, 12), 48)
+        for _, yOff in ipairs({ 0, 2.5, -2.5 }) do
+            local res = workspace:Raycast(rootPos + Vector3.new(0, yOff, 0), dirUnit * rayLen, rp)
+            if res and res.Instance and res.Instance:IsA("BasePart") and res.Instance.CanCollide and res.Instance.Size.Y > 2 then
+                res.Instance.CanCollide = false
+                farm.wallCache[res.Instance] = now + 1.8
+            end
+        end
+
+        -- 2. Tat va cham cac tuong cham sat nguoi (GetPartBoundsInBox)
+        local op = OverlapParams.new()
+        op.FilterType = Enum.RaycastFilterType.Exclude
+        op.FilterDescendantsInstances = ignore
+        local hits = workspace:GetPartBoundsInBox(CFrame.new(rootPos), Vector3.new(9, 9, 9), op)
+        for _, p in ipairs(hits) do
+            if p:IsA("BasePart") and p.CanCollide and p.Name ~= "Terrain" then
+                p.CanCollide = false
+                farm.wallCache[p] = now + 1.8
+            end
+        end
+    end)
+end
+
+-- Ham di chuyen muot chung (chong giat Dao Banh + xuyen tuong LD Bong Toi)
+local function smoothFlyStep(ch, root, hum, tgtPos, dt, bvName, maxSpeed)
+    pcall(function()
+        hum.AutoRotate = false
+        hum.Sit = false
+        hum:SetStateEnabled(Enum.HumanoidStateType.Climbing, false)
+        hum:SetStateEnabled(Enum.HumanoidStateType.FallingDown, false)
+        hum:SetStateEnabled(Enum.HumanoidStateType.Ragdoll, false)
+    end)
+
+    local bv = root:FindFirstChild(bvName)
+    if not bv then
+        bv = Instance.new("BodyVelocity"); bv.Name = bvName; bv.MaxForce = Vector3.new(9e9, 9e9, 9e9)
+        bv.Velocity = Vector3.new(0, 0, 0); bv.Parent = root
+    end
+    bv.Velocity = Vector3.new(0, 0, 0)
+    pcall(function()
+        root.AssemblyLinearVelocity = Vector3.new(0, 0, 0)
+        root.AssemblyAngularVelocity = Vector3.new(0, 0, 0)
+    end)
+
+    local curPos = root.Position
+    local diff = tgtPos - curPos
+    local dist = diff.Magnitude
+    local safeDt = math.clamp(dt or 0.016, 0.008, 0.05)
+
+    if dist <= 0.45 then
+        root.CFrame = CFrame.new(tgtPos)
+        return true, dist
+    end
+
+    local dir = diff.Unit
+    if dist > 4 then
+        passThroughWalls(ch, curPos, dir, dist)
+    end
+
+    -- Giam toc muot khi vao gan muc tieu -> khong bi giat/snap manh nhu Dao Banh truoc day
+    local spd = maxSpeed or 290
+    if dist < 24 then
+        spd = math.clamp(dist * 7.5, 42, 165)
+    end
+    local step = math.min(dist, spd * safeDt)
+    root.CFrame = CFrame.new(curPos + dir * step)
+    return (dist <= 16), dist
+end
+
+local function applyFullCharNoclip(ch)
+    if not ch then return end
+    for _, p in ipairs(ch:GetDescendants()) do
+        if p:IsA("BasePart") and p.CanCollide then
+            p.CanCollide = false
+        end
+    end
+end
+
+local function restoreHumanoidStates(ch)
+    if not ch then return end
+    local hum = ch:FindFirstChildOfClass("Humanoid")
+    if hum then
+        pcall(function()
+            hum.AutoRotate = true
+            hum:SetStateEnabled(Enum.HumanoidStateType.Climbing, true)
+            hum:SetStateEnabled(Enum.HumanoidStateType.FallingDown, true)
+            hum:SetStateEnabled(Enum.HumanoidStateType.Ragdoll, true)
+        end)
+    end
+end
+
 local function clearFarmPhysics()
     farm.desiredPos = nil; farm.hoverPos = nil
+    restorePassedWalls(true)
     if farm.bv then pcall(function() farm.bv:Destroy() end); farm.bv = nil end
     local ch = LP.Character
     if ch then
-        local hum = ch:FindFirstChildOfClass("Humanoid"); if hum then pcall(function() hum.AutoRotate = true end) end
+        restoreHumanoidStates(ch)
         local root = ch:FindFirstChild("HumanoidRootPart")
         if root then local oldBv = root:FindFirstChild("CS_FarmBV"); if oldBv then pcall(function() oldBv:Destroy() end) end end
     end
@@ -566,32 +696,22 @@ end
 local function setFarmNoclip(on)
     if on and not farm.noclipConn then
         farm.noclipConn = RunService.Stepped:Connect(function()
-            if not cfg.farmOn then return end
-            local ch = LP.Character; if not ch then return end
-            for _, p in ipairs(ch:GetChildren()) do if p:IsA("BasePart") and p.CanCollide then p.CanCollide = false end end
+            if (not cfg.farmOn) or farm.pausedByFruit or farm.pausedByMelee then return end
+            applyFullCharNoclip(LP.Character)
         end)
     elseif (not on) and farm.noclipConn then
         pcall(function() farm.noclipConn:Disconnect() end); farm.noclipConn = nil; clearFarmPhysics()
     end
-    -- Giu vi tri dung yen 60Hz theo Heartbeat (chong giat, giu thang dung)
+    -- Di chuyen & giu vi tri muot 60Hz theo Heartbeat (xuyen tuong + chong giat Dao Banh)
     if on and not farm.holdConn then
         farm.holdConn = RunService.Heartbeat:Connect(function(dt)
-            if not cfg.farmOn then return end
+            if (not cfg.farmOn) or farm.pausedByFruit or farm.pausedByMelee then return end
             local tgtPos = farm.desiredPos; if not tgtPos then return end
             local ch = LP.Character; local root = ch and ch:FindFirstChild("HumanoidRootPart")
             local hum = ch and ch:FindFirstChildOfClass("Humanoid")
             if not root or not hum or hum.Health <= 0 then return end
-            pcall(function() hum.AutoRotate = false end)
-            local bv = root:FindFirstChild("CS_FarmBV")
-            if not bv then
-                bv = Instance.new("BodyVelocity"); bv.Name = "CS_FarmBV"; bv.MaxForce = Vector3.new(1e7, 1e7, 1e7)
-                bv.Velocity = Vector3.new(0, 0, 0); bv.Parent = root; farm.bv = bv
-            end
-            bv.Velocity = Vector3.new(0, 0, 0)
-            pcall(function() root.AssemblyLinearVelocity = Vector3.new(0, 0, 0); root.AssemblyAngularVelocity = Vector3.new(0, 0, 0) end)
-            local curPos = root.Position; local diff = tgtPos - curPos; local dist = diff.Magnitude
-            if dist <= 18 then root.CFrame = CFrame.new(tgtPos)
-            else root.CFrame = CFrame.new(curPos + diff.Unit * math.min(dist, 325 * math.clamp(dt, 0.008, 0.06))) end
+            applyFullCharNoclip(ch)
+            smoothFlyStep(ch, root, hum, tgtPos, dt, "CS_FarmBV", 290)
         end)
     elseif (not on) and farm.holdConn then
         pcall(function() farm.holdConn:Disconnect() end); farm.holdConn = nil; clearFarmPhysics()
@@ -786,6 +906,7 @@ local function doSingleTargetAttack(targetMob)
 end
 
 local function farmTick()
+    if farm.pausedByFruit or farm.pausedByMelee then return end
     if not cfg.farmOn then setFarmNoclip(false); resetFarmTarget(); farm.status = "Tat"; return end
     local ch = LP.Character; local root = ch and ch:FindFirstChild("HumanoidRootPart")
     local hum = ch and ch:FindFirstChildOfClass("Humanoid")
@@ -857,7 +978,7 @@ local function farmTick()
             farm.status = tag .. " " .. target.Name
 
             local idealPos = Vector3.new(tRoot.Position.X, tHead.Position.Y + hOff, tRoot.Position.Z)
-            if (not farm.hoverPos) or math.abs(idealPos.X - farm.hoverPos.X) > 1.8 or math.abs(idealPos.Z - farm.hoverPos.Z) > 1.8 or math.abs(idealPos.Y - farm.hoverPos.Y) > 1.2 then
+            if (not farm.hoverPos) or math.abs(idealPos.X - farm.hoverPos.X) > 3.2 or math.abs(idealPos.Z - farm.hoverPos.Z) > 3.2 or math.abs(idealPos.Y - farm.hoverPos.Y) > 2.2 then
                 farm.hoverPos = idealPos
             end
             farm.desiredPos = farm.hoverPos
@@ -916,7 +1037,7 @@ local function clearFlyPlrPhysics()
     local ch = LP.Character
     if ch then
         local hum = ch:FindFirstChildOfClass("Humanoid")
-        if hum and not cfg.farmOn then pcall(function() hum.AutoRotate = true end) end
+        if not cfg.farmOn then restoreHumanoidStates(ch) end; restorePassedWalls(true)
         local root = ch:FindFirstChild("HumanoidRootPart")
         if root then
             local oldBv = root:FindFirstChild("CS_FlyBV")
@@ -969,10 +1090,7 @@ local function startFlyToPlayer(onStopCb)
     if not flyPlr.noclipConn then
         flyPlr.noclipConn = RunService.Stepped:Connect(function()
             if not flyPlr.active then return end
-            local ch = LP.Character; if not ch then return end
-            for _, p in ipairs(ch:GetChildren()) do
-                if p:IsA("BasePart") and p.CanCollide then p.CanCollide = false end
-            end
+            applyFullCharNoclip(LP.Character)
         end)
     end
 
@@ -1002,31 +1120,14 @@ local function startFlyToPlayer(onStopCb)
                 return
             end
 
-            pcall(function() myHum.AutoRotate = false end)
-            local bv = myRoot:FindFirstChild("CS_FlyBV")
-            if not bv then
-                bv = Instance.new("BodyVelocity"); bv.Name = "CS_FlyBV"; bv.MaxForce = Vector3.new(1e7, 1e7, 1e7)
-                bv.Velocity = Vector3.new(0, 0, 0); bv.Parent = myRoot; flyPlr.bv = bv
-            end
-            bv.Velocity = Vector3.new(0, 0, 0)
-            pcall(function() myRoot.AssemblyLinearVelocity = Vector3.new(0, 0, 0); myRoot.AssemblyAngularVelocity = Vector3.new(0, 0, 0) end)
-
             local yOff = cfg.flyFollow and math.max(5, tonumber(cfg.farmHeight) or 7) or 5
             local destPos = tRoot.Position + Vector3.new(0, yOff, 0)
-            local curPos = myRoot.Position
-            local diff = destPos - curPos
-            local dist = diff.Magnitude
+            applyFullCharNoclip(myCh)
+            local arrived, dist = smoothFlyStep(myCh, myRoot, myHum, destPos, dt, "CS_FlyBV", 310)
             flyPlr.status = (cfg.flyFollow and "Bam " or "Bay ") .. plr.Name .. " (" .. tostring(math.floor(dist)) .. "m)"
-
-            if dist <= 16 then
-                myRoot.CFrame = CFrame.new(destPos)
-                if not cfg.flyFollow then
-                    stopFlyToPlayer(false, "Da bay den " .. plr.Name .. "!")
-                    if onStopCb then pcall(onStopCb) end
-                end
-            else
-                local step = math.min(dist, 335 * math.clamp(dt, 0.008, 0.06))
-                myRoot.CFrame = CFrame.new(curPos + diff.Unit * step)
+            if arrived and (not cfg.flyFollow) then
+                stopFlyToPlayer(false, "Da bay den " .. plr.Name .. "!")
+                if onStopCb then pcall(onStopCb) end
             end
         end)
     end
@@ -1183,7 +1284,7 @@ local function clearTrialPhysics()
     local ch = LP.Character
     if ch then
         local hum = ch:FindFirstChildOfClass("Humanoid")
-        if hum and (not cfg.farmOn) and (not flyPlr.active) then pcall(function() hum.AutoRotate = true end) end
+        if (not cfg.farmOn) and (not flyPlr.active) then restoreHumanoidStates(ch) end; restorePassedWalls(true)
         local root = ch:FindFirstChild("HumanoidRootPart")
         if root then local oldBv = root:FindFirstChild("CS_TrialBV"); if oldBv then pcall(function() oldBv:Destroy() end) end end
     end
@@ -1193,8 +1294,7 @@ local function setTrialPhysics(on)
     if on and not trial.noclipConn then
         trial.noclipConn = RunService.Stepped:Connect(function()
             if not cfg.autoTrial then return end
-            local ch = LP.Character; if not ch then return end
-            for _, p in ipairs(ch:GetChildren()) do if p:IsA("BasePart") and p.CanCollide then p.CanCollide = false end end
+            applyFullCharNoclip(LP.Character)
         end)
     elseif (not on) and trial.noclipConn then
         pcall(function() trial.noclipConn:Disconnect() end); trial.noclipConn = nil; clearTrialPhysics()
@@ -1207,17 +1307,8 @@ local function setTrialPhysics(on)
             local ch = LP.Character; local root = ch and ch:FindFirstChild("HumanoidRootPart")
             local hum = ch and ch:FindFirstChildOfClass("Humanoid")
             if not root or not hum or hum.Health <= 0 then return end
-            pcall(function() hum.AutoRotate = false end)
-            local bv = root:FindFirstChild("CS_TrialBV")
-            if not bv then
-                bv = Instance.new("BodyVelocity"); bv.Name = "CS_TrialBV"; bv.MaxForce = Vector3.new(1e7, 1e7, 1e7)
-                bv.Velocity = Vector3.new(0, 0, 0); bv.Parent = root; trial.bv = bv
-            end
-            bv.Velocity = Vector3.new(0, 0, 0)
-            pcall(function() root.AssemblyLinearVelocity = Vector3.new(0, 0, 0); root.AssemblyAngularVelocity = Vector3.new(0, 0, 0) end)
-            local curPos = root.Position; local diff = tgtPos - curPos; local dist = diff.Magnitude
-            if dist <= 18 then root.CFrame = CFrame.new(tgtPos)
-            else root.CFrame = CFrame.new(curPos + diff.Unit * math.min(dist, 330 * math.clamp(dt, 0.008, 0.06))) end
+            applyFullCharNoclip(ch)
+            smoothFlyStep(ch, root, hum, tgtPos, dt, "CS_TrialBV", 300)
         end)
     elseif (not on) and trial.holdConn then
         pcall(function() trial.holdConn:Disconnect() end); trial.holdConn = nil; clearTrialPhysics()
@@ -1348,6 +1439,608 @@ local function trialTick()
     else
         trial.status = "Trial -> Bay cua " .. (rName ~= "" and rName or "V4") .. " (" .. tostring(math.floor(distDoor)) .. "m)"
     end
+end
+
+-- ================= RANDOM FRUITS (BAY NPC GACHA -> ROLL -> STORE -> QUAY LAI FARM) =================
+local fruit = {
+    busy = false, cancel = false, status = "San sang", lastRoll = "",
+    lastAutoCheck = 0, noclipConn = nil, holdConn = nil, desiredPos = nil,
+    gachaFallback = {
+        [1] = Vector3.new(-1444, 62, 16),      -- Sea 1: Jungle
+        [2] = Vector3.new(-354, 73, 300),      -- Sea 2: Cafe
+        [3] = Vector3.new(-12550, 337, -7486)  -- Sea 3: Mansion
+    },
+    specialKeys = {
+        ["Buddha"] = "Human-Human: Buddha",
+        ["Phoenix"] = "Bird-Bird: Phoenix",
+        ["Falcon"] = "Bird-Bird: Falcon",
+        ["Kitsune"] = "Kitsune-Kitsune",
+        ["T-Rex"] = "T-Rex-T-Rex"
+    }
+}
+
+function fruit.getGachaPos()
+    for _, parent in ipairs({ workspace:FindFirstChild("NPCs"), ReplicatedStorage:FindFirstChild("NPCs") }) do
+        if parent then
+            for _, npc in ipairs(parent:GetChildren()) do
+                local low = string.lower(npc.Name)
+                if string.find(low, "gacha", 1, true) or string.find(low, "cousin", 1, true) then
+                    local hrp = npc:FindFirstChild("HumanoidRootPart") or npc:FindFirstChild("Head")
+                    if hrp then return hrp.Position + Vector3.new(0, 4, 0) end
+                    local okP, cf = pcall(function() return npc:GetPivot() end)
+                    if okP and cf then return cf.Position + Vector3.new(0, 4, 0) end
+                end
+            end
+        end
+    end
+    local sea = getCurrentSea()
+    return (fruit.gachaFallback[sea] or fruit.gachaFallback[3]) + Vector3.new(0, 4, 0)
+end
+
+function fruit.clearPhysics()
+    fruit.desiredPos = nil
+    if fruit.noclipConn then pcall(function() fruit.noclipConn:Disconnect() end); fruit.noclipConn = nil end
+    if fruit.holdConn then pcall(function() fruit.holdConn:Disconnect() end); fruit.holdConn = nil end
+    local ch = LP.Character
+    if ch then
+        local root = ch:FindFirstChild("HumanoidRootPart")
+        if root then
+            local oldBv = root:FindFirstChild("CS_FruitBV")
+            if oldBv then pcall(function() oldBv:Destroy() end) end
+        end
+        if (not cfg.farmOn) and (not flyPlr.active) and (not cfg.autoTrial) then
+            restoreHumanoidStates(ch)
+            restorePassedWalls(true)
+        end
+    end
+end
+
+function fruit.setPhysics(on)
+    if on and not fruit.noclipConn then
+        fruit.noclipConn = RunService.Stepped:Connect(function()
+            if not fruit.busy then return end
+            applyFullCharNoclip(LP.Character)
+        end)
+    elseif (not on) and fruit.noclipConn then
+        fruit.clearPhysics()
+        return
+    end
+    if on and not fruit.holdConn then
+        fruit.holdConn = RunService.Heartbeat:Connect(function(dt)
+            if not fruit.busy then return end
+            local tgtPos = fruit.desiredPos; if not tgtPos then return end
+            local ch = LP.Character; local root = ch and ch:FindFirstChild("HumanoidRootPart")
+            local hum = ch and ch:FindFirstChildOfClass("Humanoid")
+            if not root or not hum or hum.Health <= 0 then return end
+            applyFullCharNoclip(ch)
+            smoothFlyStep(ch, root, hum, tgtPos, dt, "CS_FruitBV", 315)
+        end)
+    elseif (not on) and fruit.holdConn then
+        fruit.clearPhysics()
+    end
+end
+
+function fruit.listPhysicalFruits()
+    local res = {}
+    local function scanContainer(cont)
+        if not cont then return end
+        for _, item in ipairs(cont:GetChildren()) do
+            if item:IsA("Tool") then
+                local low = string.lower(item.Name)
+                if string.find(low, " fruit", 1, true) then
+                    table.insert(res, item)
+                end
+            end
+        end
+    end
+    scanContainer(LP:FindFirstChild("Backpack"))
+    scanContainer(LP.Character)
+    return res
+end
+
+function fruit.storeAll(silent)
+    local comm = getCommF()
+    if not comm then return 0, "Khong tim thay Remote game!" end
+    local tools = fruit.listPhysicalFruits()
+    if #tools == 0 then
+        if not silent then note("Store Fruits", "Khong co Trai Ac Quy nao trong tui!") end
+        return 0, "Khong co trai trong tui"
+    end
+    local stored = 0
+    local storedNames = {}
+    for _, tool in ipairs(tools) do
+        if tool and tool.Parent then
+            local base = string.gsub(tool.Name, "%s+[Ff]ruit$", "")
+            local origAttr = tool:GetAttribute("OriginalName")
+            local key1 = (type(origAttr) == "string" and origAttr ~= "") and origAttr or (fruit.specialKeys[base] or (base .. "-" .. base))
+            local key2 = base .. "-" .. base
+            pcall(function() comm:InvokeServer("StoreFruit", key1, tool) end)
+            task.wait(0.15)
+            if tool.Parent and key2 ~= key1 then
+                pcall(function() comm:InvokeServer("StoreFruit", key2, tool) end)
+                task.wait(0.15)
+            end
+            if not tool.Parent then
+                stored = stored + 1
+                table.insert(storedNames, tool.Name)
+            end
+        end
+    end
+    local msg = stored > 0 and ("Da cat " .. tostring(stored) .. " trai: " .. table.concat(storedNames, ", ")) or "Khong cat duoc (co the da full kho hoac trung trai)"
+    if not silent then note("Store Fruits", msg) end
+    return stored, msg
+end
+
+function fruit.runRandom(manual, onUpdateCb, onRolledWhCb)
+    if fruit.busy then
+        if manual then
+            fruit.cancel = true
+            fruit.status = "Dang huy bay..."
+            if onUpdateCb then pcall(onUpdateCb) end
+        end
+        return false
+    end
+
+    local comm = getCommF()
+    if not comm then
+        if manual then note("Random Fruits", "Khong tim thay Remote game!") end
+        return false
+    end
+
+    -- Neu chay tu dong: kiem tra cooldown & Beli truoc khi bay de khong gian doan Farm vo ich
+    if not manual then
+        local okC, chk = pcall(function() return comm:InvokeServer("Cousin", "Check") end)
+        if not okC then return false end
+        if type(chk) == "number" then
+            local _, beliN = getStats()
+            if type(beliN) == "number" and beliN < chk then
+                fruit.status = "Thieu Beli (" .. fmtNum(chk) .. ")"
+                return false
+            end
+        elseif type(chk) == "string" then
+            local lowC = string.lower(chk)
+            if string.find(lowC, "wait", 1, true) or string.find(lowC, "minute", 1, true) or string.find(lowC, "hour", 1, true) or string.find(lowC, "second", 1, true) or string.find(lowC, "cooldown", 1, true) then
+                fruit.status = "Cho hoi Gacha..."
+                return false
+            end
+        else
+            return false
+        end
+    end
+
+    fruit.busy = true
+    fruit.cancel = false
+    local wasFarm = cfg.farmOn
+    local wasTrial = cfg.autoTrial
+    if wasFarm then
+        farm.pausedByFruit = true
+        -- Xoa BodyVelocity cua Farm de khong tranh chap khi bay den Gacha
+        local ch0 = LP.Character; local r0 = ch0 and ch0:FindFirstChild("HumanoidRootPart")
+        if r0 then local fbv = r0:FindFirstChild("CS_FarmBV"); if fbv then pcall(function() fbv:Destroy() end) end end
+    end
+    if wasTrial then cfg.autoTrial = false; setTrialPhysics(false) end
+    if flyPlr.active then stopFlyToPlayer(true) end
+
+    fruit.status = "Bay den NPC Gacha..."
+    if onUpdateCb then pcall(onUpdateCb) end
+    if manual then note("Random Fruits", "Dang bay den NPC Blox Fruit Gacha...") end
+
+    task.spawn(function()
+        local okExec, errExec = pcall(function()
+            fruit.setPhysics(true)
+            local startAt = os.clock()
+            local arrived = false
+
+            while gui and gui.Parent and fruit.busy and (not fruit.cancel) do
+                if os.clock() - startAt > 75 then
+                    fruit.status = "Het gio bay Gacha"
+                    break
+                end
+                local ch = LP.Character
+                local root = ch and ch:FindFirstChild("HumanoidRootPart")
+                local hum = ch and ch:FindFirstChildOfClass("Humanoid")
+                if not ch or not root or not hum or hum.Health <= 0 then
+                    fruit.status = "Cho hoi sinh..."
+                    task.wait(0.25)
+                else
+                    local gPos = fruit.getGachaPos()
+                    fruit.desiredPos = gPos
+                    local d = (root.Position - gPos).Magnitude
+                    fruit.status = "Bay Gacha (" .. tostring(math.floor(d)) .. "m)"
+                    if d <= 16 then
+                        arrived = true
+                        break
+                    end
+                    task.wait(0.08)
+                end
+            end
+
+            if arrived and (not fruit.cancel) then
+                fruit.status = "Dang Random Fruit..."
+                if onUpdateCb then pcall(onUpdateCb) end
+                task.wait(0.25)
+
+                -- Snapshot tui truoc khi roll de nhan biet trai moi
+                local beforeMap = {}
+                for _, t in ipairs(fruit.listPhysicalFruits()) do beforeMap[t] = true end
+
+                local okBuy, resBuy = pcall(function() return comm:InvokeServer("Cousin", "Buy") end)
+                task.wait(0.55)
+
+                local rolledTool = nil
+                for _, t in ipairs(fruit.listPhysicalFruits()) do
+                    if not beforeMap[t] then rolledTool = t; break end
+                end
+
+                if rolledTool then
+                    local fName = rolledTool.Name
+                    fruit.lastRoll = fName
+                    fruit.status = "Roll: " .. fName
+                    note("Random Fruits OK!", "Ban vua roll ra: " .. fName)
+                    if cfg.autoStoreFruit then
+                        task.wait(0.20)
+                        local cntS = fruit.storeAll(true)
+                        if cntS > 0 then
+                            fruit.status = "Da cat: " .. fName
+                            note("Auto Store Fruit", "Da tu cat " .. fName .. " vao kho!")
+                        end
+                    end
+                    if onRolledWhCb then pcall(onRolledWhCb, fName) end
+                else
+                    local msgR = (okBuy and type(resBuy) == "string" and resBuy ~= "") and resBuy or "Chua het hoi Gacha hoac khong du Beli!"
+                    fruit.status = "Gacha: " .. string.sub(msgR, 1, 24)
+                    if manual then note("Random Fruits", msgR) end
+                end
+                task.wait(0.35)
+            elseif fruit.cancel then
+                fruit.status = "Da huy bay"
+                note("Random Fruits", "Da huy bay den Gacha.")
+            end
+        end)
+
+        if not okExec then warn("[ChillStore FruitRoll Error]:", errExec) end
+
+        fruit.clearPhysics()
+        fruit.busy = false
+        fruit.cancel = false
+
+        -- Tu dong quay lai Farm neu truoc do dang bat Auto Farm
+        if wasFarm and cfg.farmOn then
+            farm.pausedByFruit = false
+            resetFarmTarget()
+            farm.hoverPos = nil
+            note("Quay Lai Farm", "Da xong Random Fruit -> Dang bay ve bai Farm!")
+        else
+            farm.pausedByFruit = false
+        end
+        if onUpdateCb then pcall(onUpdateCb) end
+    end)
+    return true
+end
+
+-- ================= MUA VO (GODHUMAN + ALL VO TRONG GAME -> BAY DEN NPC MUA) =================
+local melee = {
+    busy = false, cancel = false, selectedIdx = 1, status = "San sang",
+    noclipConn = nil, holdConn = nil, desiredPos = nil,
+    autoExecStatus = "Dang kiem tra...", autoExecQueued = false, autoExecFile = "", tpConn = nil,
+    styles = {
+        {
+            name = "Godhuman", npc = "Ancient Monk", keys = { "ancient monk" },
+            cost = "5M B + 5k F", seas = { [3] = true }, seaTxt = "Sea 3",
+            args = { "BuyGodhuman" },
+            pos = { [3] = Vector3.new(-13775, 335, -9876) }
+        },
+        {
+            name = "Sanguine Art", npc = "Shafi", keys = { "shafi" },
+            cost = "5M B + 5k F", seas = { [3] = true }, seaTxt = "Sea 3",
+            args = { "BuySanguineArt" },
+            pos = { [3] = Vector3.new(-16514, 23, -191) }
+        },
+        {
+            name = "Dragon Talon", npc = "Uzoth", keys = { "uzoth" },
+            cost = "3M B + 5k F", seas = { [3] = true }, seaTxt = "Sea 3",
+            args = { "BuyDragonTalon" },
+            pos = { [3] = Vector3.new(5661, 1211, 864) }
+        },
+        {
+            name = "Electric Claw", npc = "Previous Hero", keys = { "previous hero" },
+            cost = "3M B + 5k F", seas = { [3] = true }, seaTxt = "Sea 3",
+            args = { "BuyElectricClaw" },
+            pos = { [3] = Vector3.new(-10371, 332, -10131) }
+        },
+        {
+            name = "Sharkman Karate", npc = "Daigrock", keys = { "daigrock", "sharkman" },
+            cost = "2.5M B + 5k F", seas = { [2] = true, [3] = true }, seaTxt = "Sea 2/3",
+            args = { "BuySharkmanKarate" },
+            pos = { [2] = Vector3.new(-2604, 239, -10315), [3] = Vector3.new(-4970, 315, -3008) }
+        },
+        {
+            name = "Death Step", npc = "Phoeyu", keys = { "phoeyu" },
+            cost = "2.5M B + 5k F", seas = { [2] = true, [3] = true }, seaTxt = "Sea 2/3",
+            args = { "BuyDeathStep" },
+            pos = { [2] = Vector3.new(6371, 297, -6841), [3] = Vector3.new(-5000, 315, -2995) }
+        },
+        {
+            name = "Superhuman", npc = "Martial Arts Master", keys = { "martial arts master" },
+            cost = "3M B", seas = { [2] = true, [3] = true }, seaTxt = "Sea 2/3",
+            args = { "BuySuperhuman" },
+            pos = { [2] = Vector3.new(1375, 248, -5187), [3] = Vector3.new(-5070, 315, -3005) }
+        },
+        {
+            name = "Dragon Breath", npc = "Sabi", keys = { "sabi" },
+            cost = "1.5k F", seas = { [2] = true, [3] = true }, seaTxt = "Sea 2/3",
+            preArgs = { "BlackbeardReward", "DragonClaw", "1" },
+            args = { "BlackbeardReward", "DragonClaw", "2" },
+            pos = { [2] = Vector3.new(708, 185, 650), [3] = Vector3.new(-5065, 315, -3002) }
+        },
+        {
+            name = "Water Kung Fu", npc = "Water Kung-fu Teacher", keys = { "water kung", "fishman karate" },
+            cost = "750k B", seas = { [1] = true, [2] = true, [3] = true }, seaTxt = "Sea 1/2/3",
+            args = { "BuyFishmanKarate" },
+            pos = { [1] = Vector3.new(61586, 19, 989), [2] = Vector3.new(-5528, 16, -5280), [3] = Vector3.new(-5058, 315, -2998) }
+        },
+        {
+            name = "Electro", npc = "Mad Scientist", keys = { "mad scientist" },
+            cost = "500k B", seas = { [1] = true, [2] = true, [3] = true }, seaTxt = "Sea 1/2/3",
+            args = { "BuyElectro" },
+            pos = { [1] = Vector3.new(-5385, 14, -2151), [2] = Vector3.new(-428, 73, 302), [3] = Vector3.new(-5050, 315, -2995) }
+        },
+        {
+            name = "Dark Step", npc = "Dark Step Teacher", keys = { "dark step" },
+            cost = "150k B", seas = { [1] = true, [2] = true, [3] = true }, seaTxt = "Sea 1/2/3",
+            args = { "BuyBlackLeg" },
+            pos = { [1] = Vector3.new(-1181, 5, 3804), [2] = Vector3.new(-387, 73, 297), [3] = Vector3.new(-5044, 315, -2992) }
+        }
+    }
+}
+
+function melee.getSelected()
+    return melee.styles[melee.selectedIdx] or melee.styles[1]
+end
+
+function melee.hasEquippedStyle(styleName)
+    local lowTarget = string.lower(styleName)
+    local function chkCont(cont)
+        if not cont then return false end
+        for _, t in ipairs(cont:GetChildren()) do
+            if t:IsA("Tool") and t.ToolTip == "Melee" then
+                local ln = string.lower(t.Name)
+                if ln == lowTarget or string.find(ln, lowTarget, 1, true) then return true end
+            end
+        end
+        return false
+    end
+    return chkCont(LP:FindFirstChild("Backpack")) or chkCont(LP.Character)
+end
+
+function melee.getNpcPos(style)
+    for _, parent in ipairs({ workspace:FindFirstChild("NPCs"), ReplicatedStorage:FindFirstChild("NPCs") }) do
+        if parent then
+            for _, npc in ipairs(parent:GetChildren()) do
+                local low = string.lower(npc.Name)
+                for _, k in ipairs(style.keys) do
+                    if string.find(low, k, 1, true) then
+                        local hrp = npc:FindFirstChild("HumanoidRootPart") or npc:FindFirstChild("Head")
+                        if hrp then return hrp.Position + Vector3.new(0, 4, 0), true end
+                        local okP, cf = pcall(function() return npc:GetPivot() end)
+                        if okP and cf then return cf.Position + Vector3.new(0, 4, 0), true end
+                    end
+                end
+            end
+        end
+    end
+    local sea = getCurrentSea()
+    if style.pos and style.pos[sea] then
+        return style.pos[sea] + Vector3.new(0, 4, 0), false
+    end
+    return nil, false
+end
+
+function melee.clearPhysics()
+    melee.desiredPos = nil
+    if melee.noclipConn then pcall(function() melee.noclipConn:Disconnect() end); melee.noclipConn = nil end
+    if melee.holdConn then pcall(function() melee.holdConn:Disconnect() end); melee.holdConn = nil end
+    local ch = LP.Character
+    if ch then
+        local root = ch:FindFirstChild("HumanoidRootPart")
+        if root then
+            local oldBv = root:FindFirstChild("CS_MeleeBV")
+            if oldBv then pcall(function() oldBv:Destroy() end) end
+        end
+        if (not cfg.farmOn) and (not flyPlr.active) and (not cfg.autoTrial) and (not fruit.busy) then
+            restoreHumanoidStates(ch)
+            restorePassedWalls(true)
+        end
+    end
+end
+
+function melee.setPhysics(on)
+    if on and not melee.noclipConn then
+        melee.noclipConn = RunService.Stepped:Connect(function()
+            if not melee.busy then return end
+            applyFullCharNoclip(LP.Character)
+        end)
+    elseif (not on) and melee.noclipConn then
+        melee.clearPhysics()
+        return
+    end
+    if on and not melee.holdConn then
+        melee.holdConn = RunService.Heartbeat:Connect(function(dt)
+            if not melee.busy then return end
+            local tgtPos = melee.desiredPos; if not tgtPos then return end
+            local ch = LP.Character; local root = ch and ch:FindFirstChild("HumanoidRootPart")
+            local hum = ch and ch:FindFirstChildOfClass("Humanoid")
+            if not root or not hum or hum.Health <= 0 then return end
+            applyFullCharNoclip(ch)
+            smoothFlyStep(ch, root, hum, tgtPos, dt, "CS_MeleeBV", 315)
+        end)
+    elseif (not on) and melee.holdConn then
+        melee.clearPhysics()
+    end
+end
+
+function melee.invokeBuy(style)
+    local comm = getCommF()
+    if not comm then return false, "Khong tim thay Remote game!" end
+    if style.preArgs then
+        pcall(function() comm:InvokeServer(unpack(style.preArgs)) end)
+        task.wait(0.15)
+    end
+    local okR, resR = pcall(function() return comm:InvokeServer(unpack(style.args)) end)
+    task.wait(0.45)
+    if melee.hasEquippedStyle(style.name) then
+        return true, "Da mua / trang bi thanh cong: " .. style.name .. "!"
+    end
+    if okR and type(resR) == "string" and resR ~= "" then
+        return false, style.name .. ": " .. resR
+    end
+    return false, "Chua mua duoc " .. style.name .. " (Kiem tra Beli/F/Mastery yeu cau)"
+end
+
+function melee.runBuy(onUpdateCb)
+    if melee.busy then
+        melee.cancel = true
+        melee.status = "Dang huy bay..."
+        if onUpdateCb then pcall(onUpdateCb) end
+        return false
+    end
+
+    local style = melee.getSelected()
+    local sea = getCurrentSea()
+    local npcPos = melee.getNpcPos(style)
+    if (not style.seas[sea]) and (not npcPos) then
+        note("Mua Vo", style.name .. " chi co o " .. style.seaTxt .. " (Ban dang o Sea " .. tostring(sea) .. ")!")
+        return false
+    end
+    if not npcPos then
+        note("Mua Vo", "Khong tim thay NPC " .. style.npc .. " o Sea " .. tostring(sea) .. "!")
+        return false
+    end
+
+    melee.busy = true
+    melee.cancel = false
+    local wasFarm = cfg.farmOn
+    if wasFarm then
+        farm.pausedByMelee = true
+        local ch0 = LP.Character; local r0 = ch0 and ch0:FindFirstChild("HumanoidRootPart")
+        if r0 then local fbv = r0:FindFirstChild("CS_FarmBV"); if fbv then pcall(function() fbv:Destroy() end) end end
+    end
+    if fruit.busy then fruit.cancel = true end
+    if cfg.autoTrial then cfg.autoTrial = false; setTrialPhysics(false) end
+    if flyPlr.active then stopFlyToPlayer(true) end
+
+    melee.status = "Bay NPC " .. style.name .. "..."
+    if onUpdateCb then pcall(onUpdateCb) end
+    note("Mua Vo: " .. style.name, "Dang bay den NPC " .. style.npc .. "...")
+
+    task.spawn(function()
+        local okExec, errExec = pcall(function()
+            melee.setPhysics(true)
+            local startAt = os.clock()
+            local arrived = false
+
+            while gui and gui.Parent and melee.busy and (not melee.cancel) do
+                if os.clock() - startAt > 90 then
+                    melee.status = "Het gio bay den NPC"
+                    break
+                end
+                local ch = LP.Character
+                local root = ch and ch:FindFirstChild("HumanoidRootPart")
+                local hum = ch and ch:FindFirstChildOfClass("Humanoid")
+                if not ch or not root or not hum or hum.Health <= 0 then
+                    melee.status = "Cho hoi sinh..."
+                    task.wait(0.25)
+                else
+                    local livePos = melee.getNpcPos(style) or npcPos
+                    melee.desiredPos = livePos
+                    local d = (root.Position - livePos).Magnitude
+                    melee.status = "Bay " .. style.name .. " (" .. tostring(math.floor(d)) .. "m)"
+                    if d <= 16 then
+                        arrived = true
+                        break
+                    end
+                    task.wait(0.08)
+                end
+            end
+
+            if arrived and (not melee.cancel) then
+                melee.status = "Dang mua " .. style.name .. "..."
+                if onUpdateCb then pcall(onUpdateCb) end
+                task.wait(0.25)
+                local okB, msgB = melee.invokeBuy(style)
+                melee.status = okB and ("Da mua: " .. style.name) or ("Chua du DK: " .. style.name)
+                note(okB and "Mua Vo Thanh Cong!" or "Mua Vo", msgB)
+                task.wait(0.35)
+            elseif melee.cancel then
+                melee.status = "Da huy bay"
+                note("Mua Vo", "Da huy bay den NPC " .. style.npc .. ".")
+            end
+        end)
+
+        if not okExec then warn("[ChillStore MeleeBuy Error]:", errExec) end
+
+        melee.clearPhysics()
+        melee.busy = false
+        melee.cancel = false
+
+        if wasFarm and cfg.farmOn and cfg.meleeBackFarm then
+            farm.pausedByMelee = false
+            resetFarmTarget()
+            farm.hoverPos = nil
+            note("Quay Lai Farm", "Da xong mua vo -> Dang bay ve bai Farm!")
+        else
+            farm.pausedByMelee = false
+            if wasFarm and (not cfg.meleeBackFarm) then
+                cfg.farmOn = false; setFarmNoclip(false); resetFarmTarget()
+            end
+        end
+        if onUpdateCb then pcall(onUpdateCb) end
+    end)
+    return true
+end
+
+function melee.findAutoExecFile()
+    if type(isfile) ~= "function" then return "" end
+    for _, fname in ipairs({ AUTO_FILE, "chillstore_hud_v18.lua", "chillstore_hud_v17.lua", "chillstore_hud_v16.lua", "chillstore_hud_v15.lua" }) do
+        local okF, ex = pcall(isfile, fname)
+        if okF and ex then return fname end
+    end
+    return ""
+end
+
+function melee.armAutoExec(manual)
+    local qot = (type(queue_on_teleport) == "function" and queue_on_teleport)
+        or (type(queueonteleport) == "function" and queueonteleport)
+        or (type(syn) == "table" and type(syn.queue_on_teleport) == "function" and syn.queue_on_teleport)
+        or (type(fluxus) == "table" and type(fluxus.queue_on_teleport) == "function" and fluxus.queue_on_teleport)
+
+    if not cfg.autoExec then
+        melee.autoExecStatus = "Dang tat (Khong tu chay khi doi server)"
+        return false
+    end
+
+    if not qot then
+        melee.autoExecStatus = "Executor khong ho tro queue_on_teleport"
+        if manual then note("Auto Bat Script", "Executor cua ban khong ho tro queue_on_teleport! Hay bo file vao thu muc autoexec.") end
+        return false
+    end
+
+    local fName = melee.findAutoExecFile()
+    melee.autoExecFile = fName
+    if fName == "" then
+        melee.autoExecStatus = "Chua thay chillstore_hud.lua trong workspace"
+        if manual then note("Auto Bat Script", "Hay luu script ten chillstore_hud.lua (hoac chillstore_hud_v18.lua) trong thu muc workspace!") end
+        return false
+    end
+
+    if not melee.autoExecQueued then
+        melee.autoExecQueued = true
+        local payload = 'if type(isfile)=="function" and isfile("' .. AUTOEX_FILE .. '") and readfile("' .. AUTOEX_FILE .. '")=="0" then return end; if type(getgenv)=="function" then getgenv().CS_HOP=true end; _G.CS_HOP=true; local f=loadstring(readfile("' .. fName .. '")); if f then f() end'
+        pcall(qot, payload)
+    end
+    melee.autoExecStatus = "San sang: tu bat " .. fName .. " khi doi server"
+    if manual then note("Auto Bat Script: ON", "Da dang ky tu dong bat " .. fName .. " khi doi server!") end
+    return true
 end
 
 -- ================= AIM BODY NGUOI CHOI =================
@@ -1530,7 +2223,7 @@ ui.pSub.Font = Enum.Font.Gotham; ui.pSub.TextSize = 10; ui.pSub.TextXAlignment =
 
 -- O Search an/hien khi bam kinh lup Q
 ui.searchBox = Instance.new("TextBox")
-ui.searchBox.Size = UDim2.new(0, 154, 0, 24); ui.searchBox.Position = UDim2.new(1, -296, 0.5, -12)
+ui.searchBox.Size = UDim2.new(0, 140, 0, 24); ui.searchBox.Position = UDim2.new(1, -360, 0.5, -12)
 ui.searchBox.BackgroundColor3 = Color3.fromRGB(22, 48, 78); ui.searchBox.BackgroundTransparency = 0.32
 ui.searchBox.TextColor3 = Color3.fromRGB(255, 255, 255); ui.searchBox.PlaceholderText = "Tim tinh nang..."
 ui.searchBox.PlaceholderColor3 = Color3.fromRGB(175, 210, 240); ui.searchBox.Text = ""
@@ -1549,12 +2242,13 @@ local function mkHeadIcon(xOff, txt)
     return b
 end
 ui.pFpsMini = Instance.new("TextLabel")
-ui.pFpsMini.Size = UDim2.new(0, 56, 0, 22); ui.pFpsMini.Position = UDim2.new(1, -184, 0.5, -11)
+ui.pFpsMini.Size = UDim2.new(0, 54, 0, 22); ui.pFpsMini.Position = UDim2.new(1, -214, 0.5, -11)
 ui.pFpsMini.BackgroundColor3 = Color3.fromRGB(24, 52, 82); ui.pFpsMini.BackgroundTransparency = 0.45
 ui.pFpsMini.Text = "60 FPS"; ui.pFpsMini.TextColor3 = Color3.fromRGB(130, 255, 190)
 ui.pFpsMini.Font = Enum.Font.GothamBold; ui.pFpsMini.TextSize = 10; ui.pFpsMini.Parent = pHead
 cr(ui.pFpsMini, 8); st(ui.pFpsMini, Color3.fromRGB(175, 225, 255), 1, 0.62)
 
+ui.logoHeadBtn = mkHeadIcon(-154, "LG")
 ui.searchBtn = mkHeadIcon(-122, "Q")
 ui.pinHeadBtn = mkHeadIcon(-92, "-")
 ui.zoomPopBtn = mkHeadIcon(-62, "[]")
@@ -1617,13 +2311,15 @@ local function mkSidebarTab(idx, iconTxt, nameTxt)
     return pg
 end
 
--- 6 Tab giong bo cuc anh tham khao, day du tinh nang Chill Store
+-- 8 Tab giong bo cuc anh tham khao, day du tinh nang Chill Store
 local pgOrder   = mkSidebarTab(1, "DH", "Don Hang")
 local pgFarm    = mkSidebarTab(2, "FM", "Farm / Quest")
-local pgPvP     = mkSidebarTab(3, "PP", "PVP")
-local pgEsp     = mkSidebarTab(4, "ES", "Esp & Lag")
-local pgRace    = mkSidebarTab(5, "V4", "Upgrade Race")
-local pgWebhook = mkSidebarTab(6, "WH", "Webhook")
+local pgFruits  = mkSidebarTab(3, "FR", "Fruits")
+local pgMelee   = mkSidebarTab(4, "VO", "Vo / Melee")
+local pgPvP     = mkSidebarTab(5, "PP", "PVP")
+local pgEsp     = mkSidebarTab(6, "ES", "Esp & Cai Dat")
+local pgRace    = mkSidebarTab(7, "V4", "Upgrade Race")
+local pgWebhook = mkSidebarTab(8, "WH", "Webhook")
 
 -- ================= HELPER TAO SECTION, CARD, TOGGLE PILL & INPUT CHUAN ANH =================
 local cardOrder = 0
@@ -1786,8 +2482,40 @@ ui.cHeight, ui.sHeight = mkMiniSeg(hCard, 1, -92, 0, 52, 12, "Cao: 7")
 ui.cHUp, ui.sHUp       = mkMiniSeg(hCard, 1, -36, 0, 28, 12, "+")
 
 ui.actWep = mkActionCard(pgFarm, "Vu Khi Su Dung", "Tu dong cam vu khi & bat Haki Buso", "Melee >")
+ui.actFarmRoll = mkActionCard(pgFarm, "Random Fruits (Bay -> Quay Lai)", "Bay den NPC Gacha random trai roi tu quay lai farm", "Roll >")
 
--- === TAB 3: PVP & BAY NGUOI CHOI ===
+-- === TAB 3: FRUITS (RANDOM FRUITS + AUTO RANDOM + STORE FRUITS) ===
+mkSection(pgFruits, "Random Fruits (Bay den NPC -> Roll -> Quay lai Farm)")
+ui.actRollFruit = mkActionCard(pgFruits, "Random Fruits", "Bay den Blox Fruit Gacha, mua ngau nhien roi quay lai farm", "Roll >")
+ui.tgAutoRoll   = mkToggleCard(pgFruits, "Auto Buy Random Fruits", "Het cooldown tu bay den NPC random roi quay lai farm")
+mkSection(pgFruits, "Cat trai ac quy (Store Fruits)")
+ui.actStoreFruit = mkActionCard(pgFruits, "Store Fruits", "Cat tat ca Trai Ac Quy dang co trong tui vao kho", "Cat >")
+ui.tgAutoStore   = mkToggleCard(pgFruits, "Auto Store Fruits", "Tu dong cat trai vua roll vao kho truoc khi quay lai farm")
+
+-- === TAB 4: MUA VO (GODHUMAN + ALL VO TRONG GAME) ===
+mkSection(pgMelee, "Chon vo can mua (All vo Sea 1 / 2 / 3)")
+ui.meleeCard = mkBaseCard(pgMelee, 146, "mua vo godhuman sanguine art dragon talon electric claw sharkman karate death step superhuman dragon breath water kung fu electro dark step")
+ui.meleeLbl = Instance.new("TextLabel")
+ui.meleeLbl.Size = UDim2.new(1, -24, 0, 18); ui.meleeLbl.Position = UDim2.new(0, 12, 0, 7); ui.meleeLbl.BackgroundTransparency = 1
+ui.meleeLbl.Text = "Da chon: Godhuman (Sea 3)"; ui.meleeLbl.TextColor3 = Color3.fromRGB(255, 255, 255)
+ui.meleeLbl.Font = Enum.Font.GothamBold; ui.meleeLbl.TextSize = 11; ui.meleeLbl.TextXAlignment = Enum.TextXAlignment.Left; ui.meleeLbl.TextTruncate = Enum.TextTruncate.AtEnd; ui.meleeLbl.Parent = ui.meleeCard
+
+ui.meleeList = Instance.new("ScrollingFrame")
+ui.meleeList.Size = UDim2.new(1, -24, 0, 108); ui.meleeList.Position = UDim2.new(0, 12, 0, 29)
+ui.meleeList.BackgroundColor3 = Color3.fromRGB(18, 40, 68); ui.meleeList.BackgroundTransparency = 0.35
+ui.meleeList.BorderSizePixel = 0; ui.meleeList.ScrollBarThickness = 4
+ui.meleeList.CanvasSize = UDim2.new(0, 0, 0, 0); ui.meleeList.AutomaticCanvasSize = Enum.AutomaticSize.Y; ui.meleeList.Parent = ui.meleeCard
+cr(ui.meleeList, 8); st(ui.meleeList, Color3.fromRGB(175, 220, 255), 1, 0.58)
+do
+    local mlLay = Instance.new("UIListLayout"); mlLay.Padding = UDim.new(0, 3); mlLay.Parent = ui.meleeList
+    local mlPad = Instance.new("UIPadding"); mlPad.PaddingTop = UDim.new(0, 3); mlPad.PaddingBottom = UDim.new(0, 3); mlPad.PaddingLeft = UDim.new(0, 4); mlPad.PaddingRight = UDim.new(0, 6); mlPad.Parent = ui.meleeList
+end
+
+mkSection(pgMelee, "Bay den NPC & Mua Vo")
+ui.actBuyMelee   = mkActionCard(pgMelee, "Bay Den NPC & Mua Vo", "Bay thang den NPC vo da chon va mua ngay", "Mua >")
+ui.tgMeleeReturn = mkToggleCard(pgMelee, "Quay Lai Farm Sau Khi Mua", "Tu dong bay ve bai Farm neu truoc do dang bat Farm")
+
+-- === TAB 5: PVP & BAY NGUOI CHOI ===
 mkSection(pgPvP, "Chon nguoi choi trong server")
 local plCard = mkBaseCard(pgPvP, 114, "chon nguoi choi bay den bam theo")
 ui.pvpLbl = Instance.new("TextLabel")
@@ -1811,7 +2539,10 @@ ui.tgFlyPlr = mkToggleCard(pgPvP, "Bay Den Nguoi Choi", "Bay thang den muc tieu 
 ui.tgFlyFol = mkToggleCard(pgPvP, "Che Do Bam Theo", "Bat = Bam theo lien tuc | Tat = Bay 1 lan roi dung")
 ui.tgAim    = mkToggleCard(pgPvP, "Aim Body Nguoi Choi", "Khoa tam camera muot vao than nguoi choi gan nhat")
 
--- === TAB 4: ESP & TOI UU FPS ===
+-- === TAB 6: ESP & CAI DAT HE THONG ===
+mkSection(pgEsp, "He thong & Tu dong bat script")
+ui.tgAutoExec = mkToggleCard(pgEsp, "Auto Bat Script (Doi Server / Rejoin)", "Tu dong chay lai Chill Store khi doi server (luu file chillstore_hud.lua)")
+ui.tgLogo     = mkToggleCard(pgEsp, "Nut Logo Noi (Bat/Tat Menu)", "Hien nut logo Chill Store keo tha de mo/dong Menu nhanh")
 mkSection(pgEsp, "Hien thi & Chong lag")
 ui.tgEsp   = mkToggleCard(pgEsp, "ESP Nguoi Choi Toan Map", "Hien ten, Level, khoang cach va % HP xuyen map")
 ui.tgLag   = mkToggleCard(pgEsp, "Fix Lag Manh", "Tat hieu ung, bong, giam do hoa sieu muot FPS")
@@ -1859,7 +2590,7 @@ ui.avImg = Instance.new("ImageLabel"); ui.avImg.Size = UDim2.new(1, 0, 1, 0); ui
 ui.avDot = Instance.new("Frame"); ui.avDot.Size = UDim2.new(0, 11, 0, 11); ui.avDot.Position = UDim2.new(1, -10, 1, -10); ui.avDot.BackgroundColor3 = Color3.fromRGB(115, 245, 255); ui.avDot.BorderSizePixel = 0; ui.avDot.Parent = ui.avBox; cr(ui.avDot, 6); st(ui.avDot, Color3.fromRGB(24, 52, 82), 1.4, 0)
 task.spawn(function()
     local okT, th, rdy = pcall(function() return Players:GetUserThumbnailAsync(LP.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size150x150) end)
-    if okT and rdy and th and th ~= "" then if ui.avImg and ui.avImg.Parent then ui.avImg.Image = th end; if ui.pAv and ui.pAv.Parent then ui.pAv.Image = th end end
+    if okT and rdy and th and th ~= "" then if ui.avImg and ui.avImg.Parent then ui.avImg.Image = th end; if ui.pAv and ui.pAv.Parent then ui.pAv.Image = th end; if ui.logoImg and ui.logoImg.Parent then ui.logoImg.Image = th end end
 end)
 
 local function mkLn(y, col, sz)
@@ -1880,6 +2611,70 @@ ui.farmBarBtn, ui.farmBarSt = mkBarBtn(-142, 38, 44, 24, "Farm", Color3.fromRGB(
 ui.aimBarBtn, ui.aimBarSt   = mkBarBtn(-95, 38, 37, 24, "Aim", Color3.fromRGB(38, 76, 118))
 ui.fpsLbl = Instance.new("TextLabel"); ui.fpsLbl.Size = UDim2.new(0, 50, 0, 24); ui.fpsLbl.Position = UDim2.new(1, -55, 0, 38); ui.fpsLbl.BackgroundColor3 = Color3.fromRGB(22, 50, 82); ui.fpsLbl.BackgroundTransparency = 0.35; ui.fpsLbl.Text = "60 FPS"; ui.fpsLbl.TextColor3 = Color3.fromRGB(130, 255, 190); ui.fpsLbl.TextStrokeColor3 = Color3.fromRGB(10, 24, 42); ui.fpsLbl.TextStrokeTransparency = 0.50; ui.fpsLbl.Font = Enum.Font.GothamBold; ui.fpsLbl.TextSize = 10; ui.fpsLbl.Parent = bar; cr(ui.fpsLbl, 8); st(ui.fpsLbl, Color3.fromRGB(185, 228, 255), 1, 0.52)
 mkDrag(bar, bar)
+
+-- ================= 3. NUT LOGO NOI BAT/TAT MENU (KEO THA TU DO) =================
+ui.logoBtn = Instance.new("TextButton")
+ui.logoBtn.Name = "CS_LogoToggle"
+ui.logoBtn.Size = UDim2.new(0, 48, 0, 48)
+ui.logoBtn.Position = UDim2.new(0, 14, 0.5, -24)
+ui.logoBtn.BackgroundColor3 = Color3.fromRGB(48, 96, 146)
+ui.logoBtn.BackgroundTransparency = 0.22
+ui.logoBtn.Text = ""; ui.logoBtn.AutoButtonColor = false
+ui.logoBtn.Visible = cfg.showLogo
+ui.logoBtn.Parent = gui
+ui.logoScale = Instance.new("UIScale"); ui.logoScale.Scale = cfg.uiScale; ui.logoScale.Parent = ui.logoBtn
+cr(ui.logoBtn, 14); ui.logoStroke = st(ui.logoBtn, Color3.fromRGB(165, 228, 255), 1.6, 0.20)
+addGrad(ui.logoBtn, Color3.fromRGB(78, 136, 192), Color3.fromRGB(30, 64, 106), 135)
+
+ui.logoImg = Instance.new("ImageLabel")
+ui.logoImg.Size = UDim2.new(1, -6, 1, -6); ui.logoImg.Position = UDim2.new(0, 3, 0, 3)
+ui.logoImg.BackgroundColor3 = Color3.fromRGB(22, 48, 78); ui.logoImg.BackgroundTransparency = 0.30
+ui.logoImg.Image = avUrl; ui.logoImg.Parent = ui.logoBtn
+cr(ui.logoImg, 11)
+
+ui.logoBadge = Instance.new("TextLabel")
+ui.logoBadge.Size = UDim2.new(1, 0, 0, 14); ui.logoBadge.Position = UDim2.new(0, 0, 1, -14)
+ui.logoBadge.BackgroundColor3 = Color3.fromRGB(16, 36, 62); ui.logoBadge.BackgroundTransparency = 0.20
+ui.logoBadge.Text = "CHILL"; ui.logoBadge.TextColor3 = Color3.fromRGB(165, 240, 255)
+ui.logoBadge.Font = Enum.Font.GothamBold; ui.logoBadge.TextSize = 9; ui.logoBadge.Parent = ui.logoBtn
+cr(ui.logoBadge, 6)
+
+ui.logoDot = Instance.new("Frame")
+ui.logoDot.Size = UDim2.new(0, 10, 0, 10); ui.logoDot.Position = UDim2.new(1, -8, 0, -2)
+ui.logoDot.BackgroundColor3 = Color3.fromRGB(115, 245, 255); ui.logoDot.BorderSizePixel = 0; ui.logoDot.Parent = ui.logoBtn
+cr(ui.logoDot, 5); st(ui.logoDot, Color3.fromRGB(18, 40, 68), 1.4, 0)
+
+-- Keo tha logo ma khong bi bam nham bat/tat menu
+do
+    local lDrag, lMoved, lStart, lPos = false, false, nil, nil
+    ui.logoBtn.InputBegan:Connect(function(i)
+        if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then
+            lDrag, lMoved, lStart, lPos = true, false, i.Position, ui.logoBtn.Position
+            i.Changed:Connect(function()
+                if i.UserInputState == Enum.UserInputState.End then lDrag = false end
+            end)
+        end
+    end)
+    UIS.InputChanged:Connect(function(i)
+        if lDrag and (i.UserInputType == Enum.UserInputType.MouseMovement or i.UserInputType == Enum.UserInputType.Touch) then
+            local d = i.Position - lStart
+            if d.Magnitude > 6 then lMoved = true end
+            ui.logoBtn.Position = UDim2.new(lPos.X.Scale, lPos.X.Offset + d.X, lPos.Y.Scale, lPos.Y.Offset + d.Y)
+        end
+    end)
+    ui.logoBtn.MouseButton1Click:Connect(function()
+        if lMoved then lMoved = false; return end
+        if pop.Visible then
+            pop.Visible = false
+            bar.Visible = true
+        else
+            ui.oBox.Text = cfg.ord; ui.dBox.Text = cfg.dis; ui.wBox.Text = cfg.wh; ui.pBox.Text = cfg.ping
+            ui.bBox.Text = cfg.beliRaw; ui.fBox.Text = cfg.fRaw
+            bar.Visible = false
+            pop.Visible = true
+        end
+    end)
+end
 
 -- ================= DONG BO GIAO DIEN, SEARCH, FPS & WEBHOOK =================
 local function setActiveTab(idx)
@@ -1908,6 +2703,7 @@ local function applyUIScale()
     local sc = math.clamp(tonumber(cfg.uiScale) or 1.0, 0.80, 1.50)
     if ui.popScale then ui.popScale.Scale = sc end
     if ui.barScale then ui.barScale.Scale = sc end
+    if ui.logoScale then ui.logoScale.Scale = math.clamp(sc, 0.85, 1.35) end
     local pct = tostring(math.floor(sc * 100 + 0.5)) .. "%"
     if ui.zoomBarBtn then ui.zoomBarBtn.Text = pct end
     if ui.actZoom then ui.actZoom.btn.Text = pct .. " >" end
@@ -1949,12 +2745,43 @@ local function syncUI()
     ui.cHeight.Text = "Cao: " .. tostring(cfg.farmHeight)
     local sw = cfg.weaponType == "Blox Fruit" and "Fruit" or tostring(cfg.weaponType or "Melee")
     ui.actWep.btn.Text = sw .. " >"
+    local rollBtnTxt = fruit.busy and "Huy" or "Roll >"
+    if ui.actRollFruit then
+        ui.actRollFruit.btn.Text = rollBtnTxt
+        ui.actRollFruit.subLbl.Text = fruit.busy and fruit.status or ((fruit.lastRoll ~= "") and ("Lan cuoi: " .. fruit.lastRoll .. " | Bam de bay NPC roll tiep") or "Bay den Blox Fruit Gacha, mua ngau nhien roi quay lai farm")
+    end
+    if ui.actFarmRoll then
+        ui.actFarmRoll.btn.Text = rollBtnTxt
+        ui.actFarmRoll.subLbl.Text = fruit.busy and fruit.status or "Bay den NPC Gacha random trai roi tu quay lai farm"
+    end
+    if ui.tgAutoRoll then ui.tgAutoRoll:set(cfg.autoRandomFruit) end
+    if ui.tgAutoStore then ui.tgAutoStore:set(cfg.autoStoreFruit) end
 
     ui.pvpLbl.Text = (flyPlr.targetName ~= "") and ("Muc tieu: " .. flyPlr.targetName) or "Chon nguoi choi (Bam ten ben duoi):"
     ui.tgFlyPlr:set(flyPlr.active)
     ui.tgFlyFol:set(cfg.flyFollow)
     ui.tgAim:set(cfg.aimBody)
 
+    if ui.tgAutoExec then
+        ui.tgAutoExec:set(cfg.autoExec)
+        ui.tgAutoExec.subLbl.Text = melee.autoExecStatus
+    end
+    local selM = melee.getSelected()
+    if ui.meleeLbl then
+        ui.meleeLbl.Text = "Da chon: " .. selM.name .. " (" .. selM.seaTxt .. " | " .. selM.cost .. ")"
+    end
+    if ui.actBuyMelee then
+        ui.actBuyMelee.btn.Text = melee.busy and "Huy" or "Mua >"
+        ui.actBuyMelee.titleLbl.Text = "Bay Den NPC & Mua: " .. selM.name
+        ui.actBuyMelee.subLbl.Text = melee.busy and melee.status or ("NPC: " .. selM.npc .. " (" .. selM.seaTxt .. ") - " .. selM.cost)
+    end
+    if ui.tgMeleeReturn then ui.tgMeleeReturn:set(cfg.meleeBackFarm) end
+    ui.tgLogo:set(cfg.showLogo)
+    if ui.logoBtn then ui.logoBtn.Visible = cfg.showLogo end
+    if ui.logoHeadBtn then
+        ui.logoHeadBtn.BackgroundTransparency = cfg.showLogo and 0.68 or 0.92
+        ui.logoHeadBtn.TextColor3 = cfg.showLogo and Color3.fromRGB(145, 240, 255) or Color3.fromRGB(185, 210, 235)
+    end
     ui.tgEsp:set(cfg.espOn)
     ui.tgLag:set(cfg.fixLag)
     ui.tg3D:set(not cfg.render3D)
@@ -1970,7 +2797,9 @@ local function syncUI()
     ui.flyBarBtn.Text = flyPlr.active and "Bay+" or "Bay"; ui.flyBarBtn.BackgroundColor3 = flyPlr.active and Color3.fromRGB(0, 195, 225) or Color3.fromRGB(38, 76, 118)
     ui.farmBarBtn.Text = cfg.farmOn and "STOP" or "Farm"; ui.farmBarBtn.BackgroundColor3 = cfg.farmOn and Color3.fromRGB(35, 195, 135) or Color3.fromRGB(38, 76, 118)
     ui.aimBarBtn.Text = cfg.aimBody and "Aim+" or "Aim"; ui.aimBarBtn.BackgroundColor3 = cfg.aimBody and Color3.fromRGB(235, 100, 65) or Color3.fromRGB(38, 76, 118)
-    ui.avDot.BackgroundColor3 = flyPlr.active and Color3.fromRGB(115, 240, 255) or (cfg.farmOn and Color3.fromRGB(95, 255, 165) or (cfg.autoV4 and Color3.fromRGB(255, 215, 85) or Color3.fromRGB(175, 230, 255)))
+    local stCol = flyPlr.active and Color3.fromRGB(115, 240, 255) or (cfg.farmOn and Color3.fromRGB(95, 255, 165) or (cfg.autoV4 and Color3.fromRGB(255, 215, 85) or Color3.fromRGB(175, 230, 255)))
+    ui.avDot.BackgroundColor3 = stCol
+    if ui.logoDot then ui.logoDot.BackgroundColor3 = stCol end
 end
 
 local function rebuildPlayerList()
@@ -2016,6 +2845,38 @@ local function rebuildPlayerList()
     end
 end
 
+function ui.rebuildMeleeList()
+    if not ui.meleeList or not ui.meleeList.Parent then return end
+    for _, ch in ipairs(ui.meleeList:GetChildren()) do
+        if ch:IsA("TextButton") then ch:Destroy() end
+    end
+    local sea = getCurrentSea()
+    for idx, stItem in ipairs(melee.styles) do
+        local isSel = (melee.selectedIdx == idx)
+        local owned = melee.hasEquippedStyle(stItem.name)
+        local inSea = (stItem.seas[sea] == true)
+        local tag = owned and " [DANG CO]" or (inSea and "" or (" [" .. stItem.seaTxt .. "]"))
+
+        local row = Instance.new("TextButton")
+        row.Size = UDim2.new(1, 0, 0, 23)
+        row.BackgroundColor3 = isSel and Color3.fromRGB(95, 185, 245) or Color3.fromRGB(30, 62, 98)
+        row.BackgroundTransparency = isSel and 0.22 or 0.42
+        row.Text = (isSel and "[CHON] " or "  ") .. stItem.name .. "  -  " .. stItem.cost .. tag
+        row.TextColor3 = isSel and Color3.fromRGB(12, 28, 48) or (inSea and Color3.fromRGB(240, 248, 255) or Color3.fromRGB(175, 200, 225))
+        row.Font = Enum.Font.GothamBold; row.TextSize = 11
+        row.TextXAlignment = Enum.TextXAlignment.Left; row.TextTruncate = Enum.TextTruncate.AtEnd; row.Parent = ui.meleeList
+        cr(row, 6); st(row, Color3.fromRGB(185, 228, 255), 1, isSel and 0.18 or 0.68)
+        local rp = Instance.new("UIPadding"); rp.PaddingLeft = UDim.new(0, 6); rp.Parent = row
+
+        local capIdx = idx
+        row.MouseButton1Click:Connect(function()
+            melee.selectedIdx = capIdx
+            syncUI(); ui.rebuildMeleeList()
+            note("Da Chon Vo", stItem.name .. " (" .. stItem.npc .. " | " .. stItem.cost .. ")")
+        end)
+    end
+end
+
 local rt = { mini = false, fps = 60, fc = 0, fa = 0, whLock = {} }
 local fpsConn = RunService.RenderStepped:Connect(function(dt)
     rt.fc = rt.fc + 1; rt.fa = rt.fa + dt
@@ -2023,11 +2884,11 @@ local fpsConn = RunService.RenderStepped:Connect(function(dt)
 end)
 gui.AncestryChanged:Connect(function(_, p)
     if not p then
-        cfg.farmOn = false; setFarmNoclip(false); cfg.aimBody = false; setAimBodyLoop(false); stopFlyToPlayer(true); cfg.autoTrial = false; setTrialPhysics(false)
+        cfg.farmOn = false; setFarmNoclip(false); cfg.aimBody = false; setAimBodyLoop(false); stopFlyToPlayer(true); cfg.autoTrial = false; setTrialPhysics(false); fruit.busy = false; fruit.cancel = true; fruit.clearPhysics(); melee.busy = false; melee.cancel = true; melee.clearPhysics()
         if not cfg.render3D then pcall(function() RunService:Set3dRenderingEnabled(true) end) end
         if fpsConn then pcall(function() fpsConn:Disconnect() end) end
         if plrLeaveConn then pcall(function() plrLeaveConn:Disconnect() end) end
-        stopFixLag(); clearAllESP()
+        restorePassedWalls(true); stopFixLag(); clearAllESP()
     end
 end)
 
@@ -2090,6 +2951,8 @@ local function refresh()
     local fPart = (cfg.mF and cfg.tgF > 0) and (fr .. "/" .. fmtNum(cfg.tgF) .. (cfg.sentF and " [DU]" or "")) or fr
     local dS = cfg.dis ~= "" and cfg.dis or "Khach"; local oS = cfg.ord ~= "" and cfg.ord or "Chua nhap don"
     local extraParts = {}
+    if melee.busy then table.insert(extraParts, melee.status) end
+    if fruit.busy then table.insert(extraParts, fruit.status) end
     if cfg.autoTrial then table.insert(extraParts, trial.status) end
     if flyPlr.active then table.insert(extraParts, flyPlr.status) end
     if cfg.farmOn then table.insert(extraParts, farm.status) end
@@ -2103,7 +2966,14 @@ local function refresh()
     local fpsCol = rt.fps >= 50 and Color3.fromRGB(130, 255, 190) or (rt.fps >= 30 and Color3.fromRGB(255, 232, 125) or Color3.fromRGB(255, 125, 135))
     ui.fpsLbl.Text = tostring(rt.fps) .. " FPS"; ui.fpsLbl.TextColor3 = fpsCol
     ui.pFpsMini.Text = tostring(rt.fps) .. " FPS"; ui.pFpsMini.TextColor3 = fpsCol
-    if pop.Visible and cfg.activeTab == 5 then ui.v4InfoSub.Text = buildV4Text() end
+    if pop.Visible and cfg.activeTab == 7 then ui.v4InfoSub.Text = buildV4Text() end
+    if pop.Visible and cfg.activeTab == 4 and melee.busy then
+        ui.actBuyMelee.subLbl.Text = melee.status
+    end
+    if pop.Visible and (cfg.activeTab == 2 or cfg.activeTab == 3) and fruit.busy then
+        ui.actRollFruit.subLbl.Text = fruit.status
+        ui.actFarmRoll.subLbl.Text = fruit.status
+    end
 
     if rt.mini then
         bar.Size = UDim2.new(0, 356, 0, 36); ui.avBox.Size = UDim2.new(0, 24, 0, 24); ui.avBox.Position = UDim2.new(0, 7, 0.5, -12)
@@ -2129,7 +2999,7 @@ end
 local function triggerScan()
     task.spawn(function()
         if cfg.mCDK then scanCDK() end
-        if cfg.mV4 or cfg.autoBuyV4 or cfg.autoTrial or cfg.activeTab == 5 then scanV4() end
+        if cfg.mV4 or cfg.autoBuyV4 or cfg.autoTrial or cfg.activeTab == 7 then scanV4() end
         syncUI(); refresh()
     end)
 end
@@ -2194,12 +3064,17 @@ end
 for idx, tb in ipairs(ui.tabBtns) do
     tb.btn.MouseButton1Click:Connect(function()
         setActiveTab(idx)
-        if idx == 3 then rebuildPlayerList() end
-        if idx == 5 then task.spawn(function() scanV4(); syncUI(); refresh() end) end
+        if idx == 4 then ui.rebuildMeleeList() end
+        if idx == 5 then rebuildPlayerList() end
+        if idx == 7 then task.spawn(function() scanV4(); syncUI(); refresh() end) end
     end)
 end
 
 -- Header icons
+ui.logoHeadBtn.MouseButton1Click:Connect(function()
+    cfg.showLogo = not cfg.showLogo; syncUI(); saveAll()
+    note(cfg.showLogo and "Logo Noi: ON" or "Logo Noi: OFF", cfg.showLogo and "Da hien nut Logo!" or "Da an nut Logo.")
+end)
 ui.searchBtn.MouseButton1Click:Connect(function()
     ui.searchOpen = not ui.searchOpen
     ui.searchBox.Visible = ui.searchOpen
@@ -2242,7 +3117,38 @@ ui.actWep.btn.MouseButton1Click:Connect(function()
     cfg.weaponType = nextW; syncUI(); saveAll(); note("Vu Khi", cfg.weaponType)
 end)
 
--- Tab 3 PVP actions
+local function triggerManualRandomFruit()
+    fruit.runRandom(true, function() syncUI(); refresh() end, function(fName)
+        if cfg.wh ~= "" then
+            fireGoalWebhook("fruitroll", "RANDOM FRUIT THANH CONG!", "Acc **" .. tostring(LP.Name) .. "** vua roll ra **" .. tostring(fName) .. "**!", "**Trai nhan duoc:** `" .. tostring(fName) .. "` | **Auto Store:** `" .. (cfg.autoStoreFruit and "ON" or "OFF") .. "`", 15844367)
+        end
+    end)
+end
+ui.actFarmRoll.btn.MouseButton1Click:Connect(triggerManualRandomFruit)
+ui.actRollFruit.btn.MouseButton1Click:Connect(triggerManualRandomFruit)
+ui.tgAutoRoll.hit.MouseButton1Click:Connect(function()
+    cfg.autoRandomFruit = not cfg.autoRandomFruit; fruit.lastAutoCheck = 0
+    syncUI(); saveAll()
+    note(cfg.autoRandomFruit and "Auto Random Fruit: ON" or "Auto Random Fruit: OFF", cfg.autoRandomFruit and "Het hoi Gacha se tu bay den NPC roll roi quay lai farm!" or "Da tat Auto Random Fruit.")
+end)
+ui.actStoreFruit.btn.MouseButton1Click:Connect(function()
+    task.spawn(function() fruit.storeAll(false); syncUI(); refresh() end)
+end)
+ui.tgAutoStore.hit.MouseButton1Click:Connect(function()
+    cfg.autoStoreFruit = not cfg.autoStoreFruit; syncUI(); saveAll()
+    note(cfg.autoStoreFruit and "Auto Store Fruit: ON" or "Auto Store Fruit: OFF", cfg.autoStoreFruit and "Roll xong tu cat trai vao kho truoc khi ve farm!" or "Da tat tu cat trai.")
+end)
+
+-- Tab 4 Vo / Melee actions
+ui.actBuyMelee.btn.MouseButton1Click:Connect(function()
+    melee.runBuy(function() syncUI(); ui.rebuildMeleeList(); refresh() end)
+end)
+ui.tgMeleeReturn.hit.MouseButton1Click:Connect(function()
+    cfg.meleeBackFarm = not cfg.meleeBackFarm; syncUI(); saveAll()
+    note("Quay Lai Farm", cfg.meleeBackFarm and "Mua xong tu dong bay ve bai Farm!" or "Mua xong se dung lai tai NPC.")
+end)
+
+-- Tab 5 PVP actions
 ui.plrRefBtn.MouseButton1Click:Connect(function() rebuildPlayerList(); note("Danh Sach", "Da lam moi danh sach nguoi choi!") end)
 ui.tgFlyPlr.hit.MouseButton1Click:Connect(toggleFlyToPlayer)
 ui.tgFlyFol.hit.MouseButton1Click:Connect(function()
@@ -2250,7 +3156,17 @@ ui.tgFlyFol.hit.MouseButton1Click:Connect(function()
 end)
 ui.tgAim.hit.MouseButton1Click:Connect(toggleAimBody)
 
--- Tab 4 ESP & Lag actions
+-- Tab 6 ESP & Cai Dat actions
+ui.tgAutoExec.hit.MouseButton1Click:Connect(function()
+    cfg.autoExec = not cfg.autoExec
+    saveAll()
+    melee.armAutoExec(true)
+    syncUI(); refresh()
+end)
+ui.tgLogo.hit.MouseButton1Click:Connect(function()
+    cfg.showLogo = not cfg.showLogo; syncUI(); saveAll()
+    note(cfg.showLogo and "Logo Noi: ON" or "Logo Noi: OFF", cfg.showLogo and "Da hien nut Logo bat/tat Menu!" or "Da an nut Logo noi.")
+end)
 ui.tgEsp.hit.MouseButton1Click:Connect(function()
     cfg.espOn = not cfg.espOn; syncUI(); saveAll()
     if cfg.espOn then updateAllESP(); note("ESP: ON", "Hien nguoi choi toan map!") else clearAllESP(); note("ESP: OFF", "Da tat ESP.") end; refresh()
@@ -2333,7 +3249,7 @@ ui.aimBarBtn.MouseButton1Click:Connect(toggleAimBody)
 ui.v4BarBtn.MouseButton1Click:Connect(toggleAutoV4)
 ui.menuBtn.MouseButton1Click:Connect(function()
     ui.oBox.Text = cfg.ord; ui.dBox.Text = cfg.dis; ui.wBox.Text = cfg.wh; ui.pBox.Text = cfg.ping; ui.bBox.Text = cfg.beliRaw; ui.fBox.Text = cfg.fRaw
-    syncUI(); if cfg.activeTab == 3 then rebuildPlayerList() end
+    syncUI(); if cfg.activeTab == 4 then ui.rebuildMeleeList() elseif cfg.activeTab == 5 then rebuildPlayerList() end
     bar.Visible = false; pop.Visible = true; refresh()
 end)
 ui.miniBtn.MouseButton1Click:Connect(function() rt.mini = not rt.mini; ui.miniBtn.Text = rt.mini and "+" or "-"; refresh() end)
@@ -2345,7 +3261,7 @@ ui.pClose.MouseButton1Click:Connect(function()
     end
 end)
 ui.xBtn.MouseButton1Click:Connect(function()
-    cfg.closed = true; cfg.farmOn = false; setFarmNoclip(false); cfg.aimBody = false; setAimBodyLoop(false); stopFlyToPlayer(true); cfg.autoTrial = false; setTrialPhysics(false)
+    cfg.closed = true; cfg.farmOn = false; setFarmNoclip(false); cfg.aimBody = false; setAimBodyLoop(false); stopFlyToPlayer(true); cfg.autoTrial = false; setTrialPhysics(false); fruit.busy = false; fruit.cancel = true; fruit.clearPhysics(); melee.busy = false; melee.cancel = true; melee.clearPhysics()
     if not cfg.render3D then pcall(function() RunService:Set3dRenderingEnabled(true) end) end
     saveAll(); gui:Destroy()
 end)
@@ -2353,25 +3269,43 @@ end)
 -- ================= KHOI TAO & CAC VONG LAP CHAY NEN =================
 local hasSaved = (cfg.ord ~= "" or cfg.dis ~= "" or cfg.tgBeli > 0 or cfg.tgF > 0 or cfg.mCDK or cfg.mV4 or cfg.farmOn or cfg.aimBody or cfg.autoV4)
 if isHop and hasSaved then pop.Visible = false; bar.Visible = true else pop.Visible = true; bar.Visible = false end
-setActiveTab(1); applyGlassTheme(); syncUI(); rebuildPlayerList(); refresh(); triggerScan()
+melee.armAutoExec(false); setActiveTab(1); applyGlassTheme(); syncUI(); ui.rebuildMeleeList(); rebuildPlayerList(); refresh(); triggerScan()
 if cfg.fixLag then applyStrongFixLag(true) end; if cfg.espOn then updateAllESP() end; if cfg.aimBody then setAimBodyLoop(true) end
 
 local plrAddConn = Players.PlayerAdded:Connect(function()
-    if pop and pop.Visible and cfg.activeTab == 3 then task.delay(0.5, rebuildPlayerList) end
+    if pop and pop.Visible and cfg.activeTab == 5 then task.delay(0.5, rebuildPlayerList) end
 end)
 gui.AncestryChanged:Connect(function(_, p) if not p and plrAddConn then pcall(function() plrAddConn:Disconnect() end) end end)
 
-task.spawn(function()
-    local qot = (type(queue_on_teleport) == "function" and queue_on_teleport) or (type(queueonteleport) == "function" and queueonteleport)
-        or (type(syn) == "table" and type(syn.queue_on_teleport) == "function" and syn.queue_on_teleport)
-        or (type(fluxus) == "table" and type(fluxus.queue_on_teleport) == "function" and fluxus.queue_on_teleport)
-    if qot and type(isfile) == "function" and isfile(AUTO_FILE) then
-        pcall(qot, 'if type(getgenv)=="function" then getgenv().CS_HOP=true end; _G.CS_HOP=true; local f=loadstring(readfile("' .. AUTO_FILE .. '")); if f then f() end')
-    end
+pcall(function()
+    melee.tpConn = LP.OnTeleport:Connect(function()
+        if cfg.autoExec then melee.armAutoExec(false) end
+    end)
+    gui.AncestryChanged:Connect(function(_, p)
+        if not p and melee.tpConn then pcall(function() melee.tpConn:Disconnect() end) end
+    end)
 end)
 task.spawn(function() while gui and gui.Parent do if cfg.farmOn then pcall(farmTick); task.wait(0.08) else setFarmNoclip(false); task.wait(0.30) end end end)
 task.spawn(function() while gui and gui.Parent do if cfg.autoTrial then pcall(trialTick); task.wait(0.10) else setTrialPhysics(false); task.wait(0.35) end end end)
-task.spawn(function() while gui and gui.Parent do if cfg.autoV4 then pcall(autoV4Tick); if pop.Visible and cfg.activeTab == 5 then syncUI() end; task.wait(0.45) else task.wait(0.75) end end end)
+task.spawn(function() while gui and gui.Parent do if cfg.autoV4 then pcall(autoV4Tick); if pop.Visible and cfg.activeTab == 7 then syncUI() end; task.wait(0.45) else task.wait(0.75) end end end)
+task.spawn(function()
+    while gui and gui.Parent do
+        if cfg.autoRandomFruit and (not fruit.busy) and (not melee.busy) and (not cfg.autoTrial) and (not flyPlr.active) then
+            local now = os.clock()
+            if now - fruit.lastAutoCheck >= 45 then
+                fruit.lastAutoCheck = now
+                fruit.runRandom(false, function() syncUI(); refresh() end, function(fName)
+                    if cfg.wh ~= "" then
+                        fireGoalWebhook("fruitroll", "AUTO RANDOM FRUIT THANH CONG!", "Acc **" .. tostring(LP.Name) .. "** vua roll ra **" .. tostring(fName) .. "**!", "**Trai nhan duoc:** `" .. tostring(fName) .. "` | **Auto Store:** `" .. (cfg.autoStoreFruit and "ON" or "OFF") .. "`", 15844367)
+                    end
+                end)
+            end
+            task.wait(2)
+        else
+            task.wait(3)
+        end
+    end
+end)
 task.spawn(function()
     while gui and gui.Parent do
         if cfg.mCDK then scanCDK() end
