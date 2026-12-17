@@ -21,6 +21,7 @@ local isHop = (env.CS_HOP == true) or (_G.CS_HOP == true)
 env.CS_HOP = false; _G.CS_HOP = false
 
 local GUI_NAME = "ChillStore_OrderHUD"
+local gui = nil
 local WH_FILE = "ChillStore_WH.txt"
 local PING_FILE = "ChillStore_Ping.txt"
 local LAG_FILE = "ChillStore_FixLag.txt"
@@ -29,6 +30,7 @@ local AIM_FILE = "ChillStore_Aim.txt"
 local V4_FILE = "ChillStore_AutoV4.txt"
 local V4BUY_FILE = "ChillStore_AutoBuyV4.txt"
 local AUTOEX_FILE = "ChillStore_AutoExec.txt"
+local AUTOURL_FILE = "ChillStore_AutoURL.txt"
 local SAVE_FILE = "ChillStore_Don_" .. tostring(LP.Name) .. ".json"
 local AUTO_FILE = "chillstore_hud.lua"
 
@@ -93,7 +95,7 @@ local cfg = {
     farmHeight = 7, weaponType = "Melee", uiScale = 1.0, activeTab = 1,
     autoV4 = false, autoBuyV4 = false, autoTrial = false, flyFollow = true, showLogo = true,
     autoRandomFruit = false, autoStoreFruit = true,
-    autoExec = true, meleeBackFarm = true,
+    autoExec = true, autoExecUrl = "", meleeBackFarm = true,
     killTrialPlr = true, killTrialNow = false, killUseSkill = true,
     autoChest = false, chestStopRare = false,
     farmMastery = false, masteryHpPct = 20, masteryTarget = "Blox Fruit", masteryUseF = false
@@ -109,6 +111,7 @@ pcall(function()
         if isfile(V4_FILE) and trim(readfile(V4_FILE)) == "1" then cfg.autoV4 = true end
         if isfile(V4BUY_FILE) and trim(readfile(V4BUY_FILE)) == "1" then cfg.autoBuyV4 = true end
         if isfile(AUTOEX_FILE) and trim(readfile(AUTOEX_FILE)) == "0" then cfg.autoExec = false end
+        if isfile(AUTOURL_FILE) then cfg.autoExecUrl = trim(readfile(AUTOURL_FILE)) end
         if isfile(SAVE_FILE) then
             local raw = readfile(SAVE_FILE)
             if type(raw) == "string" and #raw > 2 then
@@ -137,6 +140,7 @@ pcall(function()
                     if d.arf ~= nil then cfg.autoRandomFruit = (d.arf == true) end
                     if d.asf ~= nil then cfg.autoStoreFruit = (d.asf == true) end
                     if d.ae ~= nil then cfg.autoExec = (d.ae == true) end
+                    if type(d.aeu) == "string" and d.aeu ~= "" then cfg.autoExecUrl = d.aeu end
                     if d.mbf ~= nil then cfg.meleeBackFarm = (d.mbf == true) end
                     if d.ktp ~= nil then cfg.killTrialPlr = (d.ktp == true) end
                     if d.kus ~= nil then cfg.killUseSkill = (d.kus == true) end
@@ -170,10 +174,11 @@ local function saveAll()
             writefile(ESP_FILE, cfg.espOn and "1" or "0"); writefile(AIM_FILE, cfg.aimBody and "1" or "0")
             writefile(V4_FILE, cfg.autoV4 and "1" or "0"); writefile(V4BUY_FILE, cfg.autoBuyV4 and "1" or "0")
             writefile(AUTOEX_FILE, cfg.autoExec and "1" or "0")
+            if cfg.autoExecUrl ~= "" then writefile(AUTOURL_FILE, cfg.autoExecUrl) end
             writefile(SAVE_FILE, HttpService:JSONEncode({
                 o = cfg.ord, d = cfg.dis, w = cfg.wh, pg = cfg.ping, br = cfg.beliRaw, fr = cfg.fRaw, tb = cfg.tgBeli, tf = cfg.tgF,
                 mb = cfg.mBeli, mf = cfg.mF, mc = cfg.mCDK, mv = cfg.mV4, sb = cfg.sentBeli, sf = cfg.sentF, sc = cfg.sentCDK, sv = cfg.sentV4,
-                ts = cfg.startTs, cl = cfg.closed, fl = cfg.fixLag, esp = cfg.espOn, aim = cfg.aimBody, av4 = cfg.autoV4, abv4 = cfg.autoBuyV4, atr = cfg.autoTrial, ff = cfg.flyFollow, sl = cfg.showLogo, arf = cfg.autoRandomFruit, asf = cfg.autoStoreFruit, ae = cfg.autoExec, mbf = cfg.meleeBackFarm, ktp = cfg.killTrialPlr, kus = cfg.killUseSkill, ach = cfg.autoChest, csr = cfg.chestStopRare, fms = cfg.farmMastery, mhp = cfg.masteryHpPct, mt = cfg.masteryTarget, muf = cfg.masteryUseF, gm = cfg.glassMode,
+                ts = cfg.startTs, cl = cfg.closed, fl = cfg.fixLag, esp = cfg.espOn, aim = cfg.aimBody, av4 = cfg.autoV4, abv4 = cfg.autoBuyV4, atr = cfg.autoTrial, ff = cfg.flyFollow, sl = cfg.showLogo, arf = cfg.autoRandomFruit, asf = cfg.autoStoreFruit, ae = cfg.autoExec, aeu = cfg.autoExecUrl, mbf = cfg.meleeBackFarm, ktp = cfg.killTrialPlr, kus = cfg.killUseSkill, ach = cfg.autoChest, csr = cfg.chestStopRare, fms = cfg.farmMastery, mhp = cfg.masteryHpPct, mt = cfg.masteryTarget, muf = cfg.masteryUseF, gm = cfg.glassMode,
                 fo = cfg.farmOn, fi = cfg.farmIsland, aq = cfg.autoQuest, fh = cfg.farmHeight, wt = cfg.weaponType, scv = cfg.uiScale, v9 = true
             }))
         end
@@ -562,7 +567,8 @@ local farm = {
     blacklist = {}, desiredPos = nil, hoverPos = nil,
     detectedLabel = "", questFails = 0, questPauseUntil = 0,
     wallCache = {}, lastWallScan = 0, pausedByFruit = false, pausedByMelee = false,
-    lastMasSkill = 0, masSkillIdx = 1, inMasFinish = false
+    lastMasSkill = 0, masSkillIdx = 1, inMasFinish = false,
+    charRef = nil, charParts = {}, lastPartScan = 0, lastHumSet = 0, rp = nil, op = nil
 }
 
 local function getNetRemotes()
@@ -586,10 +592,10 @@ local function restorePassedWalls(forceAll)
     end
 end
 
--- Quet & tam tat va cham cua tuong/tran chan duong bay (xuyen 100% tuong day LD Bong Toi)
+-- Quet & tam tat va cham cua tuong/tran chan duong bay (tai su dung Params -> giam giat lag)
 local function passThroughWalls(ch, rootPos, dirUnit, dist)
     local now = os.clock()
-    if now - farm.lastWallScan < 0.06 then return end
+    if now - farm.lastWallScan < 0.12 then return end
     farm.lastWallScan = now
     restorePassedWalls(false)
 
@@ -598,24 +604,27 @@ local function passThroughWalls(ch, rootPos, dirUnit, dist)
         local en = workspace:FindFirstChild("Enemies"); if en then table.insert(ignore, en) end
         local chars = workspace:FindFirstChild("Characters"); if chars then table.insert(ignore, chars) end
 
-        -- 1. Raycast phia truoc huong bay
-        local rp = RaycastParams.new()
-        rp.FilterType = Enum.RaycastFilterType.Exclude
-        rp.FilterDescendantsInstances = ignore
-        local rayLen = math.min(math.max(dist, 12), 48)
-        for _, yOff in ipairs({ 0, 2.5, -2.5 }) do
-            local res = workspace:Raycast(rootPos + Vector3.new(0, yOff, 0), dirUnit * rayLen, rp)
+        if not farm.rp then
+            farm.rp = RaycastParams.new()
+            farm.rp.FilterType = Enum.RaycastFilterType.Exclude
+        end
+        farm.rp.FilterDescendantsInstances = ignore
+
+        local rayLen = math.min(math.max(dist, 12), 42)
+        for _, yOff in ipairs({ 0, 2.5 }) do
+            local res = workspace:Raycast(rootPos + Vector3.new(0, yOff, 0), dirUnit * rayLen, farm.rp)
             if res and res.Instance and res.Instance:IsA("BasePart") and res.Instance.CanCollide and res.Instance.Size.Y > 2 then
                 res.Instance.CanCollide = false
                 farm.wallCache[res.Instance] = now + 1.8
             end
         end
 
-        -- 2. Tat va cham cac tuong cham sat nguoi (GetPartBoundsInBox)
-        local op = OverlapParams.new()
-        op.FilterType = Enum.RaycastFilterType.Exclude
-        op.FilterDescendantsInstances = ignore
-        local hits = workspace:GetPartBoundsInBox(CFrame.new(rootPos), Vector3.new(9, 9, 9), op)
+        if not farm.op then
+            farm.op = OverlapParams.new()
+            farm.op.FilterType = Enum.RaycastFilterType.Exclude
+        end
+        farm.op.FilterDescendantsInstances = ignore
+        local hits = workspace:GetPartBoundsInBox(CFrame.new(rootPos), Vector3.new(8, 8, 8), farm.op)
         for _, p in ipairs(hits) do
             if p:IsA("BasePart") and p.CanCollide and p.Name ~= "Terrain" then
                 p.CanCollide = false
@@ -625,15 +634,41 @@ local function passThroughWalls(ch, rootPos, dirUnit, dist)
     end)
 end
 
--- Ham di chuyen muot chung (chong giat Dao Banh + xuyen tuong LD Bong Toi)
+-- Cache danh sach BasePart cua nhan vat (KHONG goi GetDescendants 120 lan/giay gay giat mobile!)
+local function applyFullCharNoclip(ch)
+    if not ch then return end
+    local now = os.clock()
+    if farm.charRef ~= ch or (now - farm.lastPartScan > 1.5) then
+        farm.charRef = ch
+        farm.lastPartScan = now
+        local parts = {}
+        for _, p in ipairs(ch:GetDescendants()) do
+            if p:IsA("BasePart") then table.insert(parts, p) end
+        end
+        farm.charParts = parts
+    end
+    for _, p in ipairs(farm.charParts) do
+        if p and p.Parent and p.CanCollide then
+            p.CanCollide = false
+        end
+    end
+end
+
+-- Ham di chuyen muot ZERO-JITTER (PlatformStand + giam toc muot + khong ep trang thai 60Hz)
 local function smoothFlyStep(ch, root, hum, tgtPos, dt, bvName, maxSpeed)
-    pcall(function()
-        hum.AutoRotate = false
-        hum.Sit = false
-        hum:SetStateEnabled(Enum.HumanoidStateType.Climbing, false)
-        hum:SetStateEnabled(Enum.HumanoidStateType.FallingDown, false)
-        hum:SetStateEnabled(Enum.HumanoidStateType.Ragdoll, false)
-    end)
+    local now = os.clock()
+    if (not hum.PlatformStand) or (now - farm.lastHumSet > 0.6) then
+        farm.lastHumSet = now
+        pcall(function()
+            hum.AutoRotate = false
+            hum.Sit = false
+            hum.PlatformStand = true
+            hum:SetStateEnabled(Enum.HumanoidStateType.Climbing, false)
+            hum:SetStateEnabled(Enum.HumanoidStateType.FallingDown, false)
+            hum:SetStateEnabled(Enum.HumanoidStateType.Ragdoll, false)
+            hum:SetStateEnabled(Enum.HumanoidStateType.Jumping, false)
+        end)
+    end
 
     local bv = root:FindFirstChild(bvName)
     if not bv then
@@ -641,43 +676,33 @@ local function smoothFlyStep(ch, root, hum, tgtPos, dt, bvName, maxSpeed)
         bv.Velocity = Vector3.new(0, 0, 0); bv.Parent = root
     end
     bv.Velocity = Vector3.new(0, 0, 0)
-    pcall(function()
-        root.AssemblyLinearVelocity = Vector3.new(0, 0, 0)
-        root.AssemblyAngularVelocity = Vector3.new(0, 0, 0)
-    end)
+    root.AssemblyLinearVelocity = Vector3.new(0, 0, 0)
+    root.AssemblyAngularVelocity = Vector3.new(0, 0, 0)
 
     local curPos = root.Position
     local diff = tgtPos - curPos
     local dist = diff.Magnitude
-    local safeDt = math.clamp(dt or 0.016, 0.008, 0.05)
+    local safeDt = math.clamp(dt or 0.016, 0.008, 0.04)
 
-    if dist <= 0.45 then
+    -- Khi da vao sat diem dung: giu yen tuyet doi, khong quet tuong, khong giat rung
+    if dist <= 0.85 then
         root.CFrame = CFrame.new(tgtPos)
         return true, dist
     end
 
     local dir = diff.Unit
-    if dist > 4 then
+    if dist > 14 then
         passThroughWalls(ch, curPos, dir, dist)
     end
 
-    -- Giam toc muot khi vao gan muc tieu -> khong bi giat/snap manh nhu Dao Banh truoc day
-    local spd = maxSpeed or 290
-    if dist < 24 then
-        spd = math.clamp(dist * 7.5, 42, 165)
+    -- Giam toc muot theo khoang cach (chong giat Dao Banh / giat khi doi muc tieu)
+    local spd = maxSpeed or 285
+    if dist < 26 then
+        spd = math.clamp(dist * 5.2, 24, 135)
     end
     local step = math.min(dist, spd * safeDt)
     root.CFrame = CFrame.new(curPos + dir * step)
     return (dist <= 16), dist
-end
-
-local function applyFullCharNoclip(ch)
-    if not ch then return end
-    for _, p in ipairs(ch:GetDescendants()) do
-        if p:IsA("BasePart") and p.CanCollide then
-            p.CanCollide = false
-        end
-    end
 end
 
 local function restoreHumanoidStates(ch)
@@ -685,10 +710,12 @@ local function restoreHumanoidStates(ch)
     local hum = ch:FindFirstChildOfClass("Humanoid")
     if hum then
         pcall(function()
+            hum.PlatformStand = false
             hum.AutoRotate = true
             hum:SetStateEnabled(Enum.HumanoidStateType.Climbing, true)
             hum:SetStateEnabled(Enum.HumanoidStateType.FallingDown, true)
             hum:SetStateEnabled(Enum.HumanoidStateType.Ragdoll, true)
+            hum:SetStateEnabled(Enum.HumanoidStateType.Jumping, true)
         end)
     end
 end
@@ -924,7 +951,9 @@ local function doSingleTargetAttack(targetMob, overrideTip)
         if hitPart then pcall(function() atkRem:FireServer(0); hitRem:FireServer(hitPart, { { targetMob, hitPart } }) end) end
     end
     if tool then pcall(function() tool:Activate() end) end
-    pcall(function() VirtualUser:CaptureController(); VirtualUser:Button1Down(Vector2.new(1280, 672)); VirtualUser:Button1Up(Vector2.new(1280, 672)) end)
+    if (not atkRem) or (not hitRem) then
+        pcall(function() VirtualUser:CaptureController(); VirtualUser:Button1Down(Vector2.new(1280, 672)); VirtualUser:Button1Up(Vector2.new(1280, 672)) end)
+    end
 end
 
 -- Farm Mastery: doi sang Trai (hoac vu khi Mas da chon), khoa tam camera vao quai & spam skill Z/X/C/V (+F) + M1
@@ -1066,12 +1095,17 @@ local function farmTick()
             -- Khi spam skill Trai giu vi tri hoi cao hon nhe de skill AoE/ban xuong trung quai dep
             local useH = isMasFinish and math.max(hOff, 10) or hOff
             local idealPos = Vector3.new(tRoot.Position.X, tHead.Position.Y + useH, tRoot.Position.Z)
-            if (not farm.hoverPos) or math.abs(idealPos.X - farm.hoverPos.X) > 3.2 or math.abs(idealPos.Z - farm.hoverPos.Z) > 3.2 or math.abs(idealPos.Y - farm.hoverPos.Y) > 2.2 then
+            if (not farm.hoverPos) or math.abs(idealPos.X - farm.hoverPos.X) > 4.6 or math.abs(idealPos.Z - farm.hoverPos.Z) > 4.6 or math.abs(idealPos.Y - farm.hoverPos.Y) > 2.6 then
                 farm.hoverPos = idealPos
             end
             farm.desiredPos = farm.hoverPos
 
-            if (root.Position - tHead.Position).Magnitude <= (useH + 20) then
+            if (root.Position - tHead.Position).Magnitude <= (useH + 22) then
+                -- Giam giat lui quai khi danh de nhan vat dung yen on dinh khong bi duoi theo giat cuc
+                pcall(function()
+                    if tRoot.CanCollide then tRoot.CanCollide = false end
+                    tRoot.AssemblyLinearVelocity = Vector3.new(0, 0, 0)
+                end)
                 if farm.inRangeAt == 0 then farm.inRangeAt = now; farm.curTargetDmgAt = now; farm.curTargetHp = tHum.Health end
                 local noDmgLimit = isMasFinish and 6.5 or 3.5
                 if now - farm.curTargetDmgAt >= noDmgLimit then
@@ -1883,26 +1917,37 @@ local fruit = {
         ["Phoenix"] = "Bird-Bird: Phoenix",
         ["Falcon"] = "Bird-Bird: Falcon",
         ["Kitsune"] = "Kitsune-Kitsune",
-        ["T-Rex"] = "T-Rex-T-Rex"
+        ["T-Rex"] = "T-Rex-T-Rex",
+        ["Dragon"] = "Dragon-Dragon",
+        ["Leopard"] = "Leopard-Leopard",
+        ["Mammoth"] = "Mammoth-Mammoth",
+        ["Sound"] = "Sound-Sound",
+        ["Portal"] = "Door-Door",
+        ["Rumble"] = "Rumble-Rumble",
+        ["Yeti"] = "Yeti-Yeti",
+        ["Gas"] = "Gas-Gas"
     }
 }
 
 function fruit.getGachaPos()
+    local function matchNpc(npc)
+        local low = string.lower(npc.Name)
+        return string.find(low, "gacha", 1, true) or string.find(low, "cousin", 1, true) or string.find(low, "zioles", 1, true)
+    end
     for _, parent in ipairs({ workspace:FindFirstChild("NPCs"), ReplicatedStorage:FindFirstChild("NPCs") }) do
         if parent then
             for _, npc in ipairs(parent:GetChildren()) do
-                local low = string.lower(npc.Name)
-                if string.find(low, "gacha", 1, true) or string.find(low, "cousin", 1, true) then
+                if matchNpc(npc) then
                     local hrp = npc:FindFirstChild("HumanoidRootPart") or npc:FindFirstChild("Head")
-                    if hrp then return hrp.Position + Vector3.new(0, 4, 0) end
+                    if hrp then return hrp.Position + Vector3.new(0, 2, 0), true, npc end
                     local okP, cf = pcall(function() return npc:GetPivot() end)
-                    if okP and cf then return cf.Position + Vector3.new(0, 4, 0) end
+                    if okP and cf then return cf.Position + Vector3.new(0, 2, 0), true, npc end
                 end
             end
         end
     end
     local sea = getCurrentSea()
-    return (fruit.gachaFallback[sea] or fruit.gachaFallback[3]) + Vector3.new(0, 4, 0)
+    return (fruit.gachaFallback[sea] or fruit.gachaFallback[3]) + Vector3.new(0, 2, 0), false, nil
 end
 
 function fruit.clearPhysics()
@@ -1916,7 +1961,7 @@ function fruit.clearPhysics()
             local oldBv = root:FindFirstChild("CS_FruitBV")
             if oldBv then pcall(function() oldBv:Destroy() end) end
         end
-        if (not cfg.farmOn) and (not flyPlr.active) and (not cfg.autoTrial) then
+        if (not cfg.farmOn) and (not cfg.autoChest) and (not flyPlr.active) and (not cfg.autoTrial) and (not cfg.killTrialNow) and (not trial.goingTemple) then
             restoreHumanoidStates(ch)
             restorePassedWalls(true)
         end
@@ -1953,9 +1998,10 @@ function fruit.listPhysicalFruits()
     local function scanContainer(cont)
         if not cont then return end
         for _, item in ipairs(cont:GetChildren()) do
-            if item:IsA("Tool") then
+            if item:IsA("Tool") and item.ToolTip ~= "Blox Fruit" then
                 local low = string.lower(item.Name)
-                if string.find(low, " fruit", 1, true) then
+                local orig = item:GetAttribute("OriginalName")
+                if string.find(low, " fruit", 1, true) or (type(orig) == "string" and string.find(orig, "-", 1, true) ~= nil) then
                     table.insert(res, item)
                 end
             end
@@ -1983,10 +2029,10 @@ function fruit.storeAll(silent)
             local key1 = (type(origAttr) == "string" and origAttr ~= "") and origAttr or (fruit.specialKeys[base] or (base .. "-" .. base))
             local key2 = base .. "-" .. base
             pcall(function() comm:InvokeServer("StoreFruit", key1, tool) end)
-            task.wait(0.15)
+            task.wait(0.18)
             if tool.Parent and key2 ~= key1 then
                 pcall(function() comm:InvokeServer("StoreFruit", key2, tool) end)
-                task.wait(0.15)
+                task.wait(0.18)
             end
             if not tool.Parent then
                 stored = stored + 1
@@ -1997,6 +2043,18 @@ function fruit.storeAll(silent)
     local msg = stored > 0 and ("Da cat " .. tostring(stored) .. " trai: " .. table.concat(storedNames, ", ")) or "Khong cat duoc (co the da full kho hoac trung trai)"
     if not silent then note("Store Fruits", msg) end
     return stored, msg
+end
+
+function fruit.isCooldownText(val)
+    if type(val) ~= "string" then return false end
+    local low = string.lower(val)
+    return string.find(low, "wait", 1, true) ~= nil
+        or string.find(low, "minute", 1, true) ~= nil
+        or string.find(low, "hour", 1, true) ~= nil
+        or string.find(low, "second", 1, true) ~= nil
+        or string.find(low, "cooldown", 1, true) ~= nil
+        or string.find(low, "come back", 1, true) ~= nil
+        or string.find(low, "later", 1, true) ~= nil
 end
 
 function fruit.runRandom(manual, onUpdateCb, onRolledWhCb)
@@ -2015,24 +2073,20 @@ function fruit.runRandom(manual, onUpdateCb, onRolledWhCb)
         return false
     end
 
-    -- Neu chay tu dong: kiem tra cooldown & Beli truoc khi bay de khong gian doan Farm vo ich
+    -- Neu chay tu dong: chi bo qua khi chac chan dang cooldown hoac khong du Beli
     if not manual then
         local okC, chk = pcall(function() return comm:InvokeServer("Cousin", "Check") end)
-        if not okC then return false end
-        if type(chk) == "number" then
-            local _, beliN = getStats()
-            if type(beliN) == "number" and beliN < chk then
-                fruit.status = "Thieu Beli (" .. fmtNum(chk) .. ")"
-                return false
-            end
-        elseif type(chk) == "string" then
-            local lowC = string.lower(chk)
-            if string.find(lowC, "wait", 1, true) or string.find(lowC, "minute", 1, true) or string.find(lowC, "hour", 1, true) or string.find(lowC, "second", 1, true) or string.find(lowC, "cooldown", 1, true) then
+        if okC then
+            if type(chk) == "number" and chk > 0 then
+                local _, beliN = getStats()
+                if type(beliN) == "number" and beliN < chk then
+                    fruit.status = "Thieu Beli (" .. fmtNum(chk) .. ")"
+                    return false
+                end
+            elseif fruit.isCooldownText(chk) then
                 fruit.status = "Cho hoi Gacha..."
                 return false
             end
-        else
-            return false
         end
     end
 
@@ -2042,9 +2096,14 @@ function fruit.runRandom(manual, onUpdateCb, onRolledWhCb)
     local wasTrial = cfg.autoTrial
     if wasFarm then
         farm.pausedByFruit = true
-        -- Xoa BodyVelocity cua Farm de khong tranh chap khi bay den Gacha
-        local ch0 = LP.Character; local r0 = ch0 and ch0:FindFirstChild("HumanoidRootPart")
-        if r0 then local fbv = r0:FindFirstChild("CS_FarmBV"); if fbv then pcall(function() fbv:Destroy() end) end end
+    end
+    -- Xoa BodyVelocity cu cua Farm/Chest de khong giang co khi bay den NPC Gacha
+    local ch0 = LP.Character; local r0 = ch0 and ch0:FindFirstChild("HumanoidRootPart")
+    if r0 then
+        for _, bvNm in ipairs({ "CS_FarmBV", "CS_ChestBV" }) do
+            local oldB = r0:FindFirstChild(bvNm)
+            if oldB then pcall(function() oldB:Destroy() end) end
+        end
     end
     if wasTrial then cfg.autoTrial = false; setTrialPhysics(false) end
     if flyPlr.active then stopFlyToPlayer(true) end
@@ -2058,9 +2117,10 @@ function fruit.runRandom(manual, onUpdateCb, onRolledWhCb)
             fruit.setPhysics(true)
             local startAt = os.clock()
             local arrived = false
+            local liveNpc = nil
 
-            while gui and gui.Parent and fruit.busy and (not fruit.cancel) do
-                if os.clock() - startAt > 75 then
+            while (not gui or gui.Parent) and fruit.busy and (not fruit.cancel) do
+                if os.clock() - startAt > 90 then
                     fruit.status = "Het gio bay Gacha"
                     break
                 end
@@ -2071,11 +2131,24 @@ function fruit.runRandom(manual, onUpdateCb, onRolledWhCb)
                     fruit.status = "Cho hoi sinh..."
                     task.wait(0.25)
                 else
-                    local gPos = fruit.getGachaPos()
+                    local gPos, isLive, npcObj = fruit.getGachaPos()
+                    liveNpc = npcObj
                     fruit.desiredPos = gPos
                     local d = (root.Position - gPos).Magnitude
                     fruit.status = "Bay Gacha (" .. tostring(math.floor(d)) .. "m)"
-                    if d <= 16 then
+                    if d <= 8 then
+                        if not isLive then
+                            -- Doi map stream tai NPC that neu dang o toa do du phong
+                            task.wait(0.35)
+                            local gPos2, isLive2, npcObj2 = fruit.getGachaPos()
+                            if isLive2 then
+                                liveNpc = npcObj2
+                                fruit.desiredPos = gPos2
+                                if (root.Position - gPos2).Magnitude > 10 then
+                                    task.wait(0.25)
+                                end
+                            end
+                        end
                         arrived = true
                         break
                     end
@@ -2092,12 +2165,26 @@ function fruit.runRandom(manual, onUpdateCb, onRolledWhCb)
                 local beforeMap = {}
                 for _, t in ipairs(fruit.listPhysicalFruits()) do beforeMap[t] = true end
 
+                -- Goi Check truoc (mot so server yeu cau Check truoc khi Buy), sau do goi Buy
+                local okChk, resChk = pcall(function() return comm:InvokeServer("Cousin", "Check") end)
+                task.wait(0.15)
                 local okBuy, resBuy = pcall(function() return comm:InvokeServer("Cousin", "Buy") end)
-                task.wait(0.55)
 
+                -- Cho toi da 2.2s de trai replicate vao Backpack (chong loi ping cao tren mobile)
                 local rolledTool = nil
-                for _, t in ipairs(fruit.listPhysicalFruits()) do
-                    if not beforeMap[t] then rolledTool = t; break end
+                local waitStart = os.clock()
+                local retried = false
+                while (os.clock() - waitStart) < 2.2 do
+                    for _, t in ipairs(fruit.listPhysicalFruits()) do
+                        if not beforeMap[t] then rolledTool = t; break end
+                    end
+                    if rolledTool then break end
+                    if (not retried) and (os.clock() - waitStart) >= 0.85 and (not fruit.isCooldownText(resBuy)) and (not fruit.isCooldownText(resChk)) then
+                        retried = true
+                        local okB2, resB2 = pcall(function() return comm:InvokeServer("Cousin", "Buy") end)
+                        if okB2 and resB2 ~= nil then resBuy = resB2 end
+                    end
+                    task.wait(0.15)
                 end
 
                 if rolledTool then
@@ -2106,7 +2193,7 @@ function fruit.runRandom(manual, onUpdateCb, onRolledWhCb)
                     fruit.status = "Roll: " .. fName
                     note("Random Fruits OK!", "Ban vua roll ra: " .. fName)
                     if cfg.autoStoreFruit then
-                        task.wait(0.20)
+                        task.wait(0.25)
                         local cntS = fruit.storeAll(true)
                         if cntS > 0 then
                             fruit.status = "Da cat: " .. fName
@@ -2115,7 +2202,9 @@ function fruit.runRandom(manual, onUpdateCb, onRolledWhCb)
                     end
                     if onRolledWhCb then pcall(onRolledWhCb, fName) end
                 else
-                    local msgR = (okBuy and type(resBuy) == "string" and resBuy ~= "") and resBuy or "Chua het hoi Gacha hoac khong du Beli!"
+                    local rawMsg = (okBuy and type(resBuy) == "string" and resBuy ~= "") and resBuy
+                        or ((okChk and type(resChk) == "string" and resChk ~= "") and resChk or "")
+                    local msgR = (rawMsg ~= "") and rawMsg or "Chua het hoi Gacha (2 tieng) hoac khong du Beli!"
                     fruit.status = "Gacha: " .. string.sub(msgR, 1, 24)
                     if manual then note("Random Fruits", msgR) end
                 end
@@ -2367,7 +2456,7 @@ function melee.runBuy(onUpdateCb)
             local startAt = os.clock()
             local arrived = false
 
-            while gui and gui.Parent and melee.busy and (not melee.cancel) do
+            while (not gui or gui.Parent) and melee.busy and (not melee.cancel) do
                 if os.clock() - startAt > 90 then
                     melee.status = "Het gio bay den NPC"
                     break
@@ -2429,14 +2518,45 @@ end
 
 function melee.findAutoExecFile()
     if type(isfile) ~= "function" then return "" end
-    for _, fname in ipairs({ AUTO_FILE, "chillstore_hud_v21.lua", "chillstore_hud_v20.lua", "chillstore_hud_v19.lua", "chillstore_hud_v18.lua", "chillstore_hud_v17.lua", "chillstore_hud_v16.lua", "chillstore_hud_v15.lua" }) do
+    for _, fname in ipairs({ AUTO_FILE, "chillstore_hud_v23_obf.lua", "chillstore_hud_v23.lua", "chillstore_hud_obf.lua", "chillstore_hud_v22_obf.lua", "chillstore_hud_v22.lua", "chillstore_hud_v21_obf.lua", "chillstore_hud_v21.lua" }) do
         local okF, ex = pcall(isfile, fname)
         if okF and ex then return fname end
     end
     return ""
 end
 
-function melee.armAutoExec(manual)
+function melee.buildAutoExecPayload()
+    local custom = trim(cfg.autoExecUrl or "")
+    local guard = 'if type(isfile)=="function" and isfile("' .. AUTOEX_FILE .. '") and readfile("' .. AUTOEX_FILE .. '")=="0" then return end; if type(getgenv)=="function" then getgenv().CS_HOP=true end; _G.CS_HOP=true; '
+
+    -- 1. Uu tien Link Raw / Lenh nguoi dung da dan trong o Auto Script
+    if custom ~= "" then
+        if string.find(custom, "^https?://") then
+            local safeU = string.gsub(custom, '"', '\\"')
+            return guard .. 'local f=loadstring(game:HttpGet("' .. safeU .. '")); if f then f() end', "Link Raw da luu"
+        else
+            return guard .. custom, "Lenh Script da luu"
+        end
+    end
+
+    -- 2. Neu dang chay ban bao ve (obf) co san ma nguon trong env.CS_AUTO_SRC -> TU DONG luu ra chillstore_hud.lua!
+    local fName = melee.findAutoExecFile()
+    if fName == "" and type(writefile) == "function" then
+        local selfCode = env.CS_AUTO_LOADER or env.CS_AUTO_SRC or _G.CS_AUTO_SRC
+        if type(selfCode) == "string" and #selfCode > 200 then
+            local okW = pcall(writefile, AUTO_FILE, selfCode)
+            if okW then fName = AUTO_FILE end
+        end
+    end
+
+    melee.autoExecFile = fName
+    if fName ~= "" then
+        return guard .. 'local f=loadstring(readfile("' .. fName .. '")); if f then f() end', "File " .. fName
+    end
+    return "", ""
+end
+
+function melee.armAutoExec(manual, forceRequeue)
     local qot = (type(queue_on_teleport) == "function" and queue_on_teleport)
         or (type(queueonteleport) == "function" and queueonteleport)
         or (type(syn) == "table" and type(syn.queue_on_teleport) == "function" and syn.queue_on_teleport)
@@ -2447,67 +2567,81 @@ function melee.armAutoExec(manual)
         return false
     end
 
+    local payload, srcLabel = melee.buildAutoExecPayload()
+    if payload == "" then
+        melee.autoExecStatus = "Dan Link Raw vao o ben duoi hoac luu chillstore_hud.lua!"
+        if manual then note("Auto Bat Script", "Hay dan Link Raw vao o ben duoi roi bam [Luu >], hoac chay ban _obf.lua de tu dong luu!") end
+        return false
+    end
+
     if not qot then
-        melee.autoExecStatus = "Executor khong ho tro queue_on_teleport"
-        if manual then note("Auto Bat Script", "Executor cua ban khong ho tro queue_on_teleport! Hay bo file vao thu muc autoexec.") end
+        melee.autoExecStatus = "Da luu (" .. srcLabel .. ") - Executor can thu muc autoexec"
+        if manual then note("Auto Bat Script", "Da luu " .. srcLabel .. "! Executor khong co queue_on_teleport, hay bo file vao thu muc autoexec.") end
         return false
     end
 
-    local fName = melee.findAutoExecFile()
-    melee.autoExecFile = fName
-    if fName == "" then
-        melee.autoExecStatus = "Chua thay chillstore_hud.lua trong workspace"
-        if manual then note("Auto Bat Script", "Hay luu script ten chillstore_hud.lua (hoac chillstore_hud_v18.lua) trong thu muc workspace!") end
-        return false
-    end
-
-    if not melee.autoExecQueued then
+    if (not melee.autoExecQueued) or forceRequeue then
         melee.autoExecQueued = true
-        local payload = 'if type(isfile)=="function" and isfile("' .. AUTOEX_FILE .. '") and readfile("' .. AUTOEX_FILE .. '")=="0" then return end; if type(getgenv)=="function" then getgenv().CS_HOP=true end; _G.CS_HOP=true; local f=loadstring(readfile("' .. fName .. '")); if f then f() end'
         pcall(qot, payload)
     end
-    melee.autoExecStatus = "San sang: tu bat " .. fName .. " khi doi server"
-    if manual then note("Auto Bat Script: ON", "Da dang ky tu dong bat " .. fName .. " khi doi server!") end
+    melee.autoExecStatus = "San sang: Tu bat qua " .. srcLabel .. " khi doi server"
+    if manual then note("Auto Bat Script: ON", "Da kich hoat tu chay (" .. srcLabel .. ") khi doi server / Rejoin!") end
     return true
 end
 
--- ================= AUTO NHAT RUONG (BAT LEN BAY NHAT MUOT XUYEN TUONG) =================
+-- ================= AUTO NHAT RUONG (CHUAN _ChestTagged + ChestModels + TUAN TRA DAO) =================
 local chest = {
     status = "Tat", desiredPos = nil, noclipConn = nil, holdConn = nil,
     curTarget = nil, reachAt = 0, collected = 0,
-    blacklist = {}, cache = {}, lastScan = 0, rareNotified = false
+    blacklist = {}, cache = {}, lastScan = 0, rareNotified = false,
+    patrolIdx = 1, lastPatrolSwitch = 0,
+    seaWaypoints = {
+        [1] = { Vector3.new(1059, 40, 1550), Vector3.new(-1598, 60, 153), Vector3.new(-1141, 30, 3831), Vector3.new(894, 30, 4392), Vector3.new(1389, 105, -1298), Vector3.new(-5039, 45, 4324), Vector3.new(5308, 25, 475), Vector3.new(-5313, 35, 8515), Vector3.new(5259, 60, 4050) },
+        [2] = { Vector3.new(-354, 90, 300), Vector3.new(638, 90, 918), Vector3.new(-2440, 90, -3216), Vector3.new(-5497, 65, -795), Vector3.new(609, 415, -5372), Vector3.new(-6064, 40, -4902), Vector3.new(5667, 50, -6486), Vector3.new(-3054, 250, -10142) },
+        [3] = { Vector3.new(-290, 65, 5368), Vector3.new(5832, 75, -1105), Vector3.new(2180, 55, -6740), Vector3.new(-12550, 355, -7486), Vector3.new(-9500, 175, 6070), Vector3.new(-2021, 60, -12028), Vector3.new(-1150, 45, -14446), Vector3.new(-16547, 80, -173) }
+    }
 }
 
+function chest.isDisabled(obj)
+    if not obj or not obj.Parent then return true end
+    local dis = obj:GetAttribute("IsDisabled")
+    if dis == true then return true end
+    return false
+end
+
 function chest.getPart(obj)
-    if not obj or not obj.Parent then return nil end
+    if chest.isDisabled(obj) then return nil end
     if obj:IsA("BasePart") then
-        if obj.Transparency >= 0.99 then return nil end
+        local low = string.lower(obj.Name)
+        if string.find(low, "label", 1, true) or string.find(low, "gui", 1, true) then return nil end
         return obj
     end
     if obj:IsA("Model") then
-        local p = obj.PrimaryPart or obj:FindFirstChild("Hitbox") or obj:FindFirstChild("Chest") or obj:FindFirstChildWhichIsA("BasePart", true)
-        if p and p.Transparency < 0.99 then return p end
+        -- Uu tien Part chua TouchTransmitter (TouchInterest) de cham an ruong 100%
+        local tt = obj:FindFirstChildOfClass("TouchTransmitter", true)
+        if tt and tt.Parent and tt.Parent:IsA("BasePart") then return tt.Parent end
+        local p = obj.PrimaryPart or obj:FindFirstChild("Hitbox") or obj:FindFirstChild("Pusher") or obj:FindFirstChild("Chest") or obj:FindFirstChildWhichIsA("BasePart", true)
+        if p then return p end
     end
     return nil
 end
 
-function chest.isChestObj(obj)
-    if not obj or not obj.Parent then return false end
-    local low = string.lower(obj.Name)
+function chest.isChestName(nameStr)
+    local low = string.lower(tostring(nameStr or ""))
     if not string.find(low, "chest", 1, true) then return false end
-    if string.find(low, "label", 1, true) or string.find(low, "gui", 1, true) then return false end
-    return chest.getPart(obj) ~= nil
+    if string.find(low, "label", 1, true) or string.find(low, "gui", 1, true) or string.find(low, "ui", 1, true) then return false end
+    return true
 end
 
 function chest.refreshCache(force)
     local now = os.clock()
-    if (not force) and (now - chest.lastScan < 1.2) and (#chest.cache > 0) then return end
+    if (not force) and (now - chest.lastScan < 1.0) and (#chest.cache > 0) then return end
     chest.lastScan = now
     local list = {}
     local seen = {}
 
     local function addObj(obj)
-        if seen[obj] then return end
+        if (not obj) or seen[obj] or chest.isDisabled(obj) then return end
         local p = chest.getPart(obj)
         if p then
             seen[obj] = true
@@ -2515,7 +2649,20 @@ function chest.refreshCache(force)
         end
     end
 
-    -- 1. Folder ChestModels (ban Blox Fruits moi)
+    -- 1. Tag chuan cua Blox Fruits: CollectionService:GetTagged("_ChestTagged")
+    local okCS, cs = pcall(function() return game:GetService("CollectionService") end)
+    if okCS and cs then
+        local okT, tagged = pcall(function() return cs:GetTagged("_ChestTagged") end)
+        if okT and type(tagged) == "table" then
+            for _, obj in ipairs(tagged) do
+                if obj and obj:IsDescendantOf(workspace) then
+                    addObj(obj)
+                end
+            end
+        end
+    end
+
+    -- 2. Folder ChestModels trong workspace
     local cm = workspace:FindFirstChild("ChestModels")
     if cm then
         for _, obj in ipairs(cm:GetChildren()) do
@@ -2523,17 +2670,19 @@ function chest.refreshCache(force)
         end
     end
 
-    -- 2. Cac ruong nam truc tiep trong workspace (Chest1, Chest2, Chest3, ...)
+    -- 3. Cac ruong nam truc tiep trong workspace (Chest1, Chest2, Chest3, SilverChest...)
     for _, obj in ipairs(workspace:GetChildren()) do
-        if chest.isChestObj(obj) then addObj(obj) end
+        if (obj:IsA("Model") or obj:IsA("BasePart")) and chest.isChestName(obj.Name) then
+            addObj(obj)
+        end
     end
 
-    -- 3. Du phong quet Map neu chua thay ruong nao
+    -- 4. Du phong quet Map neu chua thay ruong nao
     if #list == 0 then
         local mp = workspace:FindFirstChild("Map")
         if mp then
             for _, obj in ipairs(mp:GetDescendants()) do
-                if (obj:IsA("Model") or obj:IsA("BasePart")) and chest.isChestObj(obj) then
+                if (obj:IsA("Model") or obj:IsA("BasePart")) and chest.isChestName(obj.Name) then
                     addObj(obj)
                 end
             end
@@ -2581,7 +2730,7 @@ function chest.setPhysics(on)
             local hum = ch and ch:FindFirstChildOfClass("Humanoid")
             if not root or not hum or hum.Health <= 0 then return end
             applyFullCharNoclip(ch)
-            smoothFlyStep(ch, root, hum, tgtPos, dt, "CS_ChestBV", 320)
+            smoothFlyStep(ch, root, hum, tgtPos, dt, "CS_ChestBV", 315)
         end)
     elseif (not on) and chest.holdConn then
         chest.clearPhysics()
@@ -2598,7 +2747,7 @@ function chest.findNearest(myPos)
     local bestRec, bestDist = nil, math.huge
     for _, rec in ipairs(chest.cache) do
         local obj, part = rec.obj, rec.part
-        if obj and obj.Parent and part and part.Parent and part.Transparency < 0.99 and (not chest.blacklist[obj]) then
+        if obj and obj.Parent and part and part.Parent and (not chest.isDisabled(obj)) and (not chest.blacklist[obj]) then
             local d = (part.Position - myPos).Magnitude
             if d < bestDist then bestRec = rec; bestDist = d end
         end
@@ -2607,13 +2756,35 @@ function chest.findNearest(myPos)
         chest.refreshCache(true)
         for _, rec in ipairs(chest.cache) do
             local obj, part = rec.obj, rec.part
-            if obj and obj.Parent and part and part.Parent and part.Transparency < 0.99 and (not chest.blacklist[obj]) then
+            if obj and obj.Parent and part and part.Parent and (not chest.isDisabled(obj)) and (not chest.blacklist[obj]) then
                 local d = (part.Position - myPos).Magnitude
                 if d < bestDist then bestRec = rec; bestDist = d end
             end
         end
     end
     return bestRec, bestDist
+end
+
+function chest.touchChest(root, rec)
+    if not root or not rec then return end
+    if type(firetouchinterest) == "function" then
+        local fired = false
+        pcall(function()
+            if rec.obj:IsA("Model") then
+                for _, d in ipairs(rec.obj:GetDescendants()) do
+                    if d:IsA("TouchTransmitter") and d.Parent and d.Parent:IsA("BasePart") then
+                        firetouchinterest(root, d.Parent, 0)
+                        firetouchinterest(root, d.Parent, 1)
+                        fired = true
+                    end
+                end
+            end
+            if (not fired) and rec.part and rec.part.Parent then
+                firetouchinterest(root, rec.part, 0)
+                firetouchinterest(root, rec.part, 1)
+            end
+        end)
+    end
 end
 
 function chest.checkRareDrop()
@@ -2654,40 +2825,48 @@ function chest.tick(onRareCb)
 
     chest.setPhysics(true)
     local rec, dist = chest.findNearest(root.Position)
+    local now = os.clock()
+
+    -- Neu khu vuc quanh ban chua stream ruong nao -> tu dong bay tuan tra sang dao tiep theo de load ruong
     if not rec then
         chest.curTarget = nil; chest.reachAt = 0
-        chest.desiredPos = root.Position
-        chest.status = "Ruong (" .. tostring(chest.collected) .. "): Cho spawn..."
+        local wps = chest.seaWaypoints[getCurrentSea()] or chest.seaWaypoints[3]
+        local wp = wps[chest.patrolIdx] or wps[1]
+        chest.desiredPos = wp
+        local wd = (root.Position - wp).Magnitude
+        chest.status = string.format("Ruong (%d): Quet dao %d/%d (%dm)", chest.collected, chest.patrolIdx, #wps, math.floor(wd))
+        if wd <= 40 or (now - chest.lastPatrolSwitch > 18) then
+            chest.patrolIdx = (chest.patrolIdx % #wps) + 1
+            chest.lastPatrolSwitch = now
+            chest.refreshCache(true)
+        end
         return
     end
 
-    local now = os.clock()
     if chest.curTarget ~= rec.obj then
         chest.curTarget = rec.obj
         chest.reachAt = 0
     end
 
+    -- Bay thang vao tam ruong (khong bay lech tren cao) de cham Touched muot nhat
     local cPos = rec.part.Position
-    chest.desiredPos = cPos + Vector3.new(0, 1.5, 0)
-    chest.status = "Ruong (" .. tostring(chest.collected) .. "): Bay " .. tostring(math.floor(dist)) .. "m"
+    chest.desiredPos = cPos
+    chest.status = string.format("Ruong (%d): Bay %dm", chest.collected, math.floor(dist))
 
-    if dist <= 14 then
+    if dist <= 16 then
         if chest.reachAt == 0 then chest.reachAt = now end
-        pcall(function() root.CFrame = CFrame.new(cPos + Vector3.new(0, 0.5, 0)) end)
-        if type(firetouchinterest) == "function" then
-            pcall(function()
-                firetouchinterest(root, rec.part, 0)
-                firetouchinterest(root, rec.part, 1)
-            end)
+        chest.touchChest(root, rec)
+        if dist <= 8 then
+            pcall(function() root.CFrame = CFrame.new(cPos) end)
         end
-        task.wait(0.10)
-        if (not rec.obj.Parent) or (not rec.part.Parent) or rec.part.Transparency >= 0.99 then
+        task.wait(0.08)
+        if chest.isDisabled(rec.obj) or (not rec.obj.Parent) or (not rec.part.Parent) then
             chest.collected = chest.collected + 1
-            chest.blacklist[rec.obj] = now + 8
+            chest.blacklist[rec.obj] = now + 12
             chest.curTarget = nil; chest.reachAt = 0
-            chest.status = "Da nhat " .. tostring(chest.collected) .. " ruong"
-        elseif now - chest.reachAt >= 2.2 then
-            chest.blacklist[rec.obj] = now + 18
+            chest.status = "Da nhat " .. tostring(chest.collected) .. " ruong!"
+        elseif now - chest.reachAt >= 1.6 then
+            chest.blacklist[rec.obj] = now + 20
             chest.curTarget = nil; chest.reachAt = 0
         end
     end
@@ -2753,7 +2932,7 @@ pcall(function() if type(gethui) == "function" then local h = gethui(); if h and
 pcall(function() local cg = game:GetService("CoreGui"); if cg and cg:FindFirstChild(GUI_NAME) then cg[GUI_NAME]:Destroy() end end)
 pcall(function() local pg = LP:FindFirstChild("PlayerGui"); if pg and pg:FindFirstChild(GUI_NAME) then pg[GUI_NAME]:Destroy() end end)
 
-local gui = Instance.new("ScreenGui")
+gui = Instance.new("ScreenGui")
 gui.Name = GUI_NAME; gui.ResetOnSpawn = false; gui.IgnoreGuiInset = true; gui.DisplayOrder = 999999
 local attached = false
 if type(gethui) == "function" then local okH, h = pcall(gethui); if okH and h then attached = pcall(function() gui.Parent = h end) end end
@@ -3050,6 +3229,10 @@ local function mkActionCard(parent, title, sub, btnTxt)
     local card = mkBaseCard(parent, 50, title .. " " .. sub)
     local tLbl, sLbl = mkCardLabels(card, title, sub, 98)
 
+    local hit = Instance.new("TextButton")
+    hit.Size = UDim2.new(1, -98, 1, 0); hit.Position = UDim2.new(0, 0, 0, 0)
+    hit.BackgroundTransparency = 1; hit.Text = ""; hit.Parent = card
+
     local btn = Instance.new("TextButton")
     btn.Size = UDim2.new(0, 84, 0, 26); btn.Position = UDim2.new(1, -96, 0.5, -13)
     btn.BackgroundColor3 = Color3.fromRGB(58, 122, 180); btn.BackgroundTransparency = 0.22
@@ -3057,7 +3240,7 @@ local function mkActionCard(parent, title, sub, btnTxt)
     btn.Font = Enum.Font.GothamBold; btn.TextSize = 11; btn.Parent = card
     cr(btn, 8); st(btn, Color3.fromRGB(190, 232, 255), 1, 0.40)
 
-    return { card = card, titleLbl = tLbl, subLbl = sLbl, btn = btn }
+    return { card = card, hit = hit, titleLbl = tLbl, subLbl = sLbl, btn = btn }
 end
 
 -- Input Card (Tieu de + O nhap chu bo tron trong suot)
@@ -3208,7 +3391,9 @@ ui.tgAim    = mkToggleCard(pgPvP, "Aim Body Nguoi Choi", "Khoa tam camera muot v
 
 -- === TAB 6: ESP & CAI DAT HE THONG ===
 mkSection(pgEsp, "He thong & Tu dong bat script")
-ui.tgAutoExec = mkToggleCard(pgEsp, "Auto Bat Script (Doi Server / Rejoin)", "Tu dong chay lai Chill Store khi doi server (luu file chillstore_hud.lua)")
+ui.tgAutoExec = mkToggleCard(pgEsp, "Auto Bat Script (Doi Server / Rejoin)", "Tu dong chay lai Chill Store khi doi server / Rejoin")
+ui.aeBox      = mkInputCard(pgEsp, "Link Raw / Lenh Auto Script (De trong = Tu luu file)", "https://raw.githubusercontent.com/... hoac de trong", cfg.autoExecUrl)
+ui.actSaveAE  = mkActionCard(pgEsp, "Luu & Kich Hoat Auto Script", "Luu Link Raw hoac tu luu file chillstore_hud.lua & nap queue", "Luu >")
 ui.tgLogo     = mkToggleCard(pgEsp, "Nut Logo Noi (Bat/Tat Menu)", "Hien nut logo Chill Store keo tha de mo/dong Menu nhanh")
 mkSection(pgEsp, "Hien thi & Chong lag")
 ui.tgEsp   = mkToggleCard(pgEsp, "ESP Nguoi Choi Toan Map", "Hien ten, Level, khoang cach va % HP xuyen map")
@@ -3872,6 +4057,7 @@ local function triggerManualRandomFruit()
     end)
 end
 ui.actFarmRoll.btn.MouseButton1Click:Connect(triggerManualRandomFruit)
+ui.actFarmRoll.hit.MouseButton1Click:Connect(triggerManualRandomFruit)
 ui.tgChest.hit.MouseButton1Click:Connect(function()
     cfg.autoChest = not cfg.autoChest
     if cfg.autoChest then
@@ -3891,14 +4077,17 @@ ui.tgChestRare.hit.MouseButton1Click:Connect(function()
     note("Dung Khi Co Fist/Chalice", cfg.chestStopRare and "ON: Co Fist of Darkness / God's Chalice se tu dung & bao Webhook!" or "OFF: Bay nhat ruong lien tuc khong dung.")
 end)
 ui.actRollFruit.btn.MouseButton1Click:Connect(triggerManualRandomFruit)
+ui.actRollFruit.hit.MouseButton1Click:Connect(triggerManualRandomFruit)
 ui.tgAutoRoll.hit.MouseButton1Click:Connect(function()
     cfg.autoRandomFruit = not cfg.autoRandomFruit; fruit.lastAutoCheck = 0
     syncUI(); saveAll()
     note(cfg.autoRandomFruit and "Auto Random Fruit: ON" or "Auto Random Fruit: OFF", cfg.autoRandomFruit and "Het hoi Gacha se tu bay den NPC roll roi quay lai farm!" or "Da tat Auto Random Fruit.")
 end)
-ui.actStoreFruit.btn.MouseButton1Click:Connect(function()
+local function triggerStoreFruits()
     task.spawn(function() fruit.storeAll(false); syncUI(); refresh() end)
-end)
+end
+ui.actStoreFruit.btn.MouseButton1Click:Connect(triggerStoreFruits)
+ui.actStoreFruit.hit.MouseButton1Click:Connect(triggerStoreFruits)
 ui.tgAutoStore.hit.MouseButton1Click:Connect(function()
     cfg.autoStoreFruit = not cfg.autoStoreFruit; syncUI(); saveAll()
     note(cfg.autoStoreFruit and "Auto Store Fruit: ON" or "Auto Store Fruit: OFF", cfg.autoStoreFruit and "Roll xong tu cat trai vao kho truoc khi ve farm!" or "Da tat tu cat trai.")
@@ -3924,10 +4113,20 @@ ui.tgAim.hit.MouseButton1Click:Connect(toggleAimBody)
 -- Tab 6 ESP & Cai Dat actions
 ui.tgAutoExec.hit.MouseButton1Click:Connect(function()
     cfg.autoExec = not cfg.autoExec
+    if ui.aeBox then cfg.autoExecUrl = trim(ui.aeBox.Text) end
     saveAll()
-    melee.armAutoExec(true)
+    melee.armAutoExec(true, true)
     syncUI(); refresh()
 end)
+local function saveAndArmAutoExec()
+    if ui.aeBox then cfg.autoExecUrl = trim(ui.aeBox.Text) end
+    cfg.autoExec = true
+    saveAll()
+    melee.armAutoExec(true, true)
+    syncUI(); refresh()
+end
+ui.actSaveAE.btn.MouseButton1Click:Connect(saveAndArmAutoExec)
+ui.actSaveAE.hit.MouseButton1Click:Connect(saveAndArmAutoExec)
 ui.tgLogo.hit.MouseButton1Click:Connect(function()
     cfg.showLogo = not cfg.showLogo; syncUI(); saveAll()
     note(cfg.showLogo and "Logo Noi: ON" or "Logo Noi: OFF", cfg.showLogo and "Da hien nut Logo bat/tat Menu!" or "Da an nut Logo noi.")
@@ -4057,7 +4256,7 @@ ui.flyBarBtn.MouseButton1Click:Connect(toggleFlyToPlayer)
 ui.aimBarBtn.MouseButton1Click:Connect(toggleAimBody)
 ui.v4BarBtn.MouseButton1Click:Connect(toggleAutoV4)
 ui.menuBtn.MouseButton1Click:Connect(function()
-    ui.oBox.Text = cfg.ord; ui.dBox.Text = cfg.dis; ui.wBox.Text = cfg.wh; ui.pBox.Text = cfg.ping; ui.bBox.Text = cfg.beliRaw; ui.fBox.Text = cfg.fRaw
+    ui.oBox.Text = cfg.ord; ui.dBox.Text = cfg.dis; ui.wBox.Text = cfg.wh; ui.pBox.Text = cfg.ping; ui.bBox.Text = cfg.beliRaw; ui.fBox.Text = cfg.fRaw; if ui.aeBox then ui.aeBox.Text = cfg.autoExecUrl end
     syncUI(); if cfg.activeTab == 4 then ui.rebuildMeleeList() elseif cfg.activeTab == 5 then rebuildPlayerList() end
     bar.Visible = false; pop.Visible = true; refresh()
 end)
