@@ -113,7 +113,9 @@ local cfg = {
     sentBeli = false, sentF = false, sentCDK = false, sentV4 = false,
     startTs = os.time(), closed = false, fixLag = true,
     espOn = false, glassMode = 1,
-    farmOn = false, farmIsland = "haunted", autoQuest = true, render3D = true
+    farmOn = false, farmIsland = "near", autoQuest = true, render3D = true,
+    farmHeight = 16, weaponType = "Melee",
+    activeTab = 1
 }
 
 pcall(function()
@@ -149,8 +151,10 @@ pcall(function()
                     if d.esp ~= nil then cfg.espOn = (d.esp == true) end
                     if tonumber(d.gm) then cfg.glassMode = math.clamp(math.floor(tonumber(d.gm)), 1, 3) end
                     if d.fo ~= nil then cfg.farmOn = (d.fo == true) end
-                    if type(d.fi) == "string" and (d.fi == "haunted" or d.fi == "cake" or d.fi == "tiki") then cfg.farmIsland = d.fi end
+                    if type(d.fi) == "string" and (d.fi == "near" or d.fi == "haunted" or d.fi == "cake" or d.fi == "tiki") then cfg.farmIsland = d.fi end
                     if d.aq ~= nil then cfg.autoQuest = (d.aq == true) end
+                    if tonumber(d.fh) then cfg.farmHeight = math.clamp(math.floor(tonumber(d.fh)), 8, 40) end
+                    if type(d.wt) == "string" and (d.wt == "Melee" or d.wt == "Sword" or d.wt == "Blox Fruit") then cfg.weaponType = d.wt end
                 end
             end
         end
@@ -171,7 +175,7 @@ local function saveAll()
                 mb = cfg.mBeli, mf = cfg.mF, mc = cfg.mCDK, mv = cfg.mV4,
                 sb = cfg.sentBeli, sf = cfg.sentF, sc = cfg.sentCDK, sv = cfg.sentV4,
                 ts = cfg.startTs, cl = cfg.closed, fl = cfg.fixLag, esp = cfg.espOn, gm = cfg.glassMode,
-                fo = cfg.farmOn, fi = cfg.farmIsland, aq = cfg.autoQuest
+                fo = cfg.farmOn, fi = cfg.farmIsland, aq = cfg.autoQuest, fh = cfg.farmHeight, wt = cfg.weaponType
             }))
         end
     end)
@@ -413,7 +417,7 @@ local function buildCdkText()
     local cnt = (scanCache.hasYama and 1 or 0) + (scanCache.hasTushita and 1 or 0)
     local ownStr = cnt == 2 and "Yama+Tushita" or (scanCache.hasYama and "Yama" or (scanCache.hasTushita and "Tushita" or "0"))
     if scanCache.missingNV <= 0 and cnt == 2 then return string.format("CDK: 2/2 (%s) Du 6/6 nv!", ownStr) end
-    return string.format("CDK: %d/2 (%s) Thieu %d nv", cnt, ownStr, scanCache.missingNV)
+    return string.format("CDK %d/2 (%s) -%d nv", cnt, ownStr, scanCache.missingNV)
 end
 
 local function buildV4Text()
@@ -542,6 +546,7 @@ local function equipMeleeAndHaki()
     local hum = ch:FindFirstChildOfClass("Humanoid")
     if not hum or hum.Health <= 0 then return nil end
 
+    -- Bat Haki vu trang (Buso) moi 12 giay neu chua co
     if os.clock() - farm.lastBuso > 12 then
         farm.lastBuso = os.clock()
         if not ch:FindFirstChild("HasBuso") then
@@ -550,20 +555,22 @@ local function equipMeleeAndHaki()
         end
     end
 
+    -- Uu tien vu khi da chon (Melee / Sword / Blox Fruit)
+    local wantTip = cfg.weaponType or "Melee"
     local held = ch:FindFirstChildOfClass("Tool")
-    if held and held.ToolTip == "Melee" then return held end
+    if held and held.ToolTip == wantTip then return held end
 
     local bp = LP:FindFirstChild("Backpack")
     if bp then
         for _, tool in ipairs(bp:GetChildren()) do
-            if tool:IsA("Tool") and tool.ToolTip == "Melee" then
+            if tool:IsA("Tool") and tool.ToolTip == wantTip then
                 pcall(function() hum:EquipTool(tool) end)
                 return tool
             end
         end
         if held then return held end
         for _, tool in ipairs(bp:GetChildren()) do
-            if tool:IsA("Tool") and (tool.ToolTip == "Sword" or tool.ToolTip == "Blox Fruit") then
+            if tool:IsA("Tool") and (tool.ToolTip == "Melee" or tool.ToolTip == "Sword" or tool.ToolTip == "Blox Fruit") then
                 pcall(function() hum:EquipTool(tool) end)
                 return tool
             end
@@ -587,14 +594,18 @@ local function moveStepTo(targetCF, dt)
         farm.bv = bv
     end
     bv.Velocity = Vector3.new(0, 0, 0)
+    pcall(function()
+        root.AssemblyLinearVelocity = Vector3.new(0, 0, 0)
+        root.AssemblyAngularVelocity = Vector3.new(0, 0, 0)
+    end)
 
     local diff = targetCF.Position - root.Position
     local dist = diff.Magnitude
-    if dist <= 18 then
+    if dist <= 22 then
         root.CFrame = targetCF
         return true
     end
-    local speed = 320
+    local speed = 330
     local step = math.min(dist, speed * (dt or 0.05))
     local nextPos = root.Position + diff.Unit * step
     root.CFrame = CFrame.new(nextPos) * (targetCF - targetCF.Position)
@@ -620,10 +631,12 @@ local function findTargetMob(wantedMob, allMobList, myPos)
                 for _, nm in ipairs(allMobList) do
                     if string.find(mLow, string.lower(nm), 1, true) then matched = true; break end
                 end
+            else
+                matched = true
             end
             if matched then
                 local d = myPos and (hrp.Position - myPos).Magnitude or 0
-                if d < bestDist then
+                if (wantedLow or allMobList or d <= 2500) and d < bestDist then
                     best = m; bestDist = d
                 end
             end
@@ -651,7 +664,8 @@ local function bringSameMobs(anchorMob)
                         pcall(function()
                             hrp.CFrame = anchorCF
                             hrp.CanCollide = false
-                            hrp.Size = Vector3.new(18, 18, 18)
+                            hrp.Size = Vector3.new(20, 20, 20)
+                            hrp.AssemblyLinearVelocity = Vector3.new(0, 0, 0)
                             hum.WalkSpeed = 0
                             hum.JumpPower = 0
                         end)
@@ -695,11 +709,13 @@ local function farmTick(dt)
         return
     end
 
-    if game.PlaceId == 2753915549 or game.PlaceId == 4442272183 then
+    local isNearMode = (cfg.farmIsland == "near")
+
+    if (not isNearMode) and (game.PlaceId == 2753915549 or game.PlaceId == 4442272183) then
         cfg.farmOn = false
         setFarmNoclip(false)
         farm.status = "Can Sea 3"
-        note("Chua o Sea 3", "Hay qua Sea 3 roi bat Farm Beli (LD Bong Toi / Dao Banh / Tiki)!")
+        note("Chua o Sea 3", "Chon [Quai Gan] de bay dau danh o Sea 1/2, hoac qua Sea 3!")
         return
     end
 
@@ -713,45 +729,67 @@ local function farmTick(dt)
 
     setFarmNoclip(true)
 
-    local lvNum = getStats()
-    local q, isl = getBestQuestForIsland(cfg.farmIsland, lvNum)
+    local hOff = tonumber(cfg.farmHeight) or 16
+    local target = nil
+    local modeLabel = "Bay Dau"
+    local waitSpot = nil
 
-    if cfg.autoQuest then
-        local hasQ, qTitle = getActiveQuestTitle()
-        local isRightQ = hasQ and string.find(string.lower(qTitle), string.lower(q.mob), 1, true)
-        if not isRightQ then
-            if hasQ and os.clock() - farm.lastQuest > 2 then
-                local comm = getCommF()
-                if comm then pcall(function() comm:InvokeServer("AbandonQuest") end) end
+    if isNearMode then
+        -- Che do Farm Quai Gan: bay len dau con quai gan nhat (hoat dong moi Sea 1/2/3)
+        target = findTargetMob(nil, nil, root.Position)
+    else
+        local lvNum = getStats()
+        local q, isl = getBestQuestForIsland(cfg.farmIsland, lvNum)
+        modeLabel = isl.label
+        waitSpot = q.spot
+
+        -- 1. Xu ly Auto Nhan Nhiem Vu theo dao Sea 3
+        if cfg.autoQuest then
+            local hasQ, qTitle = getActiveQuestTitle()
+            local isRightQ = hasQ and string.find(string.lower(qTitle), string.lower(q.mob), 1, true)
+            if not isRightQ then
+                if hasQ and os.clock() - farm.lastQuest > 2 then
+                    local comm = getCommF()
+                    if comm then pcall(function() comm:InvokeServer("AbandonQuest") end) end
+                end
+                farm.status = isl.label .. " -> Nhan NV"
+                local arrived = moveStepTo(CFrame.new(q.npc + Vector3.new(0, 6, 0)), dt)
+                if arrived and os.clock() - farm.lastQuest > 1.2 then
+                    farm.lastQuest = os.clock()
+                    local comm = getCommF()
+                    if comm then pcall(function() comm:InvokeServer("StartQuest", q.qName, q.qIdx) end) end
+                end
+                return
             end
-            farm.status = isl.label .. " -> Nhan NV"
-            local arrived = moveStepTo(CFrame.new(q.npc + Vector3.new(0, 6, 0)), dt)
-            if arrived and os.clock() - farm.lastQuest > 1.2 then
-                farm.lastQuest = os.clock()
-                local comm = getCommF()
-                if comm then pcall(function() comm:InvokeServer("StartQuest", q.qName, q.qIdx) end) end
-            end
-            return
         end
+
+        local wanted = cfg.autoQuest and q.mob or nil
+        target = findTargetMob(wanted, isl.allMobs, root.Position)
     end
 
-    local wanted = cfg.autoQuest and q.mob or nil
-    local target = findTargetMob(wanted, isl.allMobs, root.Position)
-
+    -- 2. Bay thang len dau quai, gom quai duoi chan & danh lien tuc
     if target then
         local tRoot = target:FindFirstChild("HumanoidRootPart")
-        if tRoot then
-            farm.status = isl.label .. ": " .. target.Name
-            local hoverCF = CFrame.new(tRoot.Position + Vector3.new(0, 26, 0)) * CFrame.Angles(math.rad(-90), 0, 0)
+        local tHead = target:FindFirstChild("Head") or tRoot
+        if tRoot and tHead then
+            farm.status = modeLabel .. ": " .. target.Name .. " (" .. tostring(hOff) .. "m)"
+            local hoverPos = Vector3.new(tRoot.Position.X, tHead.Position.Y + hOff, tRoot.Position.Z)
+            local hoverCF = CFrame.new(hoverPos) * CFrame.Angles(math.rad(-90), 0, 0)
             local near = moveStepTo(hoverCF, dt)
-            if near or (root.Position - tRoot.Position).Magnitude <= 45 then
+            if near or (root.Position - tHead.Position).Magnitude <= (hOff + 26) then
                 local hits = bringSameMobs(target)
                 doLightAttack(target, hits)
             end
         end
     else
-        farm.status = isl.label .. ": Cho quai..."
-        moveStepTo(q.spot, dt)
+        farm.status = modeLabel .. ": Tim quai..."
+        if waitSpot then
+            moveStepTo(waitSpot, dt)
+        else
+            pcall(function()
+                root.AssemblyLinearVelocity = Vector3.new(0, 0, 0)
+            end)
+        end
     end
 end
 
@@ -909,154 +947,196 @@ end
 
 local plrLeaveConn = Players.PlayerRemoving:Connect(function(plr) if plr then removePlayerESP(plr.UserId) end end)
 
--- ================= XAY DUNG UI =================
+-- ================= GIAO DIEN MOI: SIEU GON & DEP (3 TAB + SLEEK TOP HUD) =================
 local avUrl = "rbxthumb://type=AvatarHeadShot&id=" .. tostring(LP.UserId) .. "&w=150&h=150"
-local ui = { inputs = {}, divs = {} }
+local ui = { inputs = {}, glassBoxes = {} }
 
--- 1. POPUP KINH TRONG SUOT + CHON DAO FARM SEA 3
+-- 1. POPUP GON 3 TAB (376 x 228 - KHONG BI BAN PHIM CHE)
 local pop = Instance.new("Frame")
 pop.AnchorPoint = Vector2.new(0.5, 0)
-pop.Position = UDim2.new(0.5, 0, 0, 6)
-pop.Size = UDim2.new(0, 466, 0, 314)
-pop.BackgroundColor3 = Color3.fromRGB(12, 16, 28)
-pop.BackgroundTransparency = 0.44
+pop.Position = UDim2.new(0.5, 0, 0, 10)
+pop.Size = UDim2.new(0, 376, 0, 228)
+pop.BackgroundColor3 = Color3.fromRGB(10, 14, 24)
+pop.BackgroundTransparency = 0.38
 pop.BorderSizePixel = 0
 pop.Parent = gui
 cr(pop, 14)
-addGrad(st(pop, Color3.fromRGB(255, 255, 255), 1.5, 0.22), Color3.fromRGB(0, 245, 212), Color3.fromRGB(155, 93, 229), 35)
-addGrad(pop, Color3.fromRGB(22, 30, 50), Color3.fromRGB(10, 13, 22), 120)
+addGrad(st(pop, Color3.fromRGB(255, 255, 255), 1.4, 0.24), Color3.fromRGB(0, 245, 212), Color3.fromRGB(130, 100, 255), 30)
+addGrad(pop, Color3.fromRGB(18, 25, 44), Color3.fromRGB(9, 12, 22), 130)
 addGlassSheen(pop)
 
+-- Header gon
 local pHead = Instance.new("Frame")
-pHead.Size = UDim2.new(1, 0, 0, 30); pHead.BackgroundColor3 = Color3.fromRGB(255, 255, 255); pHead.BackgroundTransparency = 0.90; pHead.BorderSizePixel = 0; pHead.Parent = pop
+pHead.Size = UDim2.new(1, 0, 0, 32); pHead.BackgroundColor3 = Color3.fromRGB(255, 255, 255); pHead.BackgroundTransparency = 0.92; pHead.BorderSizePixel = 0; pHead.Parent = pop
 cr(pHead, 14)
-local pHeadLine = Instance.new("Frame")
-pHeadLine.Size = UDim2.new(1, -20, 0, 1); pHeadLine.Position = UDim2.new(0, 10, 1, -1); pHeadLine.BackgroundColor3 = Color3.fromRGB(0, 245, 212); pHeadLine.BackgroundTransparency = 0.68; pHeadLine.BorderSizePixel = 0; pHeadLine.Parent = pHead
 
 ui.pAv = Instance.new("ImageLabel")
-ui.pAv.Size = UDim2.new(0, 20, 0, 20); ui.pAv.Position = UDim2.new(0, 10, 0.5, -10); ui.pAv.BackgroundColor3 = Color3.fromRGB(20, 28, 45); ui.pAv.BackgroundTransparency = 0.35; ui.pAv.Image = avUrl; ui.pAv.Parent = pHead
-cr(ui.pAv, 10); st(ui.pAv, Color3.fromRGB(0, 245, 212), 1.2, 0.2)
+ui.pAv.Size = UDim2.new(0, 22, 0, 22); ui.pAv.Position = UDim2.new(0, 10, 0.5, -11)
+ui.pAv.BackgroundColor3 = Color3.fromRGB(18, 26, 44); ui.pAv.BackgroundTransparency = 0.30; ui.pAv.Image = avUrl; ui.pAv.Parent = pHead
+cr(ui.pAv, 11); st(ui.pAv, Color3.fromRGB(0, 245, 212), 1.2, 0.2)
 
 local pTitle = Instance.new("TextLabel")
-pTitle.Size = UDim2.new(1, -116, 1, 0); pTitle.Position = UDim2.new(0, 36, 0, 0); pTitle.BackgroundTransparency = 1
-pTitle.Text = "CHILL STORE  |  " .. tostring(LP.Name)
-pTitle.TextColor3 = Color3.fromRGB(210, 255, 248); pTitle.TextStrokeColor3 = Color3.fromRGB(0, 0, 0); pTitle.TextStrokeTransparency = 0.55
+pTitle.Size = UDim2.new(1, -138, 1, 0); pTitle.Position = UDim2.new(0, 38, 0, 0); pTitle.BackgroundTransparency = 1
+pTitle.Text = "CHILL STORE  -  " .. tostring(LP.Name)
+pTitle.TextColor3 = Color3.fromRGB(220, 255, 248); pTitle.TextStrokeColor3 = Color3.fromRGB(0, 0, 0); pTitle.TextStrokeTransparency = 0.55
 pTitle.Font = Enum.Font.GothamBold; pTitle.TextSize = 12; pTitle.TextXAlignment = Enum.TextXAlignment.Left; pTitle.TextTruncate = Enum.TextTruncate.AtEnd; pTitle.Parent = pHead
 
-ui.glassPopBtn = Instance.new("TextButton")
-ui.glassPopBtn.Size = UDim2.new(0, 44, 0, 20); ui.glassPopBtn.Position = UDim2.new(1, -76, 0.5, -10)
-ui.glassPopBtn.BackgroundColor3 = Color3.fromRGB(130, 190, 255); ui.glassPopBtn.BackgroundTransparency = 0.72
-ui.glassPopBtn.Text = "Kinh 1"; ui.glassPopBtn.TextColor3 = Color3.fromRGB(235, 248, 255); ui.glassPopBtn.Font = Enum.Font.GothamBold; ui.glassPopBtn.TextSize = 10; ui.glassPopBtn.Parent = pHead
-cr(ui.glassPopBtn, 10); st(ui.glassPopBtn, Color3.fromRGB(140, 210, 255), 1, 0.45)
+ui.pFpsMini = Instance.new("TextLabel")
+ui.pFpsMini.Size = UDim2.new(0, 56, 0, 18); ui.pFpsMini.Position = UDim2.new(1, -92, 0.5, -9)
+ui.pFpsMini.BackgroundColor3 = Color3.fromRGB(12, 20, 36); ui.pFpsMini.BackgroundTransparency = 0.45
+ui.pFpsMini.Text = "-- FPS"; ui.pFpsMini.TextColor3 = Color3.fromRGB(100, 255, 165)
+ui.pFpsMini.Font = Enum.Font.GothamBold; ui.pFpsMini.TextSize = 10; ui.pFpsMini.Parent = pHead
+cr(ui.pFpsMini, 9); st(ui.pFpsMini, Color3.fromRGB(120, 220, 255), 1, 0.6)
 
 ui.pClose = Instance.new("TextButton")
-ui.pClose.Size = UDim2.new(0, 22, 0, 20); ui.pClose.Position = UDim2.new(1, -28, 0.5, -10)
-ui.pClose.BackgroundColor3 = Color3.fromRGB(240, 70, 90); ui.pClose.BackgroundTransparency = 0.35
+ui.pClose.Size = UDim2.new(0, 22, 0, 20); ui.pClose.Position = UDim2.new(1, -30, 0.5, -10)
+ui.pClose.BackgroundColor3 = Color3.fromRGB(235, 65, 85); ui.pClose.BackgroundTransparency = 0.32
 ui.pClose.Text = "X"; ui.pClose.TextColor3 = Color3.fromRGB(255, 255, 255); ui.pClose.Font = Enum.Font.GothamBold; ui.pClose.TextSize = 11; ui.pClose.Parent = pHead
-cr(ui.pClose, 10); st(ui.pClose, Color3.fromRGB(255, 130, 145), 1, 0.4)
+cr(ui.pClose, 10)
 
-ui.pStat = Instance.new("TextLabel")
-ui.pStat.Size = UDim2.new(1, -24, 0, 14); ui.pStat.Position = UDim2.new(0, 12, 0, 33); ui.pStat.BackgroundTransparency = 1
-ui.pStat.Text = "Lv:... | Beli:... | F:... | -- FPS"
-ui.pStat.TextColor3 = Color3.fromRGB(165, 238, 255); ui.pStat.TextStrokeColor3 = Color3.fromRGB(0, 0, 0); ui.pStat.TextStrokeTransparency = 0.55
-ui.pStat.Font = Enum.Font.GothamBold; ui.pStat.TextSize = 11; ui.pStat.TextXAlignment = Enum.TextXAlignment.Left; ui.pStat.TextTruncate = Enum.TextTruncate.AtEnd; ui.pStat.Parent = pop
+-- Thanh 3 Tab kieu Segmented Pill hien dai
+local tabBar = Instance.new("Frame")
+tabBar.Size = UDim2.new(1, -20, 0, 26); tabBar.Position = UDim2.new(0, 10, 0, 36)
+tabBar.BackgroundColor3 = Color3.fromRGB(8, 12, 22); tabBar.BackgroundTransparency = 0.45; tabBar.BorderSizePixel = 0; tabBar.Parent = pop
+cr(tabBar, 10); st(tabBar, Color3.fromRGB(140, 190, 240), 1, 0.72)
+table.insert(ui.glassBoxes, tabBar)
 
-local function mkIn(xs, xo, y, lbl, ph, val)
+local function mkTabBtn(xs, txt)
+    local b = Instance.new("TextButton")
+    b.Size = UDim2.new(1/3, -4, 1, -4); b.Position = UDim2.new(xs, 2, 0, 2)
+    b.BackgroundColor3 = Color3.fromRGB(0, 210, 165); b.BackgroundTransparency = 1
+    b.Text = txt; b.TextColor3 = Color3.fromRGB(175, 195, 220)
+    b.Font = Enum.Font.GothamBold; b.TextSize = 11; b.Parent = tabBar
+    cr(b, 8)
+    return b
+end
+ui.tBtn1 = mkTabBtn(0, "Don & Muc")
+ui.tBtn2 = mkTabBtn(1/3, "Farm & Tool")
+ui.tBtn3 = mkTabBtn(2/3, "Webhook")
+
+-- 3 Khung trang Tab
+local function mkPage()
+    local f = Instance.new("Frame")
+    f.Size = UDim2.new(1, -20, 0, 118); f.Position = UDim2.new(0, 10, 0, 66)
+    f.BackgroundTransparency = 1; f.Visible = false; f.Parent = pop
+    return f
+end
+ui.pg1 = mkPage()
+ui.pg2 = mkPage()
+ui.pg3 = mkPage()
+
+local function mkIn(parent, xs, xo, y, ws, wo, lbl, ph, val)
     local lb = Instance.new("TextLabel")
-    lb.Size = UDim2.new(0.5, -16, 0, 13); lb.Position = UDim2.new(xs, xo, 0, y); lb.BackgroundTransparency = 1
-    lb.Text = lbl; lb.TextColor3 = Color3.fromRGB(220, 232, 248); lb.TextStrokeColor3 = Color3.fromRGB(0, 0, 0); lb.TextStrokeTransparency = 0.60
-    lb.Font = Enum.Font.GothamBold; lb.TextSize = 10; lb.TextXAlignment = Enum.TextXAlignment.Left; lb.TextTruncate = Enum.TextTruncate.AtEnd; lb.Parent = pop
+    lb.Size = UDim2.new(ws, wo, 0, 13); lb.Position = UDim2.new(xs, xo, 0, y); lb.BackgroundTransparency = 1
+    lb.Text = lbl; lb.TextColor3 = Color3.fromRGB(205, 222, 245); lb.TextStrokeColor3 = Color3.fromRGB(0, 0, 0); lb.TextStrokeTransparency = 0.65
+    lb.Font = Enum.Font.GothamBold; lb.TextSize = 10; lb.TextXAlignment = Enum.TextXAlignment.Left; lb.TextTruncate = Enum.TextTruncate.AtEnd; lb.Parent = parent
 
     local bx = Instance.new("TextBox")
-    bx.Size = UDim2.new(0.5, -16, 0, 25); bx.Position = UDim2.new(xs, xo, 0, y + 13)
-    bx.BackgroundColor3 = Color3.fromRGB(10, 15, 26); bx.BackgroundTransparency = 0.45
-    bx.TextColor3 = Color3.fromRGB(255, 255, 255); bx.PlaceholderText = ph; bx.PlaceholderColor3 = Color3.fromRGB(145, 165, 195); bx.Text = val
-    bx.ClearTextOnFocus = false; bx.Font = Enum.Font.Gotham; bx.TextSize = 11; bx.TextXAlignment = Enum.TextXAlignment.Left; bx.ClipsDescendants = true; bx.Parent = pop
-    cr(bx, 8); st(bx, Color3.fromRGB(180, 225, 255), 1, 0.65)
+    bx.Size = UDim2.new(ws, wo, 0, 26); bx.Position = UDim2.new(xs, xo, 0, y + 14)
+    bx.BackgroundColor3 = Color3.fromRGB(9, 14, 26); bx.BackgroundTransparency = 0.42
+    bx.TextColor3 = Color3.fromRGB(255, 255, 255); bx.PlaceholderText = ph; bx.PlaceholderColor3 = Color3.fromRGB(130, 150, 180); bx.Text = val
+    bx.ClearTextOnFocus = false; bx.Font = Enum.Font.Gotham; bx.TextSize = 11; bx.TextXAlignment = Enum.TextXAlignment.Left; bx.ClipsDescendants = true; bx.Parent = parent
+    cr(bx, 8); st(bx, Color3.fromRGB(165, 210, 255), 1, 0.70)
     local pd = Instance.new("UIPadding"); pd.PaddingLeft = UDim.new(0, 9); pd.PaddingRight = UDim.new(0, 9); pd.Parent = bx
     table.insert(ui.inputs, bx)
     return bx
 end
 
-ui.oBox = mkIn(0, 12, 49, "1. Noi dung don cay:", "Up V4, CDK, 80m Beli...", cfg.ord)
-ui.dBox = mkIn(0.5, 4, 49, "2. Name Discord khach:", "@tenkhach", cfg.dis)
-ui.wBox = mkIn(0, 12, 91, "3. Link Webhook Dis:", "https://discord.com/api/webhooks/...", cfg.wh)
-ui.pBox = mkIn(0.5, 4, 91, "4. ID Ping (trong=@everyone):", "VD: 1335462749009875004", cfg.ping)
-ui.bBox = mkIn(0, 12, 133, "5. Muc tieu Beli (80.000/80m):", "VD: 80m beli", cfg.beliRaw)
-ui.fBox = mkIn(0.5, 4, 133, "6. Muc tieu Diem F (50.000/50k):", "VD: 50k f", cfg.fRaw)
-
-local function mkSecLbl(y, txt, col)
-    local l = Instance.new("TextLabel")
-    l.Size = UDim2.new(1, -24, 0, 13); l.Position = UDim2.new(0, 12, 0, y); l.BackgroundTransparency = 1
-    l.Text = txt; l.TextColor3 = col; l.TextStrokeColor3 = Color3.fromRGB(0, 0, 0); l.TextStrokeTransparency = 0.60
-    l.Font = Enum.Font.GothamBold; l.TextSize = 10; l.TextXAlignment = Enum.TextXAlignment.Left; l.Parent = pop
-end
-
-mkSecLbl(176, "Theo doi don & tien ich (Bam de Bat/Tat):", Color3.fromRGB(255, 232, 140))
-
-local function mkChip(xs, xo, y, ws, wo, txt)
+local function mkPill(parent, xs, xo, y, ws, wo, h, txt)
     local b = Instance.new("TextButton")
-    b.Size = UDim2.new(ws, wo, 0, 24); b.Position = UDim2.new(xs, xo, 0, y)
-    b.BackgroundColor3 = Color3.fromRGB(25, 35, 55); b.BackgroundTransparency = 0.45
-    b.Text = txt; b.TextColor3 = Color3.fromRGB(245, 250, 255); b.TextStrokeColor3 = Color3.fromRGB(0, 0, 0); b.TextStrokeTransparency = 0.65
-    b.Font = Enum.Font.GothamBold; b.TextSize = 10; b.Parent = pop
-    cr(b, 12)
-    return b, st(b, Color3.fromRGB(150, 190, 230), 1.1, 0.55)
+    b.Size = UDim2.new(ws, wo, 0, h); b.Position = UDim2.new(xs, xo, 0, y)
+    b.BackgroundColor3 = Color3.fromRGB(22, 32, 52); b.BackgroundTransparency = 0.48
+    b.Text = txt; b.TextColor3 = Color3.fromRGB(235, 245, 255); b.TextStrokeColor3 = Color3.fromRGB(0, 0, 0); b.TextStrokeTransparency = 0.65
+    b.Font = Enum.Font.GothamBold; b.TextSize = 10; b.Parent = parent
+    cr(b, 9)
+    return b, st(b, Color3.fromRGB(145, 180, 225), 1, 0.60)
 end
 
-ui.cBeli, ui.sBeli = mkChip(0, 12, 191, 0.16, -6, "Beli")
-ui.cF, ui.sF = mkChip(0.16, 10, 191, 0.15, -6, "F")
-ui.cCDK, ui.sCDK = mkChip(0.31, 8, 191, 0.16, -6, "CDK")
-ui.cV4, ui.sV4 = mkChip(0.47, 6, 191, 0.16, -6, "V4")
-ui.cESP, ui.sESP = mkChip(0.63, 4, 191, 0.18, -6, "ESP")
-ui.cLag, ui.sLag = mkChip(0.81, 2, 191, 0.19, -14, "Lag")
+-- === TAB 1: DON & MUC TIEU ===
+ui.oBox = mkIn(ui.pg1, 0, 0, 0, 0.5, -4, "Noi dung don cay", "Up V4, CDK, 80m Beli...", cfg.ord)
+ui.dBox = mkIn(ui.pg1, 0.5, 4, 0, 0.5, -4, "Name Discord khach", "@tenkhach", cfg.dis)
+ui.bBox = mkIn(ui.pg1, 0, 0, 44, 0.5, -4, "Muc tieu Beli (80.000/80m)", "80m beli", cfg.beliRaw)
+ui.fBox = mkIn(ui.pg1, 0.5, 4, 44, 0.5, -4, "Muc tieu Diem F (50k)", "50k f", cfg.fRaw)
 
-mkSecLbl(220, "Farm Beli Sea 3 (Sieu nhe FPS - Du Beli tu dung & bao Discord):", Color3.fromRGB(130, 255, 200))
+ui.cBeli, ui.sBeli = mkPill(ui.pg1, 0, 0, 90, 0.25, -4, 24, "Beli")
+ui.cF, ui.sF = mkPill(ui.pg1, 0.25, 2, 90, 0.25, -4, 24, "Diem F")
+ui.cCDK, ui.sCDK = mkPill(ui.pg1, 0.50, 4, 90, 0.25, -4, 24, "CDK")
+ui.cV4, ui.sV4 = mkPill(ui.pg1, 0.75, 4, 90, 0.25, -4, 24, "Up V4")
 
-ui.cHaunted, ui.sHaunted = mkChip(0, 12, 235, 0.24, -6, "LD Bong Toi")
-ui.cCake, ui.sCake = mkChip(0.24, 10, 235, 0.20, -6, "Dao Banh")
-ui.cTiki, ui.sTiki = mkChip(0.44, 8, 235, 0.15, -6, "Tiki")
-ui.cAutoQ, ui.sAutoQ = mkChip(0.59, 6, 235, 0.20, -6, "Auto NV")
-ui.cFarm, ui.sFarm = mkChip(0.79, 4, 235, 0.21, -16, "Farm: OFF")
+-- === TAB 2: FARM BAY DAU QUAI & TOOL ===
+local fSec1 = Instance.new("TextLabel")
+fSec1.Size = UDim2.new(1, 0, 0, 13); fSec1.Position = UDim2.new(0, 0, 0, 0); fSec1.BackgroundTransparency = 1
+fSec1.Text = "Farm bay len dau danh (Quai Gan = moi Sea | Dao = Sea 3):"; fSec1.TextColor3 = Color3.fromRGB(145, 245, 210)
+fSec1.Font = Enum.Font.GothamBold; fSec1.TextSize = 10; fSec1.TextXAlignment = Enum.TextXAlignment.Left; fSec1.Parent = ui.pg2
 
-local function mkPopBtn(xs, xo, ws, wo, txt, bg, bdCol, tc)
-    local b = Instance.new("TextButton")
-    b.Size = UDim2.new(ws, wo, 0, 30); b.Position = UDim2.new(xs, xo, 1, -38)
-    b.BackgroundColor3 = bg; b.BackgroundTransparency = 0.25; b.Text = txt; b.TextColor3 = tc
-    b.Font = Enum.Font.GothamBold; b.TextSize = 11; b.Parent = pop
-    cr(b, 10); st(b, bdCol, 1.1, 0.35)
-    return b
-end
+ui.cNear, ui.sNear = mkPill(ui.pg2, 0, 0, 16, 0.25, -3, 25, "Quai Gan")
+ui.cHaunted, ui.sHaunted = mkPill(ui.pg2, 0.25, 2, 16, 0.29, -4, 25, "LD Bong Toi")
+ui.cCake, ui.sCake = mkPill(ui.pg2, 0.54, 2, 16, 0.25, -4, 25, "Dao Banh")
+ui.cTiki, ui.sTiki = mkPill(ui.pg2, 0.79, 2, 16, 0.21, -2, 25, "Tiki")
 
-ui.okBtn = mkPopBtn(0, 12, 0.47, -14, "Xac Nhan & Ghim", Color3.fromRGB(0, 210, 155), Color3.fromRGB(120, 255, 220), Color3.fromRGB(10, 20, 22))
-ui.testBtn = mkPopBtn(0.47, 2, 0.31, -6, "Test Webhook", Color3.fromRGB(45, 130, 250), Color3.fromRGB(140, 205, 255), Color3.fromRGB(255, 255, 255))
-ui.clrBtn = mkPopBtn(0.78, 0, 0.22, -12, "Xoa Don", Color3.fromRGB(65, 75, 100), Color3.fromRGB(170, 190, 220), Color3.fromRGB(245, 248, 255))
+ui.cFarm, ui.sFarm = mkPill(ui.pg2, 0, 0, 47, 0.44, -4, 27, "Bay Dau: OFF")
+ui.cAutoQ, ui.sAutoQ = mkPill(ui.pg2, 0.44, 2, 47, 0.33, -4, 27, "Auto NV: ON")
+ui.cHeight, ui.sHeight = mkPill(ui.pg2, 0.77, 2, 47, 0.23, -2, 27, "Cao: 16")
+
+ui.cWep, ui.sWep = mkPill(ui.pg2, 0, 0, 81, 0.27, -3, 26, "VK: Melee")
+ui.cESP, ui.sESP = mkPill(ui.pg2, 0.27, 2, 81, 0.25, -4, 26, "ESP Map")
+ui.cLag, ui.sLag = mkPill(ui.pg2, 0.52, 2, 81, 0.24, -4, 26, "Fix Lag")
+ui.cGlass, ui.sGlass = mkPill(ui.pg2, 0.76, 2, 81, 0.24, -2, 26, "Kinh: 1")
+
+-- === TAB 3: WEBHOOK & PING ===
+ui.wBox = mkIn(ui.pg3, 0, 0, 2, 1, 0, "Link Webhook Discord (Tu dong luu dung chung)", "https://discord.com/api/webhooks/...", cfg.wh)
+ui.pBox = mkIn(ui.pg3, 0, 0, 46, 1, 0, "ID Nguoi can Ping (Trong = @everyone | 0 = Tat)", "VD: 1335462749009875004", cfg.ping)
+
+ui.testBtn, ui.sTest = mkPill(ui.pg3, 0, 0, 90, 0.62, -4, 26, "Gui Test Webhook & Ping")
+ui.r3dPopBtn, ui.sR3dPop = mkPill(ui.pg3, 0.62, 4, 90, 0.38, -4, 26, "3D: ON")
+
+-- Footer chung cho ca 3 Tab
+local okBtn = Instance.new("TextButton")
+okBtn.Size = UDim2.new(0.72, -14, 0, 30); okBtn.Position = UDim2.new(0, 10, 1, -38)
+okBtn.BackgroundColor3 = Color3.fromRGB(0, 215, 160); okBtn.BackgroundTransparency = 0.18
+okBtn.Text = "Xac Nhan & Ghim HUD"; okBtn.TextColor3 = Color3.fromRGB(8, 20, 22)
+okBtn.Font = Enum.Font.GothamBold; okBtn.TextSize = 12; okBtn.Parent = pop
+cr(okBtn, 10); st(okBtn, Color3.fromRGB(130, 255, 225), 1.1, 0.3)
+
+local clrBtn = Instance.new("TextButton")
+clrBtn.Size = UDim2.new(0.28, -10, 0, 30); clrBtn.Position = UDim2.new(0.72, 0, 1, -38)
+clrBtn.BackgroundColor3 = Color3.fromRGB(55, 65, 92); clrBtn.BackgroundTransparency = 0.35
+clrBtn.Text = "Xoa Don"; clrBtn.TextColor3 = Color3.fromRGB(235, 242, 255)
+clrBtn.Font = Enum.Font.GothamBold; clrBtn.TextSize = 11; clrBtn.Parent = pop
+cr(clrBtn, 10); st(clrBtn, Color3.fromRGB(155, 180, 220), 1, 0.55)
+
 mkDrag(pHead, pop)
 
--- 2. THANH HUD KINH TRONG SUOT GHIM TREN CUNG
+-- 2. THANH HUD GHIM TREN CUNG SIEU GON (396 x 60 / 78 | THU GON 286 x 32)
 local bar = Instance.new("Frame")
 bar.AnchorPoint = Vector2.new(0.5, 0)
 bar.Position = UDim2.new(0.5, 0, 0, 6)
-bar.Size = UDim2.new(0, 505, 0, 88)
-bar.BackgroundColor3 = Color3.fromRGB(12, 16, 28)
-bar.BackgroundTransparency = 0.48
+bar.Size = UDim2.new(0, 396, 0, 62)
+bar.BackgroundColor3 = Color3.fromRGB(10, 14, 24)
+bar.BackgroundTransparency = 0.44
 bar.BorderSizePixel = 0
 bar.Visible = false
 bar.Parent = gui
-cr(bar, 14)
-addGrad(st(bar, Color3.fromRGB(255, 255, 255), 1.4, 0.25), Color3.fromRGB(0, 245, 212), Color3.fromRGB(155, 93, 229), 20)
-addGrad(bar, Color3.fromRGB(20, 28, 48), Color3.fromRGB(10, 13, 24), 110)
+cr(bar, 15)
+addGrad(st(bar, Color3.fromRGB(255, 255, 255), 1.3, 0.25), Color3.fromRGB(0, 245, 212), Color3.fromRGB(130, 100, 255), 15)
+addGrad(bar, Color3.fromRGB(18, 25, 44), Color3.fromRGB(9, 12, 22), 115)
 addGlassSheen(bar)
 
+-- Avatar tron + cham bao trang thai Farm
 ui.avBox = Instance.new("Frame")
-ui.avBox.Size = UDim2.new(0, 52, 0, 52); ui.avBox.Position = UDim2.new(0, 10, 0.5, -26)
-ui.avBox.BackgroundColor3 = Color3.fromRGB(18, 25, 42); ui.avBox.BackgroundTransparency = 0.35; ui.avBox.BorderSizePixel = 0; ui.avBox.Parent = bar
-ui.avBoxCr = cr(ui.avBox, 26)
-addGrad(st(ui.avBox, Color3.fromRGB(255, 255, 255), 1.6, 0.15), Color3.fromRGB(0, 245, 212), Color3.fromRGB(90, 175, 255), 45)
+ui.avBox.Size = UDim2.new(0, 44, 0, 44); ui.avBox.Position = UDim2.new(0, 9, 0.5, -22)
+ui.avBox.BackgroundColor3 = Color3.fromRGB(18, 26, 44); ui.avBox.BackgroundTransparency = 0.30; ui.avBox.BorderSizePixel = 0; ui.avBox.Parent = bar
+ui.avBoxCr = cr(ui.avBox, 22)
+addGrad(st(ui.avBox, Color3.fromRGB(255, 255, 255), 1.5, 0.18), Color3.fromRGB(0, 245, 212), Color3.fromRGB(95, 175, 255), 45)
 
 ui.avImg = Instance.new("ImageLabel")
 ui.avImg.Size = UDim2.new(1, 0, 1, 0); ui.avImg.BackgroundTransparency = 1; ui.avImg.Image = avUrl; ui.avImg.Parent = ui.avBox
-ui.avImgCr = cr(ui.avImg, 26)
+ui.avImgCr = cr(ui.avImg, 22)
+
+ui.avDot = Instance.new("Frame")
+ui.avDot.Size = UDim2.new(0, 10, 0, 10); ui.avDot.Position = UDim2.new(1, -9, 1, -9)
+ui.avDot.BackgroundColor3 = Color3.fromRGB(0, 245, 195); ui.avDot.BorderSizePixel = 0; ui.avDot.Parent = ui.avBox
+cr(ui.avDot, 5); st(ui.avDot, Color3.fromRGB(10, 14, 24), 1.4, 0)
 
 task.spawn(function()
     local okT, th, rdy = pcall(function() return Players:GetUserThumbnailAsync(LP.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size150x150) end)
@@ -1068,107 +1148,116 @@ end)
 
 local function mkLn(y, col, sz)
     local l = Instance.new("TextLabel")
-    l.Size = UDim2.new(1, -278, 0, 18); l.Position = UDim2.new(0, 72, 0, y); l.BackgroundTransparency = 1
+    l.Size = UDim2.new(1, -172, 0, 16); l.Position = UDim2.new(0, 62, 0, y); l.BackgroundTransparency = 1
     l.Text = ""; l.TextColor3 = col; l.TextStrokeColor3 = Color3.fromRGB(0, 0, 0); l.TextStrokeTransparency = 0.45
     l.Font = Enum.Font.GothamBold; l.TextSize = sz; l.TextXAlignment = Enum.TextXAlignment.Left; l.TextTruncate = Enum.TextTruncate.AtEnd; l.Parent = bar
     return l
 end
-ui.l1 = mkLn(5, Color3.fromRGB(165, 255, 240), 12)
-ui.l2 = mkLn(24, Color3.fromRGB(255, 240, 155), 11)
-ui.l3 = mkLn(43, Color3.fromRGB(175, 232, 255), 11)
-ui.l4 = mkLn(63, Color3.fromRGB(255, 185, 250), 11)
+ui.l1 = mkLn(6, Color3.fromRGB(185, 255, 242), 11)
+ui.l2 = mkLn(23, Color3.fromRGB(255, 238, 150), 11)
+ui.l3 = mkLn(40, Color3.fromRGB(170, 226, 255), 10)
+ui.l4 = mkLn(57, Color3.fromRGB(235, 180, 255), 10)
 
-local function mkBarBtn(x, w, t, bg, bdCol)
+local function mkBarBtn(x, y, w, h, t, bg, bdCol)
     local b = Instance.new("TextButton")
-    b.Size = UDim2.new(0, w, 0, 22); b.Position = UDim2.new(1, x, 0, 6)
-    b.BackgroundColor3 = bg; b.BackgroundTransparency = 0.35
+    b.Size = UDim2.new(0, w, 0, h); b.Position = UDim2.new(1, x, 0, y)
+    b.BackgroundColor3 = bg; b.BackgroundTransparency = 0.32
     b.Text = t; b.TextColor3 = Color3.fromRGB(255, 255, 255); b.TextStrokeColor3 = Color3.fromRGB(0, 0, 0); b.TextStrokeTransparency = 0.65
     b.Font = Enum.Font.GothamBold; b.TextSize = 10; b.Parent = bar
     cr(b, 8)
-    return b, st(b, bdCol or Color3.fromRGB(200, 225, 255), 1, 0.48)
+    return b, st(b, bdCol or Color3.fromRGB(190, 220, 255), 1, 0.50)
 end
 
-ui.farmBarBtn, ui.farmBarSt = mkBarBtn(-206, 36, "Farm", Color3.fromRGB(70, 82, 110), Color3.fromRGB(170, 190, 225))
-ui.espBarBtn, ui.espBarSt = mkBarBtn(-168, 28, "ESP", Color3.fromRGB(70, 82, 110), Color3.fromRGB(170, 190, 225))
-ui.glassBarBtn = mkBarBtn(-138, 26, "K1", Color3.fromRGB(115, 100, 220), Color3.fromRGB(190, 175, 255))
-ui.lagBarBtn, ui.lagBarSt = mkBarBtn(-110, 28, "Lag+", Color3.fromRGB(0, 190, 130), Color3.fromRGB(120, 255, 210))
-ui.editBtn = mkBarBtn(-80, 26, "Sua", Color3.fromRGB(45, 135, 250), Color3.fromRGB(140, 205, 255))
-ui.miniBtn = mkBarBtn(-52, 22, "-", Color3.fromRGB(70, 82, 110), Color3.fromRGB(170, 190, 225))
-ui.xBtn = mkBarBtn(-28, 22, "X", Color3.fromRGB(230, 65, 85), Color3.fromRGB(255, 140, 155))
+-- Hang tren gon: Menu | - | X
+ui.menuBtn = mkBarBtn(-100, 7, 44, 21, "Menu", Color3.fromRGB(50, 130, 245), Color3.fromRGB(145, 205, 255))
+ui.miniBtn = mkBarBtn(-52, 7, 22, 21, "-", Color3.fromRGB(65, 78, 105), Color3.fromRGB(165, 190, 225))
+ui.xBtn = mkBarBtn(-28, 7, 22, 21, "X", Color3.fromRGB(225, 65, 85), Color3.fromRGB(255, 140, 155))
+
+-- Hang duoi gon: Nut Farm nhanh + FPS Pill
+ui.farmBarBtn, ui.farmBarSt = mkBarBtn(-100, 33, 44, 21, "Farm", Color3.fromRGB(60, 72, 96), Color3.fromRGB(165, 185, 215))
 
 ui.fpsLbl = Instance.new("TextLabel")
-ui.fpsLbl.Size = UDim2.new(0, 168, 0, 24); ui.fpsLbl.Position = UDim2.new(1, -206, 0, 34)
-ui.fpsLbl.BackgroundColor3 = Color3.fromRGB(12, 18, 32); ui.fpsLbl.BackgroundTransparency = 0.45
-ui.fpsLbl.Text = "-- FPS"; ui.fpsLbl.TextColor3 = Color3.fromRGB(100, 255, 165)
+ui.fpsLbl.Size = UDim2.new(0, 48, 0, 21); ui.fpsLbl.Position = UDim2.new(1, -54, 0, 33)
+ui.fpsLbl.BackgroundColor3 = Color3.fromRGB(12, 18, 32); ui.fpsLbl.BackgroundTransparency = 0.42
+ui.fpsLbl.Text = "60 FPS"; ui.fpsLbl.TextColor3 = Color3.fromRGB(100, 255, 165)
 ui.fpsLbl.TextStrokeColor3 = Color3.fromRGB(0, 0, 0); ui.fpsLbl.TextStrokeTransparency = 0.55
-ui.fpsLbl.Font = Enum.Font.GothamBold; ui.fpsLbl.TextSize = 11; ui.fpsLbl.Parent = bar
-cr(ui.fpsLbl, 10); st(ui.fpsLbl, Color3.fromRGB(140, 215, 255), 1, 0.55)
-table.insert(ui.divs, ui.fpsLbl)
-
-ui.r3dBtn = Instance.new("TextButton")
-ui.r3dBtn.Size = UDim2.new(0, 30, 0, 24); ui.r3dBtn.Position = UDim2.new(1, -36, 0, 34)
-ui.r3dBtn.BackgroundColor3 = Color3.fromRGB(40, 50, 75); ui.r3dBtn.BackgroundTransparency = 0.35
-ui.r3dBtn.Text = "3D"; ui.r3dBtn.TextColor3 = Color3.fromRGB(235, 245, 255)
-ui.r3dBtn.Font = Enum.Font.GothamBold; ui.r3dBtn.TextSize = 10; ui.r3dBtn.Parent = bar
-cr(ui.r3dBtn, 8); ui.r3dSt = st(ui.r3dBtn, Color3.fromRGB(165, 195, 235), 1, 0.45)
+ui.fpsLbl.Font = Enum.Font.GothamBold; ui.fpsLbl.TextSize = 10; ui.fpsLbl.Parent = bar
+cr(ui.fpsLbl, 8); st(ui.fpsLbl, Color3.fromRGB(130, 210, 255), 1, 0.58)
+table.insert(ui.glassBoxes, ui.fpsLbl)
 
 mkDrag(bar, bar)
 
-local function applyGlassTheme()
-    local popTr, barTr, inTr, lbl = 0.44, 0.48, 0.45, "Kinh 1"
-    if cfg.glassMode == 2 then popTr, barTr, inTr, lbl = 0.66, 0.72, 0.62, "Kinh 2"
-    elseif cfg.glassMode == 3 then popTr, barTr, inTr, lbl = 0.22, 0.26, 0.25, "Kinh 3" end
-    pop.BackgroundTransparency = popTr; bar.BackgroundTransparency = barTr
-    for _, bx in ipairs(ui.inputs) do bx.BackgroundTransparency = inTr end
-    for _, dv in ipairs(ui.divs) do dv.BackgroundTransparency = math.min(0.82, barTr + 0.04) end
-    ui.glassPopBtn.Text = lbl; ui.glassBarBtn.Text = "K" .. tostring(cfg.glassMode)
+-- ================= HAM DONG BO TAB, KINH & CHIP =================
+local function setActiveTab(idx)
+    cfg.activeTab = idx
+    ui.pg1.Visible = (idx == 1)
+    ui.pg2.Visible = (idx == 2)
+    ui.pg3.Visible = (idx == 3)
+    local tabs = { ui.tBtn1, ui.tBtn2, ui.tBtn3 }
+    for i, btn in ipairs(tabs) do
+        if i == idx then
+            btn.BackgroundTransparency = 0.22
+            btn.TextColor3 = Color3.fromRGB(10, 22, 24)
+        else
+            btn.BackgroundTransparency = 1
+            btn.TextColor3 = Color3.fromRGB(185, 205, 232)
+        end
+    end
 end
 
-local function syncChips()
-    local function stChip(btn, sObj, on, label, onCol, onBd)
+local function applyGlassTheme()
+    local popTr, barTr, inTr, lbl = 0.38, 0.44, 0.42, "Kinh: 1"
+    if cfg.glassMode == 2 then popTr, barTr, inTr, lbl = 0.62, 0.68, 0.60, "Kinh: 2"
+    elseif cfg.glassMode == 3 then popTr, barTr, inTr, lbl = 0.18, 0.22, 0.24, "Kinh: 3" end
+    pop.BackgroundTransparency = popTr; bar.BackgroundTransparency = barTr
+    for _, bx in ipairs(ui.inputs) do bx.BackgroundTransparency = inTr end
+    for _, dv in ipairs(ui.glassBoxes) do dv.BackgroundTransparency = math.min(0.78, barTr + 0.04) end
+    ui.cGlass.Text = lbl
+end
+
+local function syncUI()
+    local function stPill(btn, sObj, on, label, onCol, onBd)
         if on then
             btn.BackgroundColor3 = onCol or Color3.fromRGB(0, 200, 145)
-            btn.BackgroundTransparency = 0.24
-            sObj.Color = onBd or Color3.fromRGB(120, 255, 225); sObj.Transparency = 0.18
+            btn.BackgroundTransparency = 0.22
+            sObj.Color = onBd or Color3.fromRGB(125, 255, 225); sObj.Transparency = 0.18
             btn.Text = label
         else
-            btn.BackgroundColor3 = Color3.fromRGB(25, 34, 52)
-            btn.BackgroundTransparency = 0.52
+            btn.BackgroundColor3 = Color3.fromRGB(22, 32, 52)
+            btn.BackgroundTransparency = 0.50
             sObj.Color = Color3.fromRGB(145, 175, 215); sObj.Transparency = 0.62
             btn.Text = label
         end
     end
-    stChip(ui.cBeli, ui.sBeli, cfg.mBeli, cfg.mBeli and "[ON] Beli" or "Beli")
-    stChip(ui.cF, ui.sF, cfg.mF, cfg.mF and "[ON] F" or "F")
-    stChip(ui.cCDK, ui.sCDK, cfg.mCDK, cfg.mCDK and "[ON] CDK" or "CDK")
-    stChip(ui.cV4, ui.sV4, cfg.mV4, cfg.mV4 and "[ON] V4" or "V4")
-    stChip(ui.cESP, ui.sESP, cfg.espOn, cfg.espOn and "ESP: ON" or "ESP", Color3.fromRGB(235, 75, 130), Color3.fromRGB(255, 165, 205))
-    stChip(ui.cLag, ui.sLag, cfg.fixLag, cfg.fixLag and "Lag: ON" or "Lag", Color3.fromRGB(0, 165, 235), Color3.fromRGB(130, 230, 255))
 
-    stChip(ui.cHaunted, ui.sHaunted, cfg.farmIsland == "haunted", "LD Bong Toi", Color3.fromRGB(135, 85, 235), Color3.fromRGB(205, 170, 255))
-    stChip(ui.cCake, ui.sCake, cfg.farmIsland == "cake", "Dao Banh", Color3.fromRGB(230, 120, 65), Color3.fromRGB(255, 195, 145))
-    stChip(ui.cTiki, ui.sTiki, cfg.farmIsland == "tiki", "Tiki", Color3.fromRGB(0, 175, 195), Color3.fromRGB(135, 240, 255))
-    stChip(ui.cAutoQ, ui.sAutoQ, cfg.autoQuest, cfg.autoQuest and "NV: ON" or "NV: OFF", Color3.fromRGB(45, 145, 245), Color3.fromRGB(150, 210, 255))
-    stChip(ui.cFarm, ui.sFarm, cfg.farmOn, cfg.farmOn and "FARM: ON" or "Farm: OFF", Color3.fromRGB(0, 205, 120), Color3.fromRGB(130, 255, 200))
+    stPill(ui.cBeli, ui.sBeli, cfg.mBeli, cfg.mBeli and "Beli: ON" or "Beli")
+    stPill(ui.cF, ui.sF, cfg.mF, cfg.mF and "F: ON" or "Diem F")
+    stPill(ui.cCDK, ui.sCDK, cfg.mCDK, cfg.mCDK and "CDK: ON" or "CDK")
+    stPill(ui.cV4, ui.sV4, cfg.mV4, cfg.mV4 and "V4: ON" or "Up V4")
 
-    ui.espBarBtn.Text = cfg.espOn and "ESP+" or "ESP"
-    ui.espBarBtn.BackgroundColor3 = cfg.espOn and Color3.fromRGB(235, 75, 130) or Color3.fromRGB(65, 75, 98)
-    ui.espBarSt.Color = cfg.espOn and Color3.fromRGB(255, 165, 205) or Color3.fromRGB(165, 185, 215)
+    stPill(ui.cNear, ui.sNear, cfg.farmIsland == "near", "Quai Gan", Color3.fromRGB(240, 175, 40), Color3.fromRGB(255, 230, 140))
+    stPill(ui.cHaunted, ui.sHaunted, cfg.farmIsland == "haunted", "LD Bong Toi", Color3.fromRGB(130, 85, 235), Color3.fromRGB(205, 175, 255))
+    stPill(ui.cCake, ui.sCake, cfg.farmIsland == "cake", "Dao Banh", Color3.fromRGB(230, 120, 65), Color3.fromRGB(255, 195, 145))
+    stPill(ui.cTiki, ui.sTiki, cfg.farmIsland == "tiki", "Tiki", Color3.fromRGB(0, 175, 195), Color3.fromRGB(135, 240, 255))
+    stPill(ui.cFarm, ui.sFarm, cfg.farmOn, cfg.farmOn and "Bay Dau: ON" or "Bay Dau: OFF", Color3.fromRGB(0, 205, 125), Color3.fromRGB(130, 255, 205))
+    local aqLabel = (cfg.farmIsland == "near") and "NV: Tat (Gan)" or (cfg.autoQuest and "Auto NV: ON" or "Auto NV: OFF")
+    stPill(ui.cAutoQ, ui.sAutoQ, cfg.autoQuest and cfg.farmIsland ~= "near", aqLabel, Color3.fromRGB(45, 145, 245), Color3.fromRGB(150, 210, 255))
+    stPill(ui.cHeight, ui.sHeight, true, "Cao: " .. tostring(cfg.farmHeight), Color3.fromRGB(80, 115, 195), Color3.fromRGB(165, 200, 255))
+    local shortWep = cfg.weaponType == "Blox Fruit" and "Fruit" or tostring(cfg.weaponType or "Melee")
+    stPill(ui.cWep, ui.sWep, true, "VK: " .. shortWep, Color3.fromRGB(175, 95, 220), Color3.fromRGB(225, 175, 255))
+    stPill(ui.cESP, ui.sESP, cfg.espOn, cfg.espOn and "ESP: ON" or "ESP Map", Color3.fromRGB(235, 75, 130), Color3.fromRGB(255, 165, 205))
+    stPill(ui.cLag, ui.sLag, cfg.fixLag, cfg.fixLag and "Lag: ON" or "Fix Lag", Color3.fromRGB(0, 165, 235), Color3.fromRGB(130, 230, 255))
+    stPill(ui.cGlass, ui.sGlass, true, "Kinh: " .. tostring(cfg.glassMode), Color3.fromRGB(105, 90, 210), Color3.fromRGB(185, 175, 255))
+    stPill(ui.testBtn, ui.sTest, true, "Gui Test Webhook & Ping", Color3.fromRGB(45, 130, 250), Color3.fromRGB(145, 205, 255))
+    stPill(ui.r3dPopBtn, ui.sR3dPop, not cfg.render3D, cfg.render3D and "3D: ON" or "3D: OFF (AFK)", Color3.fromRGB(230, 140, 40), Color3.fromRGB(255, 215, 130))
 
-    ui.lagBarBtn.Text = cfg.fixLag and "Lag+" or "Lag"
-    ui.lagBarBtn.BackgroundColor3 = cfg.fixLag and Color3.fromRGB(0, 190, 130) or Color3.fromRGB(65, 75, 98)
-    ui.lagBarSt.Color = cfg.fixLag and Color3.fromRGB(120, 255, 210) or Color3.fromRGB(165, 185, 215)
-
-    ui.farmBarBtn.Text = cfg.farmOn and "FARM+" or "Farm"
-    ui.farmBarBtn.BackgroundColor3 = cfg.farmOn and Color3.fromRGB(0, 200, 120) or Color3.fromRGB(65, 75, 98)
-    ui.farmBarSt.Color = cfg.farmOn and Color3.fromRGB(130, 255, 200) or Color3.fromRGB(165, 185, 215)
-
-    ui.r3dBtn.Text = cfg.render3D and "3D" or "3D-"
-    ui.r3dBtn.BackgroundColor3 = cfg.render3D and Color3.fromRGB(40, 50, 75) or Color3.fromRGB(230, 140, 40)
-    ui.r3dSt.Color = cfg.render3D and Color3.fromRGB(165, 195, 235) or Color3.fromRGB(255, 215, 130)
+    ui.farmBarBtn.Text = cfg.farmOn and "STOP" or "Farm"
+    ui.farmBarBtn.BackgroundColor3 = cfg.farmOn and Color3.fromRGB(0, 200, 125) or Color3.fromRGB(58, 70, 96)
+    ui.farmBarSt.Color = cfg.farmOn and Color3.fromRGB(135, 255, 205) or Color3.fromRGB(165, 185, 215)
+    ui.avDot.BackgroundColor3 = cfg.farmOn and Color3.fromRGB(70, 255, 140) or Color3.fromRGB(0, 230, 210)
 end
 
--- ================= DO FPS + CHECK MUC TIEU & TU DUNG FARM + PING WEBHOOK =================
+-- ================= FPS + CHECK MUC TIEU & WEBHOOK =================
 local rt = { mini = false, fps = 60, fc = 0, fa = 0, whLock = {} }
 
 local fpsConn = RunService.RenderStepped:Connect(function(dt)
@@ -1178,13 +1267,11 @@ end)
 
 gui.AncestryChanged:Connect(function(_, p)
     if not p then
-        cfg.farmOn = false
-        setFarmNoclip(false)
+        cfg.farmOn = false; setFarmNoclip(false)
         if not cfg.render3D then pcall(function() RunService:Set3dRenderingEnabled(true) end) end
         if fpsConn then pcall(function() fpsConn:Disconnect() end) end
         if plrLeaveConn then pcall(function() plrLeaveConn:Disconnect() end) end
-        stopFixLag()
-        clearAllESP()
+        stopFixLag(); clearAllESP()
     end
 end)
 
@@ -1207,7 +1294,7 @@ local function fireGoalWebhook(key, title, headline, extraLines, colDec)
             local okW, msgW = sendWH(cfg.wh, title, desc, colDec or 65380, contentLine)
             note(okW and "Webhook OK" or "Loi Webhook", okW and headline or tostring(msgW))
         else
-            note(title, headline .. " (Chua dien link Webhook)")
+            note(title, headline .. " (Chua dien Webhook)")
         end
         rt.whLock[key] = false
     end)
@@ -1216,33 +1303,29 @@ end
 local function checkAllGoals(lvN, bN, fN)
     if cfg.mBeli and (not cfg.sentBeli) and cfg.tgBeli > 0 and type(bN) == "number" and bN >= cfg.tgBeli then
         cfg.sentBeli = true
-        if cfg.farmOn then
-            cfg.farmOn = false
-            setFarmNoclip(false)
-            syncChips()
-        end
+        if cfg.farmOn then cfg.farmOn = false; setFarmNoclip(false); syncUI() end
         saveAll()
         fireGoalWebhook("beli", "DA DU BELI - HOAN THANH DON!",
-            "Acc **" .. tostring(LP.Name) .. "** da farm du **" .. fmtNum(cfg.tgBeli) .. " Beli**! (Da tu dung Farm)",
-            "**Beli hien tai:** `" .. fmtDot(bN) .. "` (" .. fmtNum(bN) .. ") / `" .. fmtDot(cfg.tgBeli) .. "`", 65380)
+            "Acc **" .. tostring(LP.Name) .. "** da dat du **" .. fmtNum(cfg.tgBeli) .. " Beli**! (Da tu dung Farm)",
+            "**Beli:** `" .. fmtDot(bN) .. "` (" .. fmtNum(bN) .. ") / `" .. fmtDot(cfg.tgBeli) .. "`", 65380)
     end
     if cfg.mF and (not cfg.sentF) and cfg.tgF > 0 and type(fN) == "number" and fN >= cfg.tgF then
         cfg.sentF = true; saveAll()
-        fireGoalWebhook("frag", "DA DU DIEM F (FRAGMENTS) - HOAN THANH!",
+        fireGoalWebhook("frag", "DA DU DIEM F - HOAN THANH!",
             "Acc **" .. tostring(LP.Name) .. "** da dat du **" .. fmtNum(cfg.tgF) .. " F**!",
-            "**Diem F hien tai:** `" .. fmtDot(fN) .. "` (" .. fmtNum(fN) .. ") / `" .. fmtDot(cfg.tgF) .. "`", 10181046)
+            "**Diem F:** `" .. fmtDot(fN) .. "` (" .. fmtNum(fN) .. ") / `" .. fmtDot(cfg.tgF) .. "`", 10181046)
     end
     if cfg.mCDK and (not cfg.sentCDK) and scanCache.cdkScanned and scanCache.hasCDK then
         cfg.sentCDK = true; saveAll()
-        fireGoalWebhook("cdk", "DA LAY XONG CDK - HOAN THANH!",
+        fireGoalWebhook("cdk", "DA LAY XONG CDK!",
             "Acc **" .. tostring(LP.Name) .. "** da so huu **Cursed Dual Katana (CDK)**!",
-            "**Trang thai CDK:** `Da co CDK trong kho (Yama + Tushita hoan tat)`", 16738740)
+            "**CDK:** `Da co trong kho`", 16738740)
     end
     if cfg.mV4 and (not cfg.sentV4) and scanCache.v4Scanned and (scanCache.v4Full or scanCache.v4Gear >= 5) then
         cfg.sentV4 = true; saveAll()
-        fireGoalWebhook("v4", "UP V4 FULL GEAR (5/5) - HOAN THANH!",
-            "Acc **" .. tostring(LP.Name) .. "** da len **Full Gear 5/5 Toc " .. tostring(scanCache.v4Race) .. "**!",
-            "**Toc V4:** `" .. tostring(scanCache.v4Race) .. "` | **Gear:** `5/5 (FULL GEAR)`", 16766720)
+        fireGoalWebhook("v4", "UP V4 FULL GEAR (5/5)!",
+            "Acc **" .. tostring(LP.Name) .. "** da Full Gear **5/5 Toc " .. tostring(scanCache.v4Race) .. "**!",
+            "**Toc V4:** `" .. tostring(scanCache.v4Race) .. "` | **Gear:** `5/5 (FULL)`", 16766720)
     end
 end
 
@@ -1253,65 +1336,53 @@ local function refresh()
 
     local bPart = (cfg.mBeli and cfg.tgBeli > 0) and (bl .. "/" .. fmtNum(cfg.tgBeli) .. (cfg.sentBeli and " [DU]" or "")) or bl
     local fPart = (cfg.mF and cfg.tgF > 0) and (fr .. "/" .. fmtNum(cfg.tgF) .. (cfg.sentF and " [DU]" or "")) or fr
-    local dS = cfg.dis ~= "" and cfg.dis or "Chua nhap"
+    local dS = cfg.dis ~= "" and cfg.dis or "Khach"
     local oS = cfg.ord ~= "" and cfg.ord or "Chua nhap don"
 
     local extraParts = {}
-    if cfg.farmOn then
-        table.insert(extraParts, "Farm: " .. farm.status .. (cfg.autoQuest and " [NV]" or ""))
-    end
+    if cfg.farmOn then table.insert(extraParts, farm.status .. ((cfg.autoQuest and cfg.farmIsland ~= "near") and " [NV]" or "")) end
     if cfg.mCDK then table.insert(extraParts, buildCdkText()) end
     if cfg.mV4 then table.insert(extraParts, buildV4Text()) end
+    if cfg.espOn then table.insert(extraParts, "ESP:" .. tostring(esp.count)) end
     local extraLine = table.concat(extraParts, "  |  ")
     local hasExtra = (#extraParts > 0)
 
-    local badgeTags = ""
-    if cfg.farmOn then badgeTags = badgeTags .. " [FARM]" end
-    if cfg.fixLag then badgeTags = badgeTags .. " [FL]" end
-    if cfg.espOn then badgeTags = badgeTags .. " [E:" .. tostring(esp.count) .. "]" end
-
-    ui.pStat.Text = string.format("Lv:%s | Beli:%s | F:%s | %d FPS", lv, bPart, fPart, rt.fps)
-    ui.fpsLbl.Text = tostring(rt.fps) .. " FPS" .. badgeTags
-    if rt.fps >= 50 then ui.fpsLbl.TextColor3 = Color3.fromRGB(100, 255, 165)
-    elseif rt.fps >= 30 then ui.fpsLbl.TextColor3 = Color3.fromRGB(255, 225, 105)
-    else ui.fpsLbl.TextColor3 = Color3.fromRGB(255, 105, 115) end
+    local fpsCol = rt.fps >= 50 and Color3.fromRGB(100, 255, 165) or (rt.fps >= 30 and Color3.fromRGB(255, 225, 105) or Color3.fromRGB(255, 105, 115))
+    ui.fpsLbl.Text = tostring(rt.fps) .. " FPS"; ui.fpsLbl.TextColor3 = fpsCol
+    ui.pFpsMini.Text = tostring(rt.fps) .. " FPS"; ui.pFpsMini.TextColor3 = fpsCol
 
     if rt.mini then
-        bar.Size = UDim2.new(0, 505, 0, 36)
-        ui.avBox.Size = UDim2.new(0, 24, 0, 24); ui.avBox.Position = UDim2.new(0, 8, 0.5, -12)
-        ui.avBoxCr.CornerRadius = UDim.new(0, 12); ui.avImgCr.CornerRadius = UDim.new(0, 12)
-        ui.l1.Position = UDim2.new(0, 38, 0, 9); ui.l1.Size = UDim2.new(1, -248, 0, 18)
-        ui.l1.Text = string.format("%s | B:%s | %d FPS", dS, bPart, rt.fps)
-        ui.l2.Visible = false; ui.l3.Visible = false; ui.l4.Visible = false; ui.fpsLbl.Visible = false; ui.r3dBtn.Visible = false
-        ui.farmBarBtn.Position = UDim2.new(1, -206, 0.5, -11)
-        ui.espBarBtn.Position = UDim2.new(1, -168, 0.5, -11)
-        ui.glassBarBtn.Position = UDim2.new(1, -138, 0.5, -11)
-        ui.lagBarBtn.Position = UDim2.new(1, -110, 0.5, -11)
-        ui.editBtn.Position = UDim2.new(1, -80, 0.5, -11)
-        ui.miniBtn.Position = UDim2.new(1, -52, 0.5, -11)
-        ui.xBtn.Position = UDim2.new(1, -28, 0.5, -11)
+        bar.Size = UDim2.new(0, 286, 0, 32)
+        ui.avBox.Size = UDim2.new(0, 22, 0, 22); ui.avBox.Position = UDim2.new(0, 6, 0.5, -11)
+        ui.avBoxCr.CornerRadius = UDim.new(0, 11); ui.avImgCr.CornerRadius = UDim.new(0, 11)
+        ui.avDot.Visible = false
+        ui.l1.Position = UDim2.new(0, 34, 0, 8); ui.l1.Size = UDim2.new(1, -138, 0, 16)
+        ui.l1.Text = string.format("%s | %s | %dFPS", dS, bPart, rt.fps)
+        ui.l2.Visible = false; ui.l3.Visible = false; ui.l4.Visible = false
+        ui.farmBarBtn.Visible = false; ui.fpsLbl.Visible = false
+        ui.menuBtn.Position = UDim2.new(1, -100, 0.5, -10)
+        ui.miniBtn.Position = UDim2.new(1, -52, 0.5, -10)
+        ui.xBtn.Position = UDim2.new(1, -28, 0.5, -10)
     else
-        local barH = hasExtra and 88 or 70
-        bar.Size = UDim2.new(0, 505, 0, barH)
-        ui.avBox.Size = UDim2.new(0, 52, 0, 52); ui.avBox.Position = UDim2.new(0, 10, 0.5, -26)
-        ui.avBoxCr.CornerRadius = UDim.new(0, 26); ui.avImgCr.CornerRadius = UDim.new(0, 26)
-        ui.l1.Position = UDim2.new(0, 72, 0, 5); ui.l1.Size = UDim2.new(1, -284, 0, 18)
-        ui.l1.Text = "Acc: " .. tostring(LP.Name) .. " | Dis: " .. dS
-        ui.l2.Text = "Don: " .. oS .. " (" .. fmtTime(os.time() - cfg.startTs) .. ")"
-        ui.l3.Text = string.format("Lv: %s | Beli: %s | F: %s", lv, bPart, fPart)
-        ui.l4.Text = extraLine; ui.l4.Size = UDim2.new(1, -82, 0, 18)
-        ui.l2.Visible = true; ui.l3.Visible = true; ui.l4.Visible = hasExtra; ui.fpsLbl.Visible = true; ui.r3dBtn.Visible = true
-        ui.farmBarBtn.Position = UDim2.new(1, -206, 0, 6)
-        ui.espBarBtn.Position = UDim2.new(1, -168, 0, 6)
-        ui.glassBarBtn.Position = UDim2.new(1, -138, 0, 6)
-        ui.lagBarBtn.Position = UDim2.new(1, -110, 0, 6)
-        ui.editBtn.Position = UDim2.new(1, -80, 0, 6)
-        ui.miniBtn.Position = UDim2.new(1, -52, 0, 6)
-        ui.xBtn.Position = UDim2.new(1, -28, 0, 6)
+        local barH = hasExtra and 78 or 60
+        bar.Size = UDim2.new(0, 396, 0, barH)
+        ui.avBox.Size = UDim2.new(0, 44, 0, 44); ui.avBox.Position = UDim2.new(0, 9, 0.5, -22)
+        ui.avBoxCr.CornerRadius = UDim.new(0, 22); ui.avImgCr.CornerRadius = UDim.new(0, 22)
+        ui.avDot.Visible = true
+        ui.l1.Position = UDim2.new(0, 62, 0, 6); ui.l1.Size = UDim2.new(1, -172, 0, 16)
+        ui.l1.Text = tostring(LP.Name) .. "  |  " .. dS
+        ui.l2.Text = oS .. "  (" .. fmtTime(os.time() - cfg.startTs) .. ")"
+        ui.l3.Text = string.format("Lv %s  |  B %s  |  F %s", lv, bPart, fPart)
+        ui.l4.Text = extraLine; ui.l4.Size = UDim2.new(1, -72, 0, 15)
+        ui.l2.Visible = true; ui.l3.Visible = true; ui.l4.Visible = hasExtra
+        ui.farmBarBtn.Visible = true; ui.fpsLbl.Visible = true
+        ui.menuBtn.Position = UDim2.new(1, -100, 0, 7)
+        ui.miniBtn.Position = UDim2.new(1, -52, 0, 7)
+        ui.xBtn.Position = UDim2.new(1, -28, 0, 7)
     end
 end
 
-local function triggerImmediateScan()
+local function triggerScan()
     task.spawn(function()
         if cfg.mCDK then scanCDK() end
         if cfg.mV4 then scanV4() end
@@ -1319,85 +1390,114 @@ local function triggerImmediateScan()
     end)
 end
 
-local hasSavedGoal = (cfg.ord ~= "" or cfg.dis ~= "" or cfg.tgBeli > 0 or cfg.tgF > 0 or cfg.mCDK or cfg.mV4 or cfg.farmOn)
-if isHop and hasSavedGoal then pop.Visible = false; bar.Visible = true else pop.Visible = true; bar.Visible = false end
-applyGlassTheme()
-syncChips()
-refresh()
-triggerImmediateScan()
+local hasSaved = (cfg.ord ~= "" or cfg.dis ~= "" or cfg.tgBeli > 0 or cfg.tgF > 0 or cfg.mCDK or cfg.mV4 or cfg.farmOn)
+if isHop and hasSaved then pop.Visible = false; bar.Visible = true else pop.Visible = true; bar.Visible = false end
 
+setActiveTab(1)
+applyGlassTheme()
+syncUI()
+refresh()
+triggerScan()
 if cfg.fixLag then applyStrongFixLag(true) end
 if cfg.espOn then updateAllESP() end
 
-local function cycleGlass()
-    cfg.glassMode = (cfg.glassMode % 3) + 1
-    applyGlassTheme(); saveAll()
-    local names = { "Trong Vua (Kinh 1)", "Sieu Trong (Kinh 2)", "Kinh Dam (Kinh 3)" }
-    note("Giao Dien Kinh", "Che do: " .. names[cfg.glassMode])
+-- ================= SU KIEN NUT BAM =================
+ui.tBtn1.MouseButton1Click:Connect(function() setActiveTab(1) end)
+ui.tBtn2.MouseButton1Click:Connect(function() setActiveTab(2) end)
+ui.tBtn3.MouseButton1Click:Connect(function() setActiveTab(3) end)
+
+ui.cBeli.MouseButton1Click:Connect(function() cfg.mBeli = not cfg.mBeli; syncUI(); saveAll() end)
+ui.cF.MouseButton1Click:Connect(function() cfg.mF = not cfg.mF; syncUI(); saveAll() end)
+ui.cCDK.MouseButton1Click:Connect(function() cfg.mCDK = not cfg.mCDK; syncUI(); saveAll(); if cfg.mCDK then triggerScan() end end)
+ui.cV4.MouseButton1Click:Connect(function() cfg.mV4 = not cfg.mV4; syncUI(); saveAll(); if cfg.mV4 then triggerScan() end end)
+
+local function getModeLabel(key)
+    if key == "near" then return "Quai Gan (Bay Dau)" end
+    return ISLANDS[key] and ISLANDS[key].label or "LD Bong Toi"
 end
 
-local function toggleLag()
-    cfg.fixLag = not cfg.fixLag; syncChips(); saveAll()
-    if cfg.fixLag then applyStrongFixLag(false) else stopFixLag(); note("Fix Lag: OFF", "Da tat fix lag.") end
-    refresh()
+local function selectIsland(key)
+    cfg.farmIsland = key; syncUI(); saveAll()
+    note("Che Do Farm", "Da chon: " .. getModeLabel(key))
 end
+ui.cNear.MouseButton1Click:Connect(function() selectIsland("near") end)
+ui.cHaunted.MouseButton1Click:Connect(function() selectIsland("haunted") end)
+ui.cCake.MouseButton1Click:Connect(function() selectIsland("cake") end)
+ui.cTiki.MouseButton1Click:Connect(function() selectIsland("tiki") end)
 
-local function toggleESP()
-    cfg.espOn = not cfg.espOn; syncChips(); saveAll()
-    if cfg.espOn then updateAllESP(); note("ESP: ON", "Dang hien nguoi choi toan map (Sieu nhe FPS)!")
-    else clearAllESP(); note("ESP: OFF", "Da tat ESP nguoi choi.") end
-    refresh()
-end
+ui.cHeight.MouseButton1Click:Connect(function()
+    local heights = { 12, 16, 22, 28 }
+    local nextH = 16
+    for idx, h in ipairs(heights) do
+        if cfg.farmHeight == h then
+            nextH = heights[(idx % #heights) + 1]
+            break
+        end
+    end
+    cfg.farmHeight = nextH
+    syncUI(); saveAll()
+    note("Do Cao Bay Dau", "Cach dau quai: " .. tostring(cfg.farmHeight) .. " studs")
+end)
+
+ui.cWep.MouseButton1Click:Connect(function()
+    local weps = { "Melee", "Sword", "Blox Fruit" }
+    local nextW = "Melee"
+    for idx, w in ipairs(weps) do
+        if cfg.weaponType == w then
+            nextW = weps[(idx % #weps) + 1]
+            break
+        end
+    end
+    cfg.weaponType = nextW
+    syncUI(); saveAll()
+    note("Vu Khi Farm", "Tu dong cam: " .. cfg.weaponType)
+end)
 
 local function toggleFarm()
     cfg.farmOn = not cfg.farmOn
     if not cfg.farmOn then setFarmNoclip(false) end
-    syncChips(); saveAll()
-    local isl = ISLANDS[cfg.farmIsland] or ISLANDS.haunted
-    if cfg.farmOn then
-        note("Farm Beli: ON", "Dao: " .. isl.label .. " | Auto NV: " .. (cfg.autoQuest and "ON" or "OFF"))
-    else
-        note("Farm Beli: OFF", "Da dung farm Beli.")
-    end
+    syncUI(); saveAll()
+    local mLbl = getModeLabel(cfg.farmIsland)
+    local detail = (cfg.farmIsland == "near")
+        and (mLbl .. " | Cao: " .. tostring(cfg.farmHeight) .. " | VK: " .. cfg.weaponType)
+        or (mLbl .. " | NV: " .. (cfg.autoQuest and "ON" or "OFF") .. " | Cao: " .. tostring(cfg.farmHeight))
+    note(cfg.farmOn and "Farm Bay Dau: ON" or "Farm Bay Dau: OFF", cfg.farmOn and detail or "Da dung farm.")
     refresh()
 end
-
-local function selectIsland(key)
-    cfg.farmIsland = key
-    syncChips(); saveAll()
-    local isl = ISLANDS[key] or ISLANDS.haunted
-    note("Chon Dao Sea 3", "Da chon farm tai: " .. isl.label)
-end
-
-ui.glassPopBtn.MouseButton1Click:Connect(cycleGlass)
-ui.glassBarBtn.MouseButton1Click:Connect(cycleGlass)
-ui.cBeli.MouseButton1Click:Connect(function() cfg.mBeli = not cfg.mBeli; syncChips(); saveAll() end)
-ui.cF.MouseButton1Click:Connect(function() cfg.mF = not cfg.mF; syncChips(); saveAll() end)
-ui.cCDK.MouseButton1Click:Connect(function() cfg.mCDK = not cfg.mCDK; syncChips(); saveAll(); if cfg.mCDK then triggerImmediateScan() end end)
-ui.cV4.MouseButton1Click:Connect(function() cfg.mV4 = not cfg.mV4; syncChips(); saveAll(); if cfg.mV4 then triggerImmediateScan() end end)
-ui.cESP.MouseButton1Click:Connect(toggleESP)
-ui.espBarBtn.MouseButton1Click:Connect(toggleESP)
-ui.cLag.MouseButton1Click:Connect(toggleLag)
-ui.lagBarBtn.MouseButton1Click:Connect(toggleLag)
-
-ui.cHaunted.MouseButton1Click:Connect(function() selectIsland("haunted") end)
-ui.cCake.MouseButton1Click:Connect(function() selectIsland("cake") end)
-ui.cTiki.MouseButton1Click:Connect(function() selectIsland("tiki") end)
-ui.cAutoQ.MouseButton1Click:Connect(function()
-    cfg.autoQuest = not cfg.autoQuest; syncChips(); saveAll()
-    note("Auto Nhiem Vu", cfg.autoQuest and "Da BAT tu dong nhan nhiem vu!" or "Da TAT nhan nhiem vu (danh quai truc tiep).")
-end)
 ui.cFarm.MouseButton1Click:Connect(toggleFarm)
 ui.farmBarBtn.MouseButton1Click:Connect(toggleFarm)
 
-ui.r3dBtn.MouseButton1Click:Connect(function()
-    cfg.render3D = not cfg.render3D
-    pcall(function() RunService:Set3dRenderingEnabled(cfg.render3D) end)
-    syncChips()
-    note("Che Do 3D", cfg.render3D and "Da BAT lai man hinh 3D" or "Da TAT 3D (Sieu nhe FPS khi treo AFK)")
+ui.cAutoQ.MouseButton1Click:Connect(function()
+    cfg.autoQuest = not cfg.autoQuest; syncUI(); saveAll()
+    note("Auto NV", cfg.autoQuest and "Da BAT tu dong nhan nhiem vu" or "Da TAT nhan nhiem vu")
 end)
 
-ui.okBtn.MouseButton1Click:Connect(function()
+ui.cESP.MouseButton1Click:Connect(function()
+    cfg.espOn = not cfg.espOn; syncUI(); saveAll()
+    if cfg.espOn then updateAllESP(); note("ESP: ON", "Hien nguoi choi toan map!") else clearAllESP(); note("ESP: OFF", "Da tat ESP.") end
+    refresh()
+end)
+
+ui.cLag.MouseButton1Click:Connect(function()
+    cfg.fixLag = not cfg.fixLag; syncUI(); saveAll()
+    if cfg.fixLag then applyStrongFixLag(false) else stopFixLag(); note("Fix Lag: OFF", "Da tat fix lag.") end
+end)
+
+ui.cGlass.MouseButton1Click:Connect(function()
+    cfg.glassMode = (cfg.glassMode % 3) + 1
+    applyGlassTheme(); syncUI(); saveAll()
+    local names = { "Trong Vua (1)", "Sieu Trong (2)", "Kinh Dam (3)" }
+    note("Do Trong Kinh", names[cfg.glassMode])
+end)
+
+ui.r3dPopBtn.MouseButton1Click:Connect(function()
+    cfg.render3D = not cfg.render3D
+    pcall(function() RunService:Set3dRenderingEnabled(cfg.render3D) end)
+    syncUI()
+    note("Man Hinh 3D", cfg.render3D and "Da BAT lai 3D" or "Da TAT 3D (Sieu nhe AFK)")
+end)
+
+okBtn.MouseButton1Click:Connect(function()
     local o, d = trim(ui.oBox.Text), trim(ui.dBox.Text)
     local w, pg = trim(ui.wBox.Text), trim(ui.pBox.Text)
     local br, fr = trim(ui.bBox.Text), trim(ui.fBox.Text)
@@ -1412,9 +1512,9 @@ ui.okBtn.MouseButton1Click:Connect(function()
     cfg.ord, cfg.dis, cfg.wh, cfg.ping = o, d, w, pg
     cfg.beliRaw, cfg.fRaw, cfg.tgBeli, cfg.tgF = br, fr, nB, nF
     cfg.closed = false
-    syncChips(); saveAll()
+    syncUI(); saveAll()
     pop.Visible = false; bar.Visible = true
-    refresh(); triggerImmediateScan()
+    refresh(); triggerScan()
 end)
 
 ui.testBtn.MouseButton1Click:Connect(function()
@@ -1425,27 +1525,26 @@ ui.testBtn.MouseButton1Click:Connect(function()
         if cfg.mCDK then scanCDK() end
         if cfg.mV4 then scanV4() end
         local lvN, bN, fN = getStats()
-        local isl = ISLANDS[cfg.farmIsland] or ISLANDS.haunted
-        local extra = "\n**Farm Sea 3:** `" .. isl.label .. " (" .. (cfg.farmOn and "ON" or "OFF") .. " | NV:" .. (cfg.autoQuest and "ON" or "OFF") .. ")`"
+        local extra = "\n**Farm Bay Dau:** `" .. getModeLabel(cfg.farmIsland) .. " (" .. (cfg.farmOn and "ON" or "OFF") .. " | Cao:" .. tostring(cfg.farmHeight) .. " | VK:" .. tostring(cfg.weaponType) .. ")`"
         if cfg.mCDK then extra = extra .. "\n**" .. buildCdkText() .. "**" end
         if cfg.mV4 then extra = extra .. "\n**" .. buildV4Text() .. "**" end
         local desc = "**Acc:** `" .. tostring(LP.Name) .. "` | **Lv:** `" .. tostring(lvN and math.floor(lvN) or "...") .. "` | **Beli:** `" .. fmtNum(bN) .. "` | **F:** `" .. fmtNum(fN) .. "`" .. extra
         local okW, msgW = sendWH(w, "TEST WEBHOOK & PING OK!", desc, 65484, mentionTag)
         if okW then cfg.wh = w; cfg.ping = pg; saveAll(); ui.testBtn.Text = "Test OK!"; note("Test Webhook", "Gui thu & Ping thanh cong!") else ui.testBtn.Text = "Loi WH!"; note("Loi Webhook", tostring(msgW)) end
         task.wait(2)
-        if ui.testBtn and ui.testBtn.Parent then ui.testBtn.Text = "Test Webhook" end
+        if ui.testBtn and ui.testBtn.Parent then ui.testBtn.Text = "Gui Test Webhook & Ping" end
     end)
 end)
 
-ui.clrBtn.MouseButton1Click:Connect(function()
+clrBtn.MouseButton1Click:Connect(function()
     ui.oBox.Text = ""; ui.dBox.Text = ""; ui.bBox.Text = ""; ui.fBox.Text = ""
     cfg.sentBeli = false; cfg.sentF = false; cfg.sentCDK = false; cfg.sentV4 = false
 end)
 
-ui.editBtn.MouseButton1Click:Connect(function()
+ui.menuBtn.MouseButton1Click:Connect(function()
     ui.oBox.Text = cfg.ord; ui.dBox.Text = cfg.dis; ui.wBox.Text = cfg.wh; ui.pBox.Text = cfg.ping
     ui.bBox.Text = cfg.beliRaw; ui.fBox.Text = cfg.fRaw
-    syncChips(); bar.Visible = false; pop.Visible = true; refresh()
+    syncUI(); bar.Visible = false; pop.Visible = true; refresh()
 end)
 
 ui.miniBtn.MouseButton1Click:Connect(function() rt.mini = not rt.mini; ui.miniBtn.Text = rt.mini and "+" or "-"; refresh() end)
@@ -1473,24 +1572,18 @@ task.spawn(function()
     end
 end)
 
--- Vong lap Farm Beli Sea 3 nhe CPU (20 FPS tick ~0.05s, muot ma khong tut FPS)
+-- Vong lap Farm Beli Sea 3 nhe CPU (0.05s)
 task.spawn(function()
     local lastT = os.clock()
     while gui and gui.Parent do
         local now = os.clock()
         local dt = math.clamp(now - lastT, 0.02, 0.12)
         lastT = now
-        if cfg.farmOn then
-            pcall(farmTick, dt)
-            task.wait(0.05)
-        else
-            setFarmNoclip(false)
-            task.wait(0.35)
-        end
+        if cfg.farmOn then pcall(farmTick, dt); task.wait(0.05) else setFarmNoclip(false); task.wait(0.35) end
     end
 end)
 
--- Vong lap quet CDK & Gear V4 dinh ky moi 8 giay
+-- Quet CDK & V4 dinh ky moi 8s
 task.spawn(function()
     while gui and gui.Parent do
         if cfg.mCDK then scanCDK() end
@@ -1499,7 +1592,7 @@ task.spawn(function()
     end
 end)
 
--- Vong lap cap nhat ESP nguoi choi moi 0.35 giay (nhe FPS)
+-- Cap nhat ESP moi 0.35s
 task.spawn(function()
     while gui and gui.Parent do
         if cfg.espOn then updateAllESP() end
@@ -1507,7 +1600,7 @@ task.spawn(function()
     end
 end)
 
--- Vong lap cap nhat HUD moi 0.5 giay
+-- Cap nhat HUD moi 0.5s
 task.spawn(function()
     while gui and gui.Parent do refresh(); task.wait(0.5) end
 end)
