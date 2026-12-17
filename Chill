@@ -26,6 +26,7 @@ local WH_FILE = "ChillStore_WH.txt"
 local PING_FILE = "ChillStore_Ping.txt"
 local LAG_FILE = "ChillStore_FixLag.txt"
 local ESP_FILE = "ChillStore_ESP.txt"
+local AIM_FILE = "ChillStore_Aim.txt"
 local SAVE_FILE = "ChillStore_Don_" .. tostring(LP.Name) .. ".json"
 local AUTO_FILE = "chillstore_hud.lua"
 
@@ -112,7 +113,7 @@ local cfg = {
     mBeli = true, mF = false, mCDK = false, mV4 = false,
     sentBeli = false, sentF = false, sentCDK = false, sentV4 = false,
     startTs = os.time(), closed = false, fixLag = true,
-    espOn = false, glassMode = 1,
+    espOn = false, aimBody = false, glassMode = 1,
     farmOn = false, farmIsland = "near", autoQuest = true, render3D = true,
     farmHeight = 7, weaponType = "Melee", uiScale = 1.0,
     activeTab = 1
@@ -124,6 +125,7 @@ pcall(function()
         if isfile(PING_FILE) then cfg.ping = trim(readfile(PING_FILE)) end
         if isfile(LAG_FILE) and trim(readfile(LAG_FILE)) == "0" then cfg.fixLag = false end
         if isfile(ESP_FILE) and trim(readfile(ESP_FILE)) == "1" then cfg.espOn = true end
+        if isfile(AIM_FILE) and trim(readfile(AIM_FILE)) == "1" then cfg.aimBody = true end
         if isfile(SAVE_FILE) then
             local raw = readfile(SAVE_FILE)
             if type(raw) == "string" and #raw > 2 then
@@ -149,6 +151,7 @@ pcall(function()
                     cfg.closed = (d.cl == true)
                     if d.fl ~= nil then cfg.fixLag = (d.fl == true) end
                     if d.esp ~= nil then cfg.espOn = (d.esp == true) end
+                    if d.aim ~= nil then cfg.aimBody = (d.aim == true) end
                     if tonumber(d.gm) then cfg.glassMode = math.clamp(math.floor(tonumber(d.gm)), 1, 3) end
                     if d.fo ~= nil then cfg.farmOn = (d.fo == true) end
                     if type(d.fi) == "string" and (d.fi == "near" or d.fi == "haunted" or d.fi == "cake" or d.fi == "tiki") then cfg.farmIsland = d.fi end
@@ -174,12 +177,13 @@ local function saveAll()
             writefile(PING_FILE, cfg.ping)
             writefile(LAG_FILE, cfg.fixLag and "1" or "0")
             writefile(ESP_FILE, cfg.espOn and "1" or "0")
+            writefile(AIM_FILE, cfg.aimBody and "1" or "0")
             writefile(SAVE_FILE, HttpService:JSONEncode({
                 o = cfg.ord, d = cfg.dis, w = cfg.wh, pg = cfg.ping,
                 br = cfg.beliRaw, fr = cfg.fRaw, tb = cfg.tgBeli, tf = cfg.tgF,
                 mb = cfg.mBeli, mf = cfg.mF, mc = cfg.mCDK, mv = cfg.mV4,
                 sb = cfg.sentBeli, sf = cfg.sentF, sc = cfg.sentCDK, sv = cfg.sentV4,
-                ts = cfg.startTs, cl = cfg.closed, fl = cfg.fixLag, esp = cfg.espOn, gm = cfg.glassMode,
+                ts = cfg.startTs, cl = cfg.closed, fl = cfg.fixLag, esp = cfg.espOn, aim = cfg.aimBody, gm = cfg.glassMode,
                 fo = cfg.farmOn, fi = cfg.farmIsland, aq = cfg.autoQuest, fh = cfg.farmHeight, wt = cfg.weaponType, scv = cfg.uiScale, v9 = true
             }))
         end
@@ -431,10 +435,52 @@ local function buildV4Text()
     return string.format("V4: %s %d/5%s", scanCache.v4Race, scanCache.v4Gear, tag)
 end
 
--- ================= FARM BELI SEA 3 SIEU NHE FPS (HAUNTED / CAKE / TIKI + AUTO NV) =================
+-- ================= FARM DUNG YEN KHONG GIAT + AUTO NV DAO + QUAI PHU =================
 local ISLANDS = {
+    port = {
+        label = "Port Town",
+        anchor = Vector3.new(-290, 44, 5368),
+        quests = {
+            { minLv = 1525, qName = "PiratePortQuest", qIdx = 2, mob = "Pistol Billionaire", npc = Vector3.new(-290, 44, 5368), spot = CFrame.new(-380, 74, 5880) },
+            { minLv = 1,    qName = "PiratePortQuest", qIdx = 1, mob = "Pirate Millionaire", npc = Vector3.new(-290, 44, 5368), spot = CFrame.new(-435, 74, 5550) }
+        },
+        allMobs = { "Pistol Billionaire", "Pirate Millionaire" }
+    },
+    hydra = {
+        label = "Hydra",
+        anchor = Vector3.new(5750, 610, -280),
+        quests = {
+            { minLv = 1650, qName = "AmazonQuest2", qIdx = 2, mob = "Giant Islander", npc = Vector3.new(5446, 602, 751), spot = CFrame.new(4720, 608, -280) },
+            { minLv = 1625, qName = "AmazonQuest2", qIdx = 1, mob = "Marine Commodore", npc = Vector3.new(5446, 602, 751), spot = CFrame.new(5060, 608, 600) },
+            { minLv = 1600, qName = "AmazonQuest",  qIdx = 2, mob = "Dragon Crew Archer", npc = Vector3.new(5832, 52, -1105), spot = CFrame.new(6670, 380, 240) },
+            { minLv = 1,    qName = "AmazonQuest",  qIdx = 1, mob = "Dragon Crew Warrior", npc = Vector3.new(5832, 52, -1105), spot = CFrame.new(6240, 58, -1240) }
+        },
+        allMobs = { "Giant Islander", "Marine Commodore", "Dragon Crew Archer", "Dragon Crew Warrior" }
+    },
+    greattree = {
+        label = "Great Tree",
+        anchor = Vector3.new(2480, 75, -6788),
+        quests = {
+            { minLv = 1725, qName = "MarineTreeIsland", qIdx = 2, mob = "Marine Rear Admiral", npc = Vector3.new(2180, 29, -6740), spot = CFrame.new(3760, 125, -6820) },
+            { minLv = 1,    qName = "MarineTreeIsland", qIdx = 1, mob = "Marine Captain", npc = Vector3.new(2180, 29, -6740), spot = CFrame.new(2480, 75, -6788) }
+        },
+        allMobs = { "Marine Rear Admiral", "Marine Captain" }
+    },
+    turtle = {
+        label = "Dao Rua",
+        anchor = Vector3.new(-12000, 332, -8850),
+        quests = {
+            { minLv = 1925, qName = "DeepForestIsland2", qIdx = 2, mob = "Jungle Pirate", npc = Vector3.new(-12680, 390, -9902), spot = CFrame.new(-12250, 338, -10460) },
+            { minLv = 1900, qName = "DeepForestIsland2", qIdx = 1, mob = "Forest Pirate", npc = Vector3.new(-12680, 390, -9902), spot = CFrame.new(-13270, 338, -7770) },
+            { minLv = 1850, qName = "DeepForestIsland",  qIdx = 2, mob = "Mythological Pirate", npc = Vector3.new(-13234, 332, -7625), spot = CFrame.new(-13450, 470, -6980) },
+            { minLv = 1825, qName = "DeepForestIsland",  qIdx = 1, mob = "Fishman Captain", npc = Vector3.new(-13234, 332, -7625), spot = CFrame.new(-10990, 338, -8940) },
+            { minLv = 1,    qName = "DeepForestIsland3", qIdx = 1, mob = "Fishman Raider", npc = Vector3.new(-10581, 332, -8761), spot = CFrame.new(-10400, 338, -8390) }
+        },
+        allMobs = { "Jungle Pirate", "Forest Pirate", "Mythological Pirate", "Fishman Captain", "Fishman Raider", "Musketeer Pirate" }
+    },
     haunted = {
         label = "LD Bong Toi",
+        anchor = Vector3.new(-9516, 172, 6078),
         quests = {
             { minLv = 2050, qName = "HauntedQuest2", qIdx = 2, mob = "Posessed Mummy", npc = Vector3.new(-9516, 172, 6078), spot = CFrame.new(-9580, 178, 6160) },
             { minLv = 2025, qName = "HauntedQuest2", qIdx = 1, mob = "Demonic Soul", npc = Vector3.new(-9516, 172, 6078), spot = CFrame.new(-9505, 178, 6155) },
@@ -443,8 +489,27 @@ local ISLANDS = {
         },
         allMobs = { "Posessed Mummy", "Demonic Soul", "Living Zombie", "Reborn Skeleton" }
     },
+    peanut = {
+        label = "Dao Dau Phong",
+        anchor = Vector3.new(-2105, 38, -10194),
+        quests = {
+            { minLv = 2100, qName = "NutsIslandQuest", qIdx = 2, mob = "Peanut President", npc = Vector3.new(-2105, 38, -10194), spot = CFrame.new(-2150, 48, -10390) },
+            { minLv = 1,    qName = "NutsIslandQuest", qIdx = 1, mob = "Peanut Scout", npc = Vector3.new(-2105, 38, -10194), spot = CFrame.new(-2140, 48, -10030) }
+        },
+        allMobs = { "Peanut President", "Peanut Scout" }
+    },
+    icecream = {
+        label = "Dao Kem",
+        anchor = Vector3.new(-820, 66, -10965),
+        quests = {
+            { minLv = 2150, qName = "IceCreamIslandQuest", qIdx = 2, mob = "Ice Cream Commander", npc = Vector3.new(-820, 66, -10965), spot = CFrame.new(-640, 126, -11060) },
+            { minLv = 1,    qName = "IceCreamIslandQuest", qIdx = 1, mob = "Ice Cream Chef", npc = Vector3.new(-820, 66, -10965), spot = CFrame.new(-780, 72, -11090) }
+        },
+        allMobs = { "Ice Cream Commander", "Ice Cream Chef" }
+    },
     cake = {
         label = "Dao Banh",
+        anchor = Vector3.new(-1975, 38, -12435),
         quests = {
             { minLv = 2275, qName = "CakeQuest2", qIdx = 2, mob = "Head Baker", npc = Vector3.new(-1928, 38, -12842), spot = CFrame.new(-2270, 72, -12850) },
             { minLv = 2250, qName = "CakeQuest2", qIdx = 1, mob = "Baking Staff", npc = Vector3.new(-1928, 38, -12842), spot = CFrame.new(-1885, 72, -12980) },
@@ -453,8 +518,20 @@ local ISLANDS = {
         },
         allMobs = { "Head Baker", "Baking Staff", "Cake Guard", "Cookie Crafter" }
     },
+    choco = {
+        label = "Dao Socola",
+        anchor = Vector3.new(150, 25, -12775),
+        quests = {
+            { minLv = 2375, qName = "ChocQuest2", qIdx = 2, mob = "Candy Rebel", npc = Vector3.new(150, 25, -12775), spot = CFrame.new(45, 34, -12890) },
+            { minLv = 2350, qName = "ChocQuest2", qIdx = 1, mob = "Sweet Thief", npc = Vector3.new(150, 25, -12775), spot = CFrame.new(115, 34, -12610) },
+            { minLv = 2325, qName = "ChocQuest1", qIdx = 2, mob = "Chocolate Bar Battler", npc = Vector3.new(233, 25, -12200), spot = CFrame.new(580, 34, -12580) },
+            { minLv = 1,    qName = "ChocQuest1", qIdx = 1, mob = "Cocoa Warrior", npc = Vector3.new(233, 25, -12200), spot = CFrame.new(95, 34, -12240) }
+        },
+        allMobs = { "Candy Rebel", "Sweet Thief", "Chocolate Bar Battler", "Cocoa Warrior" }
+    },
     tiki = {
         label = "Tiki",
+        anchor = Vector3.new(-16550, 80, 800),
         quests = {
             { minLv = 2575, qName = "TikiQuest3", qIdx = 2, mob = "Isle Outlaw", npc = Vector3.new(-16665, 105, 1580), spot = CFrame.new(-16430, 120, 1500) },
             { minLv = 2550, qName = "TikiQuest3", qIdx = 1, mob = "Skull Slayer", npc = Vector3.new(-16665, 105, 1580), spot = CFrame.new(-16850, 120, 1650) },
@@ -473,6 +550,7 @@ local farm = {
     lastAtk = 0,
     lastQuest = 0,
     noclipConn = nil,
+    holdConn = nil,
     bv = nil,
     netAtk = nil,
     netHit = nil,
@@ -480,8 +558,12 @@ local farm = {
     curTarget = nil,
     curTargetHp = 0,
     curTargetDmgAt = 0,
+    curIsFallback = false,
     inRangeAt = 0,
-    blacklist = {}
+    blacklist = {},
+    desiredPos = nil,
+    hoverPos = nil,
+    detectedKey = nil
 }
 
 local function getNetRemotes()
@@ -499,12 +581,18 @@ local function getNetRemotes()
 end
 
 local function clearFarmPhysics()
+    farm.desiredPos = nil
+    farm.hoverPos = nil
     if farm.bv then pcall(function() farm.bv:Destroy() end); farm.bv = nil end
     local ch = LP.Character
-    local root = ch and ch:FindFirstChild("HumanoidRootPart")
-    if root then
-        local oldBv = root:FindFirstChild("CS_FarmBV")
-        if oldBv then pcall(function() oldBv:Destroy() end) end
+    if ch then
+        local hum = ch:FindFirstChildOfClass("Humanoid")
+        if hum then pcall(function() hum.AutoRotate = true end) end
+        local root = ch:FindFirstChild("HumanoidRootPart")
+        if root then
+            local oldBv = root:FindFirstChild("CS_FarmBV")
+            if oldBv then pcall(function() oldBv:Destroy() end) end
+        end
     end
 end
 
@@ -525,15 +613,76 @@ local function setFarmNoclip(on)
         farm.noclipConn = nil
         clearFarmPhysics()
     end
+
+    -- Giu vi tri dong bo 60Hz theo Heartbeat -> dung yen tuyet doi, khong bi trong luc keo giat
+    if on and not farm.holdConn then
+        farm.holdConn = RunService.Heartbeat:Connect(function(dt)
+            if not cfg.farmOn then return end
+            local tgtPos = farm.desiredPos
+            if not tgtPos then return end
+            local ch = LP.Character
+            local root = ch and ch:FindFirstChild("HumanoidRootPart")
+            local hum = ch and ch:FindFirstChildOfClass("Humanoid")
+            if not root or not hum or hum.Health <= 0 then return end
+
+            pcall(function() hum.AutoRotate = false end)
+
+            local bv = root:FindFirstChild("CS_FarmBV")
+            if not bv then
+                bv = Instance.new("BodyVelocity")
+                bv.Name = "CS_FarmBV"
+                bv.MaxForce = Vector3.new(1e7, 1e7, 1e7)
+                bv.Velocity = Vector3.new(0, 0, 0)
+                bv.Parent = root
+                farm.bv = bv
+            end
+            bv.Velocity = Vector3.new(0, 0, 0)
+            pcall(function()
+                root.AssemblyLinearVelocity = Vector3.new(0, 0, 0)
+                root.AssemblyAngularVelocity = Vector3.new(0, 0, 0)
+            end)
+
+            local curPos = root.Position
+            local diff = tgtPos - curPos
+            local dist = diff.Magnitude
+            if dist <= 18 then
+                -- Giu thang dung (khong xoay up mat -90 do tranh Humanoid chong xoay gay giat)
+                root.CFrame = CFrame.new(tgtPos)
+            else
+                local step = math.min(dist, 325 * math.clamp(dt, 0.008, 0.06))
+                root.CFrame = CFrame.new(curPos + diff.Unit * step)
+            end
+        end)
+    elseif (not on) and farm.holdConn then
+        pcall(function() farm.holdConn:Disconnect() end)
+        farm.holdConn = nil
+        clearFarmPhysics()
+    end
 end
 
-local function getBestQuestForIsland(islandKey, playerLv)
-    local isl = ISLANDS[islandKey] or ISLANDS.haunted
+local function isSea3()
+    return game.PlaceId ~= 2753915549 and game.PlaceId ~= 4442272183
+end
+
+local function detectNearestIsland(myPos)
+    if (not myPos) or (not isSea3()) then return nil, nil end
+    local bestKey, bestIsl, bestDist = nil, nil, 2400
+    for k, isl in pairs(ISLANDS) do
+        local d = (myPos - isl.anchor).Magnitude
+        if d < bestDist then
+            bestKey = k; bestIsl = isl; bestDist = d
+        end
+    end
+    return bestKey, bestIsl
+end
+
+local function getBestQuestForIsland(isl, playerLv)
+    if not isl then return nil end
     local lv = tonumber(playerLv) or 1
     for _, q in ipairs(isl.quests) do
-        if lv >= q.minLv then return q, isl end
+        if lv >= q.minLv then return q end
     end
-    return isl.quests[#isl.quests], isl
+    return isl.quests[#isl.quests]
 end
 
 local function getActiveQuestTitle()
@@ -556,7 +705,6 @@ local function equipMeleeAndHaki()
     local hum = ch:FindFirstChildOfClass("Humanoid")
     if not hum or hum.Health <= 0 then return nil end
 
-    -- Bat Haki vu trang (Buso) moi 12 giay neu chua co
     if os.clock() - farm.lastBuso > 12 then
         farm.lastBuso = os.clock()
         if not ch:FindFirstChild("HasBuso") then
@@ -565,7 +713,6 @@ local function equipMeleeAndHaki()
         end
     end
 
-    -- Uu tien vu khi da chon (Melee / Sword / Blox Fruit)
     local wantTip = cfg.weaponType or "Melee"
     local held = ch:FindFirstChildOfClass("Tool")
     if held and held.ToolTip == wantTip then return held end
@@ -589,51 +736,18 @@ local function equipMeleeAndHaki()
     return held
 end
 
-local function moveStepTo(targetCF, dt)
-    local ch = LP.Character
-    local root = ch and ch:FindFirstChild("HumanoidRootPart")
-    if not root then return false end
-
-    local bv = root:FindFirstChild("CS_FarmBV")
-    if not bv then
-        bv = Instance.new("BodyVelocity")
-        bv.Name = "CS_FarmBV"
-        bv.MaxForce = Vector3.new(1e5, 1e5, 1e5)
-        bv.Velocity = Vector3.new(0, 0, 0)
-        bv.Parent = root
-        farm.bv = bv
-    end
-    bv.Velocity = Vector3.new(0, 0, 0)
-    pcall(function()
-        root.AssemblyLinearVelocity = Vector3.new(0, 0, 0)
-        root.AssemblyAngularVelocity = Vector3.new(0, 0, 0)
-    end)
-
-    local diff = targetCF.Position - root.Position
-    local dist = diff.Magnitude
-    if dist <= 22 then
-        root.CFrame = targetCF
-        return true
-    end
-    local speed = 330
-    local step = math.min(dist, speed * (dt or 0.05))
-    local nextPos = root.Position + diff.Unit * step
-    root.CFrame = CFrame.new(nextPos) * (targetCF - targetCF.Position)
-    return false
+local function mobMatchesName(m, targetName)
+    if not m or not m.Parent or not targetName then return false end
+    return string.find(string.lower(m.Name), string.lower(targetName), 1, true) ~= nil
 end
 
-local function mobMatchesFilter(m, wantedLow, allMobList)
-    if not m or not m.Parent then return false end
+local function mobMatchesList(m, nameList)
+    if not m or not m.Parent or type(nameList) ~= "table" then return false end
     local mLow = string.lower(m.Name)
-    if wantedLow then
-        return string.find(mLow, wantedLow, 1, true) ~= nil
-    elseif type(allMobList) == "table" then
-        for _, nm in ipairs(allMobList) do
-            if string.find(mLow, string.lower(nm), 1, true) then return true end
-        end
-        return false
+    for _, nm in ipairs(nameList) do
+        if string.find(mLow, string.lower(nm), 1, true) then return true end
     end
-    return true
+    return false
 end
 
 local function isMobAlive(m)
@@ -647,54 +761,92 @@ local function resetFarmTarget()
     farm.curTarget = nil
     farm.curTargetHp = 0
     farm.curTargetDmgAt = 0
+    farm.curIsFallback = false
     farm.inRangeAt = 0
+    farm.hoverPos = nil
 end
 
-local function findTargetMob(wantedMob, allMobList, myPos)
-    local enemies = workspace:FindFirstChild("Enemies")
-    if not enemies then return nil end
-
-    local now = os.clock()
+local function cleanBlacklist(now)
     for mobRef, expAt in pairs(farm.blacklist) do
         if (not mobRef) or (not mobRef.Parent) or now >= expAt then
             farm.blacklist[mobRef] = nil
         end
     end
+end
 
-    local wantedLow = wantedMob and string.lower(wantedMob) or nil
+-- Tim 1 quai theo thu tu uu tien: (1) Quai nhiem vu -> (2) Quai khac trong cung dao -> (3) Quai gan trong ban kinh dao
+local function findBestIslandMob(priorityMob, islandMobs, islandAnchor, myPos)
+    local enemies = workspace:FindFirstChild("Enemies")
+    if not enemies then return nil, false end
 
-    -- Giu dung 1 muc tieu dang danh neu con song va chua bi blacklist (danh don 1 con, khong nhay lung tung)
-    local cur = farm.curTarget
-    if cur and cur.Parent == enemies and isMobAlive(cur) and (not farm.blacklist[cur]) and mobMatchesFilter(cur, wantedLow, allMobList) then
-        return cur
-    end
+    local now = os.clock()
+    cleanBlacklist(now)
 
-    local best, bestDist = nil, math.huge
-    local fallbackMob, fallbackExp = nil, math.huge
+    local priBest, priDist = nil, math.huge
+    local subBest, subDist = nil, math.huge
+    local fbMob, fbExp, fbIsSub = nil, math.huge, false
 
     for _, m in ipairs(enemies:GetChildren()) do
-        if isMobAlive(m) and mobMatchesFilter(m, wantedLow, allMobList) then
+        if isMobAlive(m) then
             local hrp = m:FindFirstChild("HumanoidRootPart")
             local d = (myPos and hrp) and (hrp.Position - myPos).Magnitude or 0
-            if wantedLow or allMobList or d <= 2500 then
-                local blExp = farm.blacklist[m]
-                if blExp and now < blExp then
-                    if blExp < fallbackExp then
-                        fallbackMob = m; fallbackExp = blExp
+            local blExp = farm.blacklist[m]
+            local isBl = (blExp ~= nil and now < blExp)
+
+            local isPri = (priorityMob ~= nil) and mobMatchesName(m, priorityMob)
+            local isSub = false
+            if not isPri then
+                if islandMobs then
+                    isSub = mobMatchesList(m, islandMobs)
+                    if (not isSub) and islandAnchor and hrp and (hrp.Position - islandAnchor).Magnitude <= 1400 then
+                        isSub = true
                     end
-                elseif d < bestDist then
-                    best = m; bestDist = d
+                elseif d <= 2500 then
+                    isSub = true
+                end
+            end
+
+            if isPri then
+                if not isBl then
+                    if d < priDist then priBest = m; priDist = d end
+                elseif blExp < fbExp then
+                    fbMob = m; fbExp = blExp; fbIsSub = false
+                end
+            elseif isSub then
+                if not isBl then
+                    if d < subDist then subBest = m; subDist = d end
+                elseif (not fbMob) or (fbIsSub and blExp < fbExp) then
+                    fbMob = m; fbExp = blExp; fbIsSub = true
                 end
             end
         end
     end
 
-    -- Neu tat ca quai deu dang bi blacklist -> tu xoa blacklist con lau nhat de khong bi dung im
-    if (not best) and fallbackMob then
-        farm.blacklist[fallbackMob] = nil
-        best = fallbackMob
+    -- Giu nguyen muc tieu dang danh neu con song va khong bi blacklist:
+    -- Neu dang danh quai phu ma quai NV vua hoi sinh va quai phu van >70% mau -> chuyen sang quai NV ngay
+    local cur = farm.curTarget
+    if cur and cur.Parent == enemies and isMobAlive(cur) and (not farm.blacklist[cur]) then
+        local curMatchesPri = (priorityMob ~= nil) and mobMatchesName(cur, priorityMob)
+        local curMatchesSub = (not curMatchesPri) and (islandMobs == nil or mobMatchesList(cur, islandMobs) or (islandAnchor and (cur.HumanoidRootPart.Position - islandAnchor).Magnitude <= 1400))
+        if curMatchesPri then
+            return cur, false
+        elseif curMatchesSub then
+            local cHum = cur:FindFirstChildOfClass("Humanoid")
+            local hpPct = (cHum and cHum.MaxHealth > 0) and (cHum.Health / cHum.MaxHealth) or 1
+            if priBest and hpPct > 0.70 then
+                return priBest, false
+            end
+            return cur, true
+        end
     end
-    return best
+
+    if priBest then return priBest, false end
+    if subBest then return subBest, true end
+    if fbMob then
+        farm.blacklist[fbMob] = nil
+        return fbMob, fbIsSub
+    end
+    return nil, false
 end
 
 local function doSingleTargetAttack(targetMob)
@@ -721,7 +873,7 @@ local function doSingleTargetAttack(targetMob)
     end)
 end
 
-local function farmTick(dt)
+local function farmTick()
     if not cfg.farmOn then
         setFarmNoclip(false)
         resetFarmTarget()
@@ -729,67 +881,71 @@ local function farmTick(dt)
         return
     end
 
-    local isNearMode = (cfg.farmIsland == "near")
-
-    if (not isNearMode) and (game.PlaceId == 2753915549 or game.PlaceId == 4442272183) then
-        cfg.farmOn = false
-        setFarmNoclip(false)
-        resetFarmTarget()
-        farm.status = "Can Sea 3"
-        note("Chua o Sea 3", "Chon [Quai Gan] de bay dau danh o Sea 1/2, hoac qua Sea 3!")
-        return
-    end
-
     local ch = LP.Character
     local root = ch and ch:FindFirstChild("HumanoidRootPart")
     local hum = ch and ch:FindFirstChildOfClass("Humanoid")
     if not ch or not root or not hum or hum.Health <= 0 then
+        farm.desiredPos = nil
         resetFarmTarget()
         farm.status = "Cho hoi sinh..."
         return
     end
 
+    local isl = nil
+    local modeLabel = "Dao Nay"
+    if cfg.farmIsland == "near" then
+        local dKey, dIsl = detectNearestIsland(root.Position)
+        farm.detectedKey = dKey
+        isl = dIsl
+        if isl then modeLabel = isl.label else modeLabel = "Quai Gan" end
+    else
+        if not isSea3() then
+            cfg.farmOn = false
+            setFarmNoclip(false)
+            resetFarmTarget()
+            farm.status = "Can Sea 3"
+            note("Chua o Sea 3", "Chon [Dao Nay] de danh o Sea 1/2, hoac qua Sea 3!")
+            return
+        end
+        isl = ISLANDS[cfg.farmIsland] or ISLANDS.haunted
+        modeLabel = isl.label
+    end
+
     setFarmNoclip(true)
 
     local hOff = tonumber(cfg.farmHeight) or 7
-    local target = nil
-    local modeLabel = "Bay Dau"
-    local waitSpot = nil
+    local lvNum = getStats()
+    local q = isl and getBestQuestForIsland(isl, lvNum) or nil
+    local waitSpot = q and q.spot or nil
 
-    if isNearMode then
-        target = findTargetMob(nil, nil, root.Position)
-    else
-        local lvNum = getStats()
-        local q, isl = getBestQuestForIsland(cfg.farmIsland, lvNum)
-        modeLabel = isl.label
-        waitSpot = q.spot
-
-        -- 1. Xu ly Auto Nhan Nhiem Vu theo dao Sea 3
-        if cfg.autoQuest then
-            local hasQ, qTitle = getActiveQuestTitle()
-            local isRightQ = hasQ and string.find(string.lower(qTitle), string.lower(q.mob), 1, true)
-            if not isRightQ then
-                resetFarmTarget()
-                if hasQ and os.clock() - farm.lastQuest > 2 then
-                    local comm = getCommF()
-                    if comm then pcall(function() comm:InvokeServer("AbandonQuest") end) end
-                end
-                farm.status = isl.label .. " -> Nhan NV"
-                local arrived = moveStepTo(CFrame.new(q.npc + Vector3.new(0, 6, 0)), dt)
-                if arrived and os.clock() - farm.lastQuest > 1.2 then
-                    farm.lastQuest = os.clock()
-                    local comm = getCommF()
-                    if comm then pcall(function() comm:InvokeServer("StartQuest", q.qName, q.qIdx) end) end
-                end
-                return
+    -- 1. Auto Nhan Nhiem Vu tai dao dang dung / dao da chon
+    if cfg.autoQuest and isl and q then
+        local hasQ, qTitle = getActiveQuestTitle()
+        local isRightQ = hasQ and string.find(string.lower(qTitle), string.lower(q.mob), 1, true)
+        if not isRightQ then
+            resetFarmTarget()
+            if hasQ and os.clock() - farm.lastQuest > 2 then
+                local comm = getCommF()
+                if comm then pcall(function() comm:InvokeServer("AbandonQuest") end) end
             end
+            local npcPos = q.npc + Vector3.new(0, 5, 0)
+            farm.desiredPos = npcPos
+            farm.status = modeLabel .. " -> Nhan NV"
+            if (root.Position - npcPos).Magnitude <= 22 and os.clock() - farm.lastQuest > 1.2 then
+                farm.lastQuest = os.clock()
+                local comm = getCommF()
+                if comm then pcall(function() comm:InvokeServer("StartQuest", q.qName, q.qIdx) end) end
+            end
+            return
         end
-
-        local wanted = cfg.autoQuest and q.mob or nil
-        target = findTargetMob(wanted, isl.allMobs, root.Position)
     end
 
-    -- 2. Danh don 1 con (bo gom quai de tranh mat dame) + tu RS doi con neu 3.5s khong ra dame
+    -- 2. Uu tien quai NV -> neu quai NV chua hoi sinh, danh luon quai khac trong dao
+    local priMob = (cfg.autoQuest and q) and q.mob or nil
+    local islMobs = isl and isl.allMobs or nil
+    local islAnchor = isl and isl.anchor or nil
+    local target, isFallback = findBestIslandMob(priMob, islMobs, islAnchor, root.Position)
+
     if target then
         local tRoot = target:FindFirstChild("HumanoidRootPart")
         local tHead = target:FindFirstChild("Head") or tRoot
@@ -800,25 +956,35 @@ local function farmTick(dt)
                 farm.curTarget = target
                 farm.curTargetHp = tHum.Health
                 farm.curTargetDmgAt = now
+                farm.curIsFallback = isFallback
                 farm.inRangeAt = 0
+                farm.hoverPos = nil
             elseif tHum.Health < farm.curTargetHp - 0.5 then
                 farm.curTargetHp = tHum.Health
                 farm.curTargetDmgAt = now
             end
 
-            farm.status = modeLabel .. ": " .. target.Name .. " (C:" .. tostring(hOff) .. ")"
-            local hoverPos = Vector3.new(tRoot.Position.X, tHead.Position.Y + hOff, tRoot.Position.Z)
-            local hoverCF = CFrame.new(hoverPos) * CFrame.Angles(math.rad(-90), 0, 0)
-            local near = moveStepTo(hoverCF, dt)
+            local tag = (priMob and isFallback) and " [Phu]" or (priMob and " [NV]" or "")
+            farm.status = modeLabel .. tag .. ": " .. target.Name
 
-            if near or (root.Position - tHead.Position).Magnitude <= (hOff + 18) then
+            -- Vung chet 1.8 studs giup nhan vat DUNG YEN tren dau quai, khong bi giat khi quai nhuc nhich
+            local idealPos = Vector3.new(tRoot.Position.X, tHead.Position.Y + hOff, tRoot.Position.Z)
+            if (not farm.hoverPos)
+                or math.abs(idealPos.X - farm.hoverPos.X) > 1.8
+                or math.abs(idealPos.Z - farm.hoverPos.Z) > 1.8
+                or math.abs(idealPos.Y - farm.hoverPos.Y) > 1.2 then
+                farm.hoverPos = idealPos
+            end
+            farm.desiredPos = farm.hoverPos
+
+            if (root.Position - tHead.Position).Magnitude <= (hOff + 18) then
                 if farm.inRangeAt == 0 then
                     farm.inRangeAt = now
                     farm.curTargetDmgAt = now
                     farm.curTargetHp = tHum.Health
                 end
 
-                -- Neu danh lien tuc >= 3.5s ma HP quai khong giam -> RS doi quai khac ngay
+                -- 3.5s danh khong ra dame -> tu RS doi quai khac
                 if now - farm.curTargetDmgAt >= 3.5 then
                     farm.blacklist[target] = now + 12
                     resetFarmTarget()
@@ -838,12 +1004,78 @@ local function farmTick(dt)
         resetFarmTarget()
         farm.status = modeLabel .. ": Tim quai..."
         if waitSpot then
-            moveStepTo(waitSpot, dt)
+            farm.desiredPos = waitSpot.Position
         else
-            pcall(function()
-                root.AssemblyLinearVelocity = Vector3.new(0, 0, 0)
-            end)
+            farm.desiredPos = root.Position
         end
+    end
+end
+
+-- ================= AIM BODY NGUOI CHOI (KHOA THAN MUOT) =================
+local aim = { targetName = "", targetDist = 0, conn = nil }
+
+local function getAimBodyPart(ch)
+    if not ch then return nil end
+    return ch:FindFirstChild("UpperTorso") or ch:FindFirstChild("Torso") or ch:FindFirstChild("HumanoidRootPart")
+end
+
+local function isEnemyPlayer(plr)
+    if not plr or plr == LP then return false end
+    if LP.Team and plr.Team then
+        local myT = string.lower(tostring(LP.Team.Name or ""))
+        local othT = string.lower(tostring(plr.Team.Name or ""))
+        if string.find(myT, "marine") and string.find(othT, "marine") then
+            return false
+        end
+    end
+    return true
+end
+
+local function findNearestAimPlayer(maxDist)
+    local myCh = LP.Character
+    local myRoot = myCh and myCh:FindFirstChild("HumanoidRootPart")
+    if not myRoot then return nil, nil, 0 end
+
+    local bestPlr, bestPart, bestDist = nil, nil, maxDist or 750
+    for _, plr in ipairs(Players:GetPlayers()) do
+        if isEnemyPlayer(plr) then
+            local ch = plr.Character
+            local hum = ch and ch:FindFirstChildOfClass("Humanoid")
+            local body = getAimBodyPart(ch)
+            if hum and body and hum.Health > 0 then
+                local d = (body.Position - myRoot.Position).Magnitude
+                if d < bestDist then
+                    bestPlr = plr; bestPart = body; bestDist = d
+                end
+            end
+        end
+    end
+    return bestPlr, bestPart, bestDist
+end
+
+local function setAimBodyLoop(on)
+    if on and not aim.conn then
+        aim.conn = RunService.RenderStepped:Connect(function()
+            if not cfg.aimBody then return end
+            local cam = workspace.CurrentCamera
+            if not cam then return end
+            local plr, body, dist = findNearestAimPlayer(750)
+            if plr and body then
+                aim.targetName = plr.Name
+                aim.targetDist = math.floor(dist)
+                local camPos = cam.CFrame.Position
+                local targetCF = CFrame.lookAt(camPos, body.Position)
+                cam.CFrame = cam.CFrame:Lerp(targetCF, 0.55)
+            else
+                aim.targetName = ""
+                aim.targetDist = 0
+            end
+        end)
+    elseif (not on) and aim.conn then
+        pcall(function() aim.conn:Disconnect() end)
+        aim.conn = nil
+        aim.targetName = ""
+        aim.targetDist = 0
     end
 end
 
@@ -1127,27 +1359,28 @@ ui.cF, ui.sF = mkPill(ui.pg1, 0.25, 2, 108, 0.25, -4, 30, "Diem F")
 ui.cCDK, ui.sCDK = mkPill(ui.pg1, 0.50, 4, 108, 0.25, -4, 30, "CDK")
 ui.cV4, ui.sV4 = mkPill(ui.pg1, 0.75, 4, 108, 0.25, -4, 30, "Up V4")
 
--- === TAB 2: FARM BAY DAU (DANH 1 CON + CHINH CHIEU CAO -/+) & TOOL ===
+-- === TAB 2: FARM DUNG YEN + AUTO NV DAO + AIM BODY ===
 local fSec1 = Instance.new("TextLabel")
 fSec1.Size = UDim2.new(1, 0, 0, 16); fSec1.Position = UDim2.new(0, 0, 0, 0); fSec1.BackgroundTransparency = 1
-fSec1.Text = "Danh don 1 con (0 dame 3.5s tu doi con) | Chinh do cao:"; fSec1.TextColor3 = Color3.fromRGB(145, 245, 210)
+fSec1.Text = "Auto Farm + NV dao (Chua hoi sinh tu danh quai khac):"; fSec1.TextColor3 = Color3.fromRGB(145, 245, 210)
 fSec1.Font = Enum.Font.GothamBold; fSec1.TextSize = 11; fSec1.TextXAlignment = Enum.TextXAlignment.Left; fSec1.Parent = ui.pg2
 
-ui.cNear, ui.sNear = mkPill(ui.pg2, 0, 0, 20, 0.25, -3, 30, "Quai Gan")
-ui.cHaunted, ui.sHaunted = mkPill(ui.pg2, 0.25, 2, 20, 0.29, -4, 30, "LD Bong Toi")
+ui.cNear, ui.sNear = mkPill(ui.pg2, 0, 0, 20, 0.24, -3, 30, "Dao Nay")
+ui.cHaunted, ui.sHaunted = mkPill(ui.pg2, 0.24, 2, 20, 0.30, -4, 30, "LD Bong Toi")
 ui.cCake, ui.sCake = mkPill(ui.pg2, 0.54, 2, 20, 0.25, -4, 30, "Dao Banh")
 ui.cTiki, ui.sTiki = mkPill(ui.pg2, 0.79, 2, 20, 0.21, -2, 30, "Tiki")
 
-ui.cFarm, ui.sFarm = mkPill(ui.pg2, 0, 0, 58, 0.34, -3, 32, "Bay Dau: OFF")
+ui.cFarm, ui.sFarm = mkPill(ui.pg2, 0, 0, 58, 0.34, -3, 32, "Farm: OFF")
 ui.cAutoQ, ui.sAutoQ = mkPill(ui.pg2, 0.34, 2, 58, 0.28, -4, 32, "Auto NV: ON")
 ui.cHDown, ui.sHDown = mkPill(ui.pg2, 0.62, 2, 58, 0.10, -2, 32, "-")
 ui.cHeight, ui.sHeight = mkPill(ui.pg2, 0.72, 2, 58, 0.18, -2, 32, "Cao: 7")
 ui.cHUp, ui.sHUp = mkPill(ui.pg2, 0.90, 2, 58, 0.10, -2, 32, "+")
 
-ui.cWep, ui.sWep = mkPill(ui.pg2, 0, 0, 98, 0.27, -3, 30, "VK: Melee")
-ui.cESP, ui.sESP = mkPill(ui.pg2, 0.27, 2, 98, 0.25, -4, 30, "ESP Map")
-ui.cLag, ui.sLag = mkPill(ui.pg2, 0.52, 2, 98, 0.24, -4, 30, "Fix Lag")
-ui.cGlass, ui.sGlass = mkPill(ui.pg2, 0.76, 2, 98, 0.24, -2, 30, "Kinh: 1")
+ui.cAim, ui.sAim = mkPill(ui.pg2, 0, 0, 98, 0.24, -3, 30, "Aim Body")
+ui.cWep, ui.sWep = mkPill(ui.pg2, 0.24, 2, 98, 0.21, -4, 30, "VK: Melee")
+ui.cESP, ui.sESP = mkPill(ui.pg2, 0.45, 2, 98, 0.18, -4, 30, "ESP")
+ui.cLag, ui.sLag = mkPill(ui.pg2, 0.63, 2, 98, 0.19, -4, 30, "Fix Lag")
+ui.cGlass, ui.sGlass = mkPill(ui.pg2, 0.82, 2, 98, 0.18, -2, 30, "Kinh: 1")
 
 -- === TAB 3: WEBHOOK & PING ===
 ui.wBox = mkIn(ui.pg3, 0, 0, 2, 1, 0, "Link Webhook Discord (Tu dong luu dung chung)", "https://discord.com/api/webhooks/...", cfg.wh)
@@ -1243,11 +1476,12 @@ ui.menuBtn = mkBarBtn(-106, 8, 46, 24, "Menu", Color3.fromRGB(50, 130, 245), Col
 ui.miniBtn = mkBarBtn(-56, 8, 24, 24, "-", Color3.fromRGB(65, 78, 105), Color3.fromRGB(165, 190, 225))
 ui.xBtn = mkBarBtn(-30, 8, 24, 24, "X", Color3.fromRGB(225, 65, 85), Color3.fromRGB(255, 140, 155))
 
--- Hang duoi: Nut Farm nhanh + FPS Pill
-ui.farmBarBtn, ui.farmBarSt = mkBarBtn(-142, 38, 66, 24, "Farm", Color3.fromRGB(60, 72, 96), Color3.fromRGB(165, 185, 215))
+-- Hang duoi: Farm nhanh | Aim Body nhanh | FPS Pill
+ui.farmBarBtn, ui.farmBarSt = mkBarBtn(-142, 38, 44, 24, "Farm", Color3.fromRGB(60, 72, 96), Color3.fromRGB(165, 185, 215))
+ui.aimBarBtn, ui.aimBarSt = mkBarBtn(-95, 38, 37, 24, "Aim", Color3.fromRGB(60, 72, 96), Color3.fromRGB(165, 185, 215))
 
 ui.fpsLbl = Instance.new("TextLabel")
-ui.fpsLbl.Size = UDim2.new(0, 66, 0, 24); ui.fpsLbl.Position = UDim2.new(1, -72, 0, 38)
+ui.fpsLbl.Size = UDim2.new(0, 50, 0, 24); ui.fpsLbl.Position = UDim2.new(1, -55, 0, 38)
 ui.fpsLbl.BackgroundColor3 = Color3.fromRGB(12, 18, 32); ui.fpsLbl.BackgroundTransparency = 0.40
 ui.fpsLbl.Text = "60 FPS"; ui.fpsLbl.TextColor3 = Color3.fromRGB(100, 255, 165)
 ui.fpsLbl.TextStrokeColor3 = Color3.fromRGB(0, 0, 0); ui.fpsLbl.TextStrokeTransparency = 0.50
@@ -1315,19 +1549,19 @@ local function syncUI()
     stPill(ui.cCDK, ui.sCDK, cfg.mCDK, cfg.mCDK and "CDK: ON" or "CDK")
     stPill(ui.cV4, ui.sV4, cfg.mV4, cfg.mV4 and "V4: ON" or "Up V4")
 
-    stPill(ui.cNear, ui.sNear, cfg.farmIsland == "near", "Quai Gan", Color3.fromRGB(240, 175, 40), Color3.fromRGB(255, 230, 140))
+    stPill(ui.cNear, ui.sNear, cfg.farmIsland == "near", "Dao Nay", Color3.fromRGB(240, 175, 40), Color3.fromRGB(255, 230, 140))
     stPill(ui.cHaunted, ui.sHaunted, cfg.farmIsland == "haunted", "LD Bong Toi", Color3.fromRGB(130, 85, 235), Color3.fromRGB(205, 175, 255))
     stPill(ui.cCake, ui.sCake, cfg.farmIsland == "cake", "Dao Banh", Color3.fromRGB(230, 120, 65), Color3.fromRGB(255, 195, 145))
     stPill(ui.cTiki, ui.sTiki, cfg.farmIsland == "tiki", "Tiki", Color3.fromRGB(0, 175, 195), Color3.fromRGB(135, 240, 255))
-    stPill(ui.cFarm, ui.sFarm, cfg.farmOn, cfg.farmOn and "Bay Dau: ON" or "Bay Dau: OFF", Color3.fromRGB(0, 205, 125), Color3.fromRGB(130, 255, 205))
-    local aqLabel = (cfg.farmIsland == "near") and "NV: Tat (Gan)" or (cfg.autoQuest and "Auto NV: ON" or "Auto NV: OFF")
-    stPill(ui.cAutoQ, ui.sAutoQ, cfg.autoQuest and cfg.farmIsland ~= "near", aqLabel, Color3.fromRGB(45, 145, 245), Color3.fromRGB(150, 210, 255))
+    stPill(ui.cFarm, ui.sFarm, cfg.farmOn, cfg.farmOn and "Farm: ON" or "Farm: OFF", Color3.fromRGB(0, 205, 125), Color3.fromRGB(130, 255, 205))
+    stPill(ui.cAutoQ, ui.sAutoQ, cfg.autoQuest, cfg.autoQuest and "Auto NV: ON" or "Auto NV: OFF", Color3.fromRGB(45, 145, 245), Color3.fromRGB(150, 210, 255))
     stPill(ui.cHDown, ui.sHDown, true, "-", Color3.fromRGB(58, 72, 108), Color3.fromRGB(150, 185, 235))
     stPill(ui.cHeight, ui.sHeight, true, "Cao: " .. tostring(cfg.farmHeight), Color3.fromRGB(80, 115, 195), Color3.fromRGB(165, 200, 255))
     stPill(ui.cHUp, ui.sHUp, true, "+", Color3.fromRGB(58, 72, 108), Color3.fromRGB(150, 185, 235))
+    stPill(ui.cAim, ui.sAim, cfg.aimBody, cfg.aimBody and "Aim: ON" or "Aim Body", Color3.fromRGB(240, 95, 55), Color3.fromRGB(255, 185, 145))
     local shortWep = cfg.weaponType == "Blox Fruit" and "Fruit" or tostring(cfg.weaponType or "Melee")
     stPill(ui.cWep, ui.sWep, true, "VK: " .. shortWep, Color3.fromRGB(175, 95, 220), Color3.fromRGB(225, 175, 255))
-    stPill(ui.cESP, ui.sESP, cfg.espOn, cfg.espOn and "ESP: ON" or "ESP Map", Color3.fromRGB(235, 75, 130), Color3.fromRGB(255, 165, 205))
+    stPill(ui.cESP, ui.sESP, cfg.espOn, cfg.espOn and "ESP: ON" or "ESP", Color3.fromRGB(235, 75, 130), Color3.fromRGB(255, 165, 205))
     stPill(ui.cLag, ui.sLag, cfg.fixLag, cfg.fixLag and "Lag: ON" or "Fix Lag", Color3.fromRGB(0, 165, 235), Color3.fromRGB(130, 230, 255))
     stPill(ui.cGlass, ui.sGlass, true, "Kinh: " .. tostring(cfg.glassMode), Color3.fromRGB(105, 90, 210), Color3.fromRGB(185, 175, 255))
     stPill(ui.testBtn, ui.sTest, true, "Gui Test Webhook & Ping", Color3.fromRGB(45, 130, 250), Color3.fromRGB(145, 205, 255))
@@ -1336,7 +1570,12 @@ local function syncUI()
     ui.farmBarBtn.Text = cfg.farmOn and "STOP" or "Farm"
     ui.farmBarBtn.BackgroundColor3 = cfg.farmOn and Color3.fromRGB(0, 200, 125) or Color3.fromRGB(58, 70, 96)
     ui.farmBarSt.Color = cfg.farmOn and Color3.fromRGB(135, 255, 205) or Color3.fromRGB(165, 185, 215)
-    ui.avDot.BackgroundColor3 = cfg.farmOn and Color3.fromRGB(70, 255, 140) or Color3.fromRGB(0, 230, 210)
+
+    ui.aimBarBtn.Text = cfg.aimBody and "Aim+" or "Aim"
+    ui.aimBarBtn.BackgroundColor3 = cfg.aimBody and Color3.fromRGB(240, 95, 55) or Color3.fromRGB(58, 70, 96)
+    ui.aimBarSt.Color = cfg.aimBody and Color3.fromRGB(255, 185, 145) or Color3.fromRGB(165, 185, 215)
+
+    ui.avDot.BackgroundColor3 = cfg.farmOn and Color3.fromRGB(70, 255, 140) or (cfg.aimBody and Color3.fromRGB(255, 120, 70) or Color3.fromRGB(0, 230, 210))
 end
 
 -- ================= FPS + CHECK MUC TIEU & WEBHOOK =================
@@ -1350,6 +1589,7 @@ end)
 gui.AncestryChanged:Connect(function(_, p)
     if not p then
         cfg.farmOn = false; setFarmNoclip(false)
+        cfg.aimBody = false; setAimBodyLoop(false)
         if not cfg.render3D then pcall(function() RunService:Set3dRenderingEnabled(true) end) end
         if fpsConn then pcall(function() fpsConn:Disconnect() end) end
         if plrLeaveConn then pcall(function() plrLeaveConn:Disconnect() end) end
@@ -1422,7 +1662,11 @@ local function refresh()
     local oS = cfg.ord ~= "" and cfg.ord or "Chua nhap don"
 
     local extraParts = {}
-    if cfg.farmOn then table.insert(extraParts, farm.status .. ((cfg.autoQuest and cfg.farmIsland ~= "near") and " [NV]" or "")) end
+    if cfg.farmOn then table.insert(extraParts, farm.status) end
+    if cfg.aimBody then
+        local aTxt = (aim.targetName ~= "") and ("Aim: " .. aim.targetName .. " (" .. tostring(aim.targetDist) .. "m)") or "Aim: Cho dich..."
+        table.insert(extraParts, aTxt)
+    end
     if cfg.mCDK then table.insert(extraParts, buildCdkText()) end
     if cfg.mV4 then table.insert(extraParts, buildV4Text()) end
     if cfg.espOn then table.insert(extraParts, "ESP:" .. tostring(esp.count)) end
@@ -1441,7 +1685,7 @@ local function refresh()
         ui.l1.Position = UDim2.new(0, 38, 0, 9); ui.l1.Size = UDim2.new(1, -184, 0, 18)
         ui.l1.Text = string.format("%s | %s | %dFPS", dS, bPart, rt.fps)
         ui.l2.Visible = false; ui.l3.Visible = false; ui.l4.Visible = false
-        ui.farmBarBtn.Visible = false; ui.fpsLbl.Visible = false
+        ui.farmBarBtn.Visible = false; ui.aimBarBtn.Visible = false; ui.fpsLbl.Visible = false
         ui.zoomBarBtn.Position = UDim2.new(1, -142, 0.5, -12)
         ui.menuBtn.Position = UDim2.new(1, -106, 0.5, -12)
         ui.miniBtn.Position = UDim2.new(1, -56, 0.5, -12)
@@ -1458,7 +1702,7 @@ local function refresh()
         ui.l3.Text = string.format("Lv %s  |  B %s  |  F %s", lv, bPart, fPart)
         ui.l4.Text = extraLine; ui.l4.Size = UDim2.new(1, -80, 0, 18)
         ui.l2.Visible = true; ui.l3.Visible = true; ui.l4.Visible = hasExtra
-        ui.farmBarBtn.Visible = true; ui.fpsLbl.Visible = true
+        ui.farmBarBtn.Visible = true; ui.aimBarBtn.Visible = true; ui.fpsLbl.Visible = true
         ui.zoomBarBtn.Position = UDim2.new(1, -142, 0, 8)
         ui.menuBtn.Position = UDim2.new(1, -106, 0, 8)
         ui.miniBtn.Position = UDim2.new(1, -56, 0, 8)
@@ -1474,7 +1718,7 @@ local function triggerScan()
     end)
 end
 
-local hasSaved = (cfg.ord ~= "" or cfg.dis ~= "" or cfg.tgBeli > 0 or cfg.tgF > 0 or cfg.mCDK or cfg.mV4 or cfg.farmOn)
+local hasSaved = (cfg.ord ~= "" or cfg.dis ~= "" or cfg.tgBeli > 0 or cfg.tgF > 0 or cfg.mCDK or cfg.mV4 or cfg.farmOn or cfg.aimBody)
 if isHop and hasSaved then pop.Visible = false; bar.Visible = true else pop.Visible = true; bar.Visible = false end
 
 setActiveTab(1)
@@ -1484,6 +1728,7 @@ refresh()
 triggerScan()
 if cfg.fixLag then applyStrongFixLag(true) end
 if cfg.espOn then updateAllESP() end
+if cfg.aimBody then setAimBodyLoop(true) end
 
 -- ================= SU KIEN NUT BAM =================
 ui.tBtn1.MouseButton1Click:Connect(function() setActiveTab(1) end)
@@ -1496,7 +1741,12 @@ ui.cCDK.MouseButton1Click:Connect(function() cfg.mCDK = not cfg.mCDK; syncUI(); 
 ui.cV4.MouseButton1Click:Connect(function() cfg.mV4 = not cfg.mV4; syncUI(); saveAll(); if cfg.mV4 then triggerScan() end end)
 
 local function getModeLabel(key)
-    if key == "near" then return "Quai Gan (Bay Dau)" end
+    if key == "near" then
+        if farm.detectedKey and ISLANDS[farm.detectedKey] then
+            return "Dao Nay (" .. ISLANDS[farm.detectedKey].label .. ")"
+        end
+        return "Dao Nay (Tu Nhan Dao)"
+    end
     return ISLANDS[key] and ISLANDS[key].label or "LD Bong Toi"
 end
 
@@ -1551,17 +1801,25 @@ end)
 
 local function toggleFarm()
     cfg.farmOn = not cfg.farmOn
-    if not cfg.farmOn then setFarmNoclip(false) end
+    if not cfg.farmOn then setFarmNoclip(false); resetFarmTarget() end
     syncUI(); saveAll()
     local mLbl = getModeLabel(cfg.farmIsland)
-    local detail = (cfg.farmIsland == "near")
-        and (mLbl .. " | Cao: " .. tostring(cfg.farmHeight) .. " | VK: " .. cfg.weaponType)
-        or (mLbl .. " | NV: " .. (cfg.autoQuest and "ON" or "OFF") .. " | Cao: " .. tostring(cfg.farmHeight))
-    note(cfg.farmOn and "Farm Bay Dau: ON" or "Farm Bay Dau: OFF", cfg.farmOn and detail or "Da dung farm.")
+    local detail = mLbl .. " | NV: " .. (cfg.autoQuest and "ON" or "OFF") .. " | Cao: " .. tostring(cfg.farmHeight)
+    note(cfg.farmOn and "Auto Farm: ON" or "Auto Farm: OFF", cfg.farmOn and detail or "Da dung farm.")
     refresh()
 end
 ui.cFarm.MouseButton1Click:Connect(toggleFarm)
 ui.farmBarBtn.MouseButton1Click:Connect(toggleFarm)
+
+local function toggleAimBody()
+    cfg.aimBody = not cfg.aimBody
+    setAimBodyLoop(cfg.aimBody)
+    syncUI(); saveAll()
+    note(cfg.aimBody and "Aim Body: ON" or "Aim Body: OFF", cfg.aimBody and "Tu khoa tam vao than nguoi choi gan nhat!" or "Da tat Aim Body.")
+    refresh()
+end
+ui.cAim.MouseButton1Click:Connect(toggleAimBody)
+ui.aimBarBtn.MouseButton1Click:Connect(toggleAimBody)
 
 ui.cAutoQ.MouseButton1Click:Connect(function()
     cfg.autoQuest = not cfg.autoQuest; syncUI(); saveAll()
@@ -1645,14 +1903,15 @@ end)
 
 ui.miniBtn.MouseButton1Click:Connect(function() rt.mini = not rt.mini; ui.miniBtn.Text = rt.mini and "+" or "-"; refresh() end)
 ui.pClose.MouseButton1Click:Connect(function()
-    if cfg.ord ~= "" or cfg.dis ~= "" or cfg.tgBeli > 0 or cfg.tgF > 0 or cfg.mCDK or cfg.mV4 or cfg.espOn or cfg.farmOn then
+    if cfg.ord ~= "" or cfg.dis ~= "" or cfg.tgBeli > 0 or cfg.tgF > 0 or cfg.mCDK or cfg.mV4 or cfg.espOn or cfg.farmOn or cfg.aimBody then
         pop.Visible = false; bar.Visible = true; refresh()
     else
-        cfg.closed = true; cfg.farmOn = false; setFarmNoclip(false); saveAll(); gui:Destroy()
+        cfg.closed = true; cfg.farmOn = false; setFarmNoclip(false); cfg.aimBody = false; setAimBodyLoop(false); saveAll(); gui:Destroy()
     end
 end)
 ui.xBtn.MouseButton1Click:Connect(function()
     cfg.closed = true; cfg.farmOn = false; setFarmNoclip(false)
+    cfg.aimBody = false; setAimBodyLoop(false)
     if not cfg.render3D then pcall(function() RunService:Set3dRenderingEnabled(true) end) end
     saveAll(); gui:Destroy()
 end)
@@ -1668,14 +1927,10 @@ task.spawn(function()
     end
 end)
 
--- Vong lap Farm Beli Sea 3 nhe CPU (0.05s)
+-- Vong lap logic Farm (0.08s; vi tri duoc giu dung yen 60Hz bang Heartbeat)
 task.spawn(function()
-    local lastT = os.clock()
     while gui and gui.Parent do
-        local now = os.clock()
-        local dt = math.clamp(now - lastT, 0.02, 0.12)
-        lastT = now
-        if cfg.farmOn then pcall(farmTick, dt); task.wait(0.05) else setFarmNoclip(false); task.wait(0.35) end
+        if cfg.farmOn then pcall(farmTick); task.wait(0.08) else setFarmNoclip(false); task.wait(0.30) end
     end
 end)
 
