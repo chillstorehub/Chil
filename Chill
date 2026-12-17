@@ -95,7 +95,8 @@ local cfg = {
     autoRandomFruit = false, autoStoreFruit = true,
     autoExec = true, meleeBackFarm = true,
     killTrialPlr = true, killTrialNow = false, killUseSkill = true,
-    autoChest = false, chestStopRare = false
+    autoChest = false, chestStopRare = false,
+    farmMastery = false, masteryHpPct = 20, masteryTarget = "Blox Fruit", masteryUseF = false
 }
 
 pcall(function()
@@ -141,6 +142,10 @@ pcall(function()
                     if d.kus ~= nil then cfg.killUseSkill = (d.kus == true) end
                     if d.ach ~= nil then cfg.autoChest = (d.ach == true) end
                     if d.csr ~= nil then cfg.chestStopRare = (d.csr == true) end
+                    if d.fms ~= nil then cfg.farmMastery = (d.fms == true) end
+                    if tonumber(d.mhp) then cfg.masteryHpPct = math.clamp(math.floor(tonumber(d.mhp)), 10, 60) end
+                    if type(d.mt) == "string" and (d.mt == "Blox Fruit" or d.mt == "Gun" or d.mt == "Sword") then cfg.masteryTarget = d.mt end
+                    if d.muf ~= nil then cfg.masteryUseF = (d.muf == true) end
                     if tonumber(d.gm) then cfg.glassMode = math.clamp(math.floor(tonumber(d.gm)), 1, 3) end
                     if d.fo ~= nil then cfg.farmOn = (d.fo == true) end
                     if type(d.fi) == "string" and (d.fi == "autolv" or d.fi == "near" or d.fi == "haunted" or d.fi == "cake" or d.fi == "tiki") then
@@ -168,7 +173,7 @@ local function saveAll()
             writefile(SAVE_FILE, HttpService:JSONEncode({
                 o = cfg.ord, d = cfg.dis, w = cfg.wh, pg = cfg.ping, br = cfg.beliRaw, fr = cfg.fRaw, tb = cfg.tgBeli, tf = cfg.tgF,
                 mb = cfg.mBeli, mf = cfg.mF, mc = cfg.mCDK, mv = cfg.mV4, sb = cfg.sentBeli, sf = cfg.sentF, sc = cfg.sentCDK, sv = cfg.sentV4,
-                ts = cfg.startTs, cl = cfg.closed, fl = cfg.fixLag, esp = cfg.espOn, aim = cfg.aimBody, av4 = cfg.autoV4, abv4 = cfg.autoBuyV4, atr = cfg.autoTrial, ff = cfg.flyFollow, sl = cfg.showLogo, arf = cfg.autoRandomFruit, asf = cfg.autoStoreFruit, ae = cfg.autoExec, mbf = cfg.meleeBackFarm, ktp = cfg.killTrialPlr, kus = cfg.killUseSkill, ach = cfg.autoChest, csr = cfg.chestStopRare, gm = cfg.glassMode,
+                ts = cfg.startTs, cl = cfg.closed, fl = cfg.fixLag, esp = cfg.espOn, aim = cfg.aimBody, av4 = cfg.autoV4, abv4 = cfg.autoBuyV4, atr = cfg.autoTrial, ff = cfg.flyFollow, sl = cfg.showLogo, arf = cfg.autoRandomFruit, asf = cfg.autoStoreFruit, ae = cfg.autoExec, mbf = cfg.meleeBackFarm, ktp = cfg.killTrialPlr, kus = cfg.killUseSkill, ach = cfg.autoChest, csr = cfg.chestStopRare, fms = cfg.farmMastery, mhp = cfg.masteryHpPct, mt = cfg.masteryTarget, muf = cfg.masteryUseF, gm = cfg.glassMode,
                 fo = cfg.farmOn, fi = cfg.farmIsland, aq = cfg.autoQuest, fh = cfg.farmHeight, wt = cfg.weaponType, scv = cfg.uiScale, v9 = true
             }))
         end
@@ -556,7 +561,8 @@ local farm = {
     curTarget = nil, curTargetHp = 0, curTargetDmgAt = 0, inRangeAt = 0,
     blacklist = {}, desiredPos = nil, hoverPos = nil,
     detectedLabel = "", questFails = 0, questPauseUntil = 0,
-    wallCache = {}, lastWallScan = 0, pausedByFruit = false, pausedByMelee = false
+    wallCache = {}, lastWallScan = 0, pausedByFruit = false, pausedByMelee = false,
+    lastMasSkill = 0, masSkillIdx = 1, inMasFinish = false
 }
 
 local function getNetRemotes()
@@ -811,21 +817,31 @@ local function questTitleMatchesMob(qTitle, mobName)
     return false
 end
 
-local function equipMeleeAndHaki()
+local function equipMeleeAndHaki(overrideTip)
     local ch = LP.Character; if not ch then return nil end
     local hum = ch:FindFirstChildOfClass("Humanoid"); if not hum or hum.Health <= 0 then return nil end
     if os.clock() - farm.lastBuso > 12 then
         farm.lastBuso = os.clock()
         if not ch:FindFirstChild("HasBuso") then local comm = getCommF(); if comm then pcall(function() comm:InvokeServer("Buso") end) end end
     end
-    local wantTip = cfg.weaponType or "Melee"
+    local wantTip = overrideTip or cfg.weaponType or "Melee"
     local held = ch:FindFirstChildOfClass("Tool")
     if held and held.ToolTip == wantTip then return held end
     local bp = LP:FindFirstChild("Backpack")
     if bp then
-        for _, tool in ipairs(bp:GetChildren()) do if tool:IsA("Tool") and tool.ToolTip == wantTip then pcall(function() hum:EquipTool(tool) end); return tool end end
-        if held then return held end
-        for _, tool in ipairs(bp:GetChildren()) do if tool:IsA("Tool") and (tool.ToolTip == "Melee" or tool.ToolTip == "Sword" or tool.ToolTip == "Blox Fruit") then pcall(function() hum:EquipTool(tool) end); return tool end end
+        for _, tool in ipairs(bp:GetChildren()) do
+            if tool:IsA("Tool") and tool.ToolTip == wantTip then
+                pcall(function() hum:EquipTool(tool) end)
+                return tool
+            end
+        end
+        if held and (not overrideTip) then return held end
+        for _, tool in ipairs(bp:GetChildren()) do
+            if tool:IsA("Tool") and (tool.ToolTip == "Melee" or tool.ToolTip == "Sword" or tool.ToolTip == "Blox Fruit" or tool.ToolTip == "Gun") then
+                pcall(function() hum:EquipTool(tool) end)
+                return tool
+            end
+        end
     end
     return held
 end
@@ -898,10 +914,10 @@ local function findBestIslandMob(priorityMob, islandMobs, spotPos, allowFallback
     return nil, false
 end
 
-local function doSingleTargetAttack(targetMob)
+local function doSingleTargetAttack(targetMob, overrideTip)
     if os.clock() - farm.lastAtk < 0.12 then return end
     farm.lastAtk = os.clock()
-    local tool = equipMeleeAndHaki()
+    local tool = equipMeleeAndHaki(overrideTip)
     local atkRem, hitRem = getNetRemotes()
     if atkRem and hitRem and targetMob then
         local hitPart = targetMob:FindFirstChild("HumanoidRootPart") or targetMob:FindFirstChild("Head")
@@ -909,6 +925,56 @@ local function doSingleTargetAttack(targetMob)
     end
     if tool then pcall(function() tool:Activate() end) end
     pcall(function() VirtualUser:CaptureController(); VirtualUser:Button1Down(Vector2.new(1280, 672)); VirtualUser:Button1Up(Vector2.new(1280, 672)) end)
+end
+
+-- Farm Mastery: doi sang Trai (hoac vu khi Mas da chon), khoa tam camera vao quai & spam skill Z/X/C/V (+F) + M1
+function farm.doMasteryFinish(targetMob, tRoot)
+    local masTip = cfg.masteryTarget or "Blox Fruit"
+    local tool = equipMeleeAndHaki(masTip)
+
+    -- Xoay camera nhin thang vao quai de skill Trai / Sung trung 100%
+    if tRoot then
+        local cam = workspace.CurrentCamera
+        if cam then
+            pcall(function() cam.CFrame = CFrame.lookAt(cam.CFrame.Position, tRoot.Position) end)
+        end
+    end
+
+    local now = os.clock()
+    -- Danh M1 (huu ich cho cac trai co M1 nhu Kitsune, Light, Ice, T-Rex, Dragon, Buddha, Yeti...)
+    if now - farm.lastAtk >= 0.16 then
+        farm.lastAtk = now
+        local atkRem, hitRem = getNetRemotes()
+        if atkRem and hitRem and targetMob and tRoot then
+            pcall(function() atkRem:FireServer(0); hitRem:FireServer(tRoot, { { targetMob, tRoot } }) end)
+        end
+        if tool then pcall(function() tool:Activate() end) end
+        pcall(function()
+            VirtualUser:CaptureController()
+            VirtualUser:Button1Down(Vector2.new(1280, 672))
+            VirtualUser:Button1Up(Vector2.new(1280, 672))
+        end)
+    end
+
+    -- Spam luan phien skill Z / X / C / V (va F neu bat)
+    if (now - farm.lastMasSkill >= 0.28) and (not UIS:GetFocusedTextBox()) then
+        farm.lastMasSkill = now
+        local keys = cfg.masteryUseF
+            and { Enum.KeyCode.Z, Enum.KeyCode.X, Enum.KeyCode.C, Enum.KeyCode.V, Enum.KeyCode.F }
+            or  { Enum.KeyCode.Z, Enum.KeyCode.X, Enum.KeyCode.C, Enum.KeyCode.V }
+        local kc = keys[farm.masSkillIdx] or Enum.KeyCode.Z
+        farm.masSkillIdx = (farm.masSkillIdx % #keys) + 1
+        local okVim, vim = pcall(function() return game:GetService("VirtualInputManager") end)
+        if okVim and vim then
+            task.spawn(function()
+                pcall(function()
+                    vim:SendKeyEvent(true, kc, false, game)
+                    task.wait(0.06)
+                    vim:SendKeyEvent(false, kc, false, game)
+                end)
+            end)
+        end
+    end
 end
 
 local function farmTick()
@@ -980,21 +1046,47 @@ local function farmTick()
             elseif tHum.Health < farm.curTargetHp - 0.5 then
                 farm.curTargetHp = tHum.Health; farm.curTargetDmgAt = now
             end
-            local tag = (priMob and isFallback) and "[Phu]" or (hasQ and ("[NV" .. (qProg ~= "" and (" " .. qProg) or "") .. "]") or "[Farm]")
-            farm.status = tag .. " " .. target.Name
+            local hpPct = (tHum.MaxHealth > 0) and ((tHum.Health / tHum.MaxHealth) * 100) or 100
+            local masThreshold = math.clamp(tonumber(cfg.masteryHpPct) or 20, 10, 60)
+            local isMasFinish = cfg.farmMastery and (hpPct <= masThreshold)
+            farm.inMasFinish = isMasFinish
 
-            local idealPos = Vector3.new(tRoot.Position.X, tHead.Position.Y + hOff, tRoot.Position.Z)
+            local tag = (priMob and isFallback) and "[Phu]" or (hasQ and ("[NV" .. (qProg ~= "" and (" " .. qProg) or "") .. "]") or "[Farm]")
+            if cfg.farmMastery then
+                local shortMas = (cfg.masteryTarget == "Blox Fruit") and "Fruit" or tostring(cfg.masteryTarget or "Fruit")
+                if isMasFinish then
+                    farm.status = string.format("[Mas %d%% -> %s Skill] %s", math.floor(hpPct + 0.5), shortMas, target.Name)
+                else
+                    farm.status = string.format("[Mas %d%%] %s", math.floor(hpPct + 0.5), target.Name)
+                end
+            else
+                farm.status = tag .. " " .. target.Name
+            end
+
+            -- Khi spam skill Trai giu vi tri hoi cao hon nhe de skill AoE/ban xuong trung quai dep
+            local useH = isMasFinish and math.max(hOff, 10) or hOff
+            local idealPos = Vector3.new(tRoot.Position.X, tHead.Position.Y + useH, tRoot.Position.Z)
             if (not farm.hoverPos) or math.abs(idealPos.X - farm.hoverPos.X) > 3.2 or math.abs(idealPos.Z - farm.hoverPos.Z) > 3.2 or math.abs(idealPos.Y - farm.hoverPos.Y) > 2.2 then
                 farm.hoverPos = idealPos
             end
             farm.desiredPos = farm.hoverPos
 
-            if (root.Position - tHead.Position).Magnitude <= (hOff + 18) then
+            if (root.Position - tHead.Position).Magnitude <= (useH + 20) then
                 if farm.inRangeAt == 0 then farm.inRangeAt = now; farm.curTargetDmgAt = now; farm.curTargetHp = tHum.Health end
-                if now - farm.curTargetDmgAt >= 3.5 then
+                local noDmgLimit = isMasFinish and 6.5 or 3.5
+                if now - farm.curTargetDmgAt >= noDmgLimit then
                     farm.blacklist[target] = now + 12; resetFarmTarget(); farm.status = "0 dame -> Doi quai!"; return
                 end
-                doSingleTargetAttack(target)
+                if isMasFinish then
+                    farm.doMasteryFinish(target, tRoot)
+                else
+                    -- Khi Farm Mas: neu vu khi chinh dang trung voi vu khi lay Mas thi tu dung Melee de ria mau
+                    local chipTip = nil
+                    if cfg.farmMastery and (cfg.weaponType == cfg.masteryTarget) then
+                        chipTip = "Melee"
+                    end
+                    doSingleTargetAttack(target, chipTip)
+                end
             else
                 farm.inRangeAt = 0; farm.curTargetDmgAt = now
             end
@@ -1243,7 +1335,9 @@ local trial = {
     noclipConn = nil, holdConn = nil, bv = nil,
     lastV3 = 0, lastBuyTry = 0, buyStatus = "Tat",
     greatTreeTop = Vector3.new(2828, 2281, -7209),
-    lastTpTry = 0, didTrialObj = false, lastObjAt = 0,
+    greatTreeAlt = Vector3.new(3028, 2281, -7324),
+    lastTpTry = 0, tpWaitingUntil = 0, tpInProgress = false, tpAttempts = 0,
+    didTrialObj = false, lastObjAt = 0,
     goingTemple = false, lastSkillAt = 0, skillIdx = 1,
     lastPlrAtk = 0, killTargetName = ""
 }
@@ -1313,10 +1407,17 @@ local function setTrialPhysics(on)
     if on and not trial.holdConn then
         trial.holdConn = RunService.Heartbeat:Connect(function(dt)
             if (not cfg.autoTrial) and (not cfg.killTrialNow) and (not trial.goingTemple) then return end
+            -- Khi dang cho server dich chuyen tu Dinh Cay Dai Thu -> Temple of Time: KHONG giu CFrame/BV de tranh keo nguoc!
+            if trial.tpInProgress or (os.clock() < trial.tpWaitingUntil) then return end
             local tgtPos = trial.desiredPos; if not tgtPos then return end
             local ch = LP.Character; local root = ch and ch:FindFirstChild("HumanoidRootPart")
             local hum = ch and ch:FindFirstChildOfClass("Humanoid")
             if not root or not hum or hum.Health <= 0 then return end
+            -- Chan tuyet doi loi keo nguoc tu Temple of Time (Y >= 10000) ve lai Dai Thu (Y < 5000)
+            if root.Position.Y >= 10000 and tgtPos.Y < 5000 then
+                trial.desiredPos = nil
+                return
+            end
             applyFullCharNoclip(ch)
             local spd = cfg.killTrialNow and 335 or 310
             smoothFlyStep(ch, root, hum, tgtPos, dt, "CS_TrialBV", spd)
@@ -1347,51 +1448,132 @@ end
 
 -- Tim toa do NPC dinh Cay Dai Thu (Mysterious Force) de noi chuyen vao Temple of Time
 function trial.getGreatTreeNpcPos()
-    for _, parent in ipairs({ workspace:FindFirstChild("NPCs"), ReplicatedStorage:FindFirstChild("NPCs") }) do
-        if parent then
-            for _, npc in ipairs(parent:GetChildren()) do
-                local low = string.lower(npc.Name)
-                if string.find(low, "mysterious force", 1, true) then
-                    local hrp = npc:FindFirstChild("HumanoidRootPart") or npc:FindFirstChild("Head")
-                    if hrp and hrp.Position.Y > 1500 and hrp.Position.Y < 5000 then
-                        return hrp.Position + Vector3.new(0, 4, 0)
-                    end
-                    local okP, cf = pcall(function() return npc:GetPivot() end)
-                    if okP and cf and cf.Position.Y > 1500 and cf.Position.Y < 5000 then
-                        return cf.Position + Vector3.new(0, 4, 0)
-                    end
+    local function scanNpcFolder(folder)
+        if not folder then return nil, nil end
+        for _, npc in ipairs(folder:GetChildren()) do
+            local low = string.lower(npc.Name)
+            if string.find(low, "mysterious force", 1, true) then
+                local hrp = npc:FindFirstChild("HumanoidRootPart") or npc:FindFirstChild("Head")
+                if hrp and hrp.Position.Y > 1500 and hrp.Position.Y < 5000 then
+                    return hrp.Position + Vector3.new(0, 3, 0), npc
+                end
+                local okP, cf = pcall(function() return npc:GetPivot() end)
+                if okP and cf and cf.Position.Y > 1500 and cf.Position.Y < 5000 then
+                    return cf.Position + Vector3.new(0, 3, 0), npc
                 end
             end
         end
+        return nil, nil
     end
-    return trial.greatTreeTop
+
+    local pos1, npc1 = scanNpcFolder(workspace:FindFirstChild("NPCs"))
+    if pos1 then return pos1, npc1 end
+    local pos2, npc2 = scanNpcFolder(ReplicatedStorage:FindFirstChild("NPCs"))
+    if pos2 then return pos2, npc2 end
+
+    -- Neu NPC chua stream vao gan: luan phien giua 2 diem tren dinh Cay Dai Thu
+    if (trial.tpAttempts % 2) == 1 then
+        return trial.greatTreeAlt, nil
+    end
+    return trial.greatTreeTop, nil
 end
 
--- Noi chuyen NPC dinh Cay Dai Thu -> Dich chuyen vao phong up V4 (Temple of Time)
-function trial.talkGreatTreeNpc(rootPos)
-    local now = os.clock()
-    if now - trial.lastTpTry < 1.5 then return end
-    trial.lastTpTry = now
-    local comm = getCommF()
-    if comm then
-        pcall(function() comm:InvokeServer("RaceV4Progress", "Check") end)
-        pcall(function() comm:InvokeServer("RaceV4Progress", "Begin") end)
-        pcall(function() comm:InvokeServer("RaceV4Progress", "Teleport") end)
+-- Nha vat ly tam thoi de server dich chuyen nhan vat vao Temple of Time khong bi keo nguoc
+function trial.releaseForTeleport()
+    trial.desiredPos = nil
+    local ch = LP.Character
+    if ch then
+        local root = ch:FindFirstChild("HumanoidRootPart")
+        if root then
+            local oldBv = root:FindFirstChild("CS_TrialBV")
+            if oldBv then pcall(function() oldBv:Destroy() end) end
+            pcall(function() root.AssemblyLinearVelocity = Vector3.new(0, 0, 0) end)
+        end
     end
-    -- Du phong: kich hoat ProximityPrompt neu NPC dinh cay co nut tuong tac
-    if type(fireproximityprompt) == "function" then
+end
+
+-- Noi chuyen NPC dinh Cay Dai Thu -> Dich chuyen vao phong up V4 (Temple of Time) khong bi loi giat nguoc
+function trial.talkGreatTreeNpc(npcObj)
+    local now = os.clock()
+    if trial.tpInProgress or (now - trial.lastTpTry < 2.2) then return end
+    trial.lastTpTry = now
+    trial.tpInProgress = true
+    trial.tpWaitingUntil = now + 3.2
+    trial.tpAttempts = trial.tpAttempts + 1
+
+    task.spawn(function()
+        local function inTempleNow()
+            local c = LP.Character
+            local r = c and c:FindFirstChild("HumanoidRootPart")
+            return r ~= nil and r.Position.Y >= 10000
+        end
+
         pcall(function()
-            local npcs = workspace:FindFirstChild("NPCs")
-            if npcs then
-                for _, npc in ipairs(npcs:GetChildren()) do
-                    if string.find(string.lower(npc.Name), "mysterious force", 1, true) then
-                        local pr = npc:FindFirstChildWhichIsA("ProximityPrompt", true)
-                        if pr then pcall(fireproximityprompt, pr) end
-                    end
+            -- 1. Nha BodyVelocity & dung ghi CFrame truoc khi goi dich chuyen
+            trial.releaseForTeleport()
+            task.wait(0.15)
+
+            local comm = getCommF()
+            -- 2. Thu dich chuyen thang qua RaceV4Progress -> Teleport
+            if comm and (not inTempleNow()) then
+                trial.status = "Dinh Dai Thu -> Goi Teleport V4..."
+                pcall(function() comm:InvokeServer("RaceV4Progress", "Teleport") end)
+                task.wait(0.55)
+            end
+
+            -- 3. Neu chua vao -> Goi dung thu tu Check -> Begin -> Teleport (mo doi thoai NPC)
+            if comm and (not inTempleNow()) then
+                trial.status = "Dinh Dai Thu -> Noi chuyen NPC..."
+                pcall(function() comm:InvokeServer("RaceV4Progress", "Check") end)
+                task.wait(0.18)
+                pcall(function() comm:InvokeServer("RaceV4Progress", "Begin") end)
+                task.wait(0.22)
+                pcall(function() comm:InvokeServer("RaceV4Progress", "Teleport") end)
+                task.wait(0.60)
+            end
+
+            -- 4. Neu chua vao -> Thu cong vao Temple of Time (requestEntrance) + kich hoat ProximityPrompt/ClickDetector
+            if not inTempleNow() then
+                if comm then
+                    trial.status = "Thu cong vao Temple of Time..."
+                    pcall(function() comm:InvokeServer("requestEntrance", TEMPLE_POS) end)
+                    task.wait(0.50)
                 end
             end
+
+            if not inTempleNow() then
+                local targets = {}
+                if npcObj then table.insert(targets, npcObj) end
+                local npcs = workspace:FindFirstChild("NPCs")
+                if npcs then
+                    for _, n in ipairs(npcs:GetChildren()) do
+                        if string.find(string.lower(n.Name), "mysterious force", 1, true) then
+                            table.insert(targets, n)
+                        end
+                    end
+                end
+                for _, n in ipairs(targets) do
+                    if type(fireproximityprompt) == "function" then
+                        local pr = n:FindFirstChildWhichIsA("ProximityPrompt", true)
+                        if pr then pcall(fireproximityprompt, pr) end
+                    end
+                    if type(fireclickdetector) == "function" then
+                        local cd = n:FindFirstChildWhichIsA("ClickDetector", true)
+                        if cd then pcall(fireclickdetector, cd) end
+                    end
+                end
+                task.wait(0.45)
+            end
+
+            if inTempleNow() then
+                trial.tpAttempts = 0
+                trial.status = "Da vao Temple of Time!"
+            end
         end)
-    end
+
+        trial.tpInProgress = false
+        trial.tpWaitingUntil = 0
+    end)
 end
 
 -- Kiem tra co dang o trong Vung An Toan (SafeZone) hay khong
@@ -1439,7 +1621,7 @@ function trial.findKillTarget(myRoot, onlyTemple)
                 local hum = ch and ch:FindFirstChildOfClass("Humanoid")
                 local hrp = ch and ch:FindFirstChild("HumanoidRootPart")
                 if hum and hrp and hum.Health > 0 and (not ch:FindFirstChildOfClass("ForceField")) then
-                    local okY = (not onlyTemple) or (hrp.Position.Y >= 13000)
+                    local okY = (not onlyTemple) or (hrp.Position.Y >= 10000)
                     if okY then
                         local d = (hrp.Position - myRoot.Position).Magnitude
                         if d < bestD then bestPlr = plr; bestCh = ch; bestD = d end
@@ -1516,7 +1698,7 @@ local function trialTick()
     -- Che do Kill Player doc lap (bat luc nao danh nguoi choi luc do, ke ca khi lam Trial tay)
     if cfg.killTrialNow and (not cfg.autoTrial) then
         setTrialPhysics(true)
-        local onlyT = (root.Position.Y >= 13000)
+        local onlyT = (root.Position.Y >= 10000)
         local tPlr, tCh, tDist = trial.findKillTarget(root, onlyT)
         if tPlr and tCh then
             local tRoot = tCh:FindFirstChild("HumanoidRootPart")
@@ -1546,24 +1728,30 @@ local function trialTick()
     local rLow = string.lower(tostring(rName or ""))
     local hOff = tonumber(cfg.farmHeight) or 7
 
-    -- BUOC 1: NEU CHUA O TRONG TEMPLE OF TIME (Y < 13000) -> BAY LEN DINH CAY DAI THU -> NOI CHUYEN NPC VAO PHONG UP V4
-    if root.Position.Y < 13000 then
+    -- BUOC 1: NEU CHUA O TRONG TEMPLE OF TIME (Y < 10000) -> BAY LEN DINH CAY DAI THU -> NOI CHUYEN NPC VAO PHONG UP V4
+    if root.Position.Y < 10000 then
         trial.didTrialObj = false
-        local treePos = trial.getGreatTreeNpcPos()
+        if trial.tpInProgress or (os.clock() < trial.tpWaitingUntil) then
+            trial.desiredPos = nil
+            return
+        end
+        local treePos, npcObj = trial.getGreatTreeNpcPos()
         local distTree = (root.Position - treePos).Magnitude
-        trial.desiredPos = treePos
-        if distTree <= 28 then
+        if distTree <= 22 then
+            trial.desiredPos = nil
             trial.status = "Dinh Dai Thu -> Noi NPC vao V4..."
-            trial.talkGreatTreeNpc(root.Position)
+            trial.talkGreatTreeNpc(npcObj)
         else
+            trial.desiredPos = treePos
             trial.status = "Bay dinh Dai Thu (" .. tostring(math.floor(distTree)) .. "m)"
         end
         return
     end
 
-    -- Da vao duoc Temple of Time (Y >= 13000)! Neu chi bam nut "Bay Dinh Dai Thu -> Vao V4" 1 lan thi dung lai
+    -- Da vao duoc Temple of Time (Y >= 10000)! Xoa co dang cho dich chuyen
+    trial.tpAttempts = 0
     if trial.goingTemple and (not cfg.autoTrial) then
-        trial.goingTemple = false
+        trial.goingTemple = false; trial.tpInProgress = false; trial.tpWaitingUntil = 0
         setTrialPhysics(false)
         trial.status = "Da vao Temple V4!"
         note("Temple of Time", "Da vao phong Up V4 thanh cong!")
@@ -2241,7 +2429,7 @@ end
 
 function melee.findAutoExecFile()
     if type(isfile) ~= "function" then return "" end
-    for _, fname in ipairs({ AUTO_FILE, "chillstore_hud_v20.lua", "chillstore_hud_v19.lua", "chillstore_hud_v18.lua", "chillstore_hud_v17.lua", "chillstore_hud_v16.lua", "chillstore_hud_v15.lua" }) do
+    for _, fname in ipairs({ AUTO_FILE, "chillstore_hud_v21.lua", "chillstore_hud_v20.lua", "chillstore_hud_v19.lua", "chillstore_hud_v18.lua", "chillstore_hud_v17.lua", "chillstore_hud_v16.lua", "chillstore_hud_v15.lua" }) do
         local okF, ex = pcall(isfile, fname)
         if okF and ex then return fname end
     end
@@ -2944,6 +3132,19 @@ ui.cHeight, ui.sHeight = mkMiniSeg(hCard, 1, -92, 0, 52, 12, "Cao: 7")
 ui.cHUp, ui.sHUp       = mkMiniSeg(hCard, 1, -36, 0, 28, 12, "+")
 
 ui.actWep = mkActionCard(pgFarm, "Vu Khi Su Dung", "Tu dong cam vu khi & bat Haki Buso", "Melee >")
+
+mkSection(pgFarm, "Farm Mastery (Danh <= 20% Mau -> Trai Spam Skill)")
+ui.tgFarmMas = mkToggleCard(pgFarm, "Auto Farm Mastery", "Danh thuong toi <= 20% mau tu doi Trai spam skill Z/X/C/V")
+do
+    local mCard = mkBaseCard(pgFarm, 50, "muc mau doi trai farm mastery 20 phan tram")
+    mkCardLabels(mCard, "Muc Mau Doi Skill (%)", "Quai con bao nhieu % mau se doi Trai spam skill", 126)
+    ui.cMasDown, ui.sMasDown = mkMiniSeg(mCard, 1, -124, 0, 28, 12, "-")
+    ui.cMasPct, ui.sMasPct   = mkMiniSeg(mCard, 1, -92, 0, 52, 12, "20%")
+    ui.cMasUp, ui.sMasUp     = mkMiniSeg(mCard, 1, -36, 0, 28, 12, "+")
+end
+ui.actMasTgt = mkActionCard(pgFarm, "Lay Mastery Cho", "Chon loai vu khi chuyen sang khi quai yeu mau", "Fruit >")
+ui.tgMasF    = mkToggleCard(pgFarm, "Dung Them Skill F", "Bat neu Trai co skill F gay dame (Tat de tranh bay lech)")
+
 ui.actFarmRoll = mkActionCard(pgFarm, "Random Fruits (Bay -> Quay Lai)", "Bay den NPC Gacha random trai roi tu quay lai farm", "Roll >")
 
 mkSection(pgFarm, "Auto Nhat Ruong (Bay Nhat Lien Tuc)")
@@ -3212,6 +3413,17 @@ local function syncUI()
 
     ui.tgFarm:set(cfg.farmOn)
     ui.tgAutoQ:set(cfg.autoQuest)
+    if ui.tgFarmMas then
+        ui.tgFarmMas:set(cfg.farmMastery)
+        local mSh = (cfg.masteryTarget == "Blox Fruit") and "Trai" or tostring(cfg.masteryTarget or "Trai")
+        ui.tgFarmMas.subLbl.Text = string.format("Danh thuong toi <= %d%% mau tu doi %s spam skill Z/X/C/V", math.floor(tonumber(cfg.masteryHpPct) or 20), mSh)
+    end
+    if ui.cMasPct then ui.cMasPct.Text = tostring(math.floor(tonumber(cfg.masteryHpPct) or 20)) .. "%" end
+    if ui.actMasTgt then
+        local mtSh = (cfg.masteryTarget == "Blox Fruit") and "Fruit" or tostring(cfg.masteryTarget or "Fruit")
+        ui.actMasTgt.btn.Text = mtSh .. " >"
+    end
+    if ui.tgMasF then ui.tgMasF:set(cfg.masteryUseF) end
     if ui.tgChest then
         ui.tgChest:set(cfg.autoChest)
         ui.tgChest.subLbl.Text = cfg.autoChest and chest.status or "Bat len tu dong bay xuyen tuong nhat tat ca ruong tren map"
@@ -3458,7 +3670,10 @@ local function refresh()
     if pop.Visible and cfg.activeTab == 7 then
         ui.v4InfoSub.Text = buildV4Text()
         if cfg.killTrialNow and ui.tgKillNow then ui.tgKillNow.subLbl.Text = trial.status end
-        if trial.goingTemple and ui.actGoTemple then ui.actGoTemple.subLbl.Text = trial.status end
+        if ui.actGoTemple then
+            ui.actGoTemple.btn.Text = trial.goingTemple and "Huy" or "Vao >"
+            if trial.goingTemple then ui.actGoTemple.subLbl.Text = trial.status end
+        end
     end
     if pop.Visible and cfg.activeTab == 4 and melee.busy then
         ui.actBuyMelee.subLbl.Text = melee.status
@@ -3614,6 +3829,40 @@ ui.actWep.btn.MouseButton1Click:Connect(function()
     for idx, w in ipairs(weps) do if cfg.weaponType == w then nextW = weps[(idx % #weps) + 1]; break end end
     cfg.weaponType = nextW; syncUI(); saveAll(); note("Vu Khi", cfg.weaponType)
 end)
+ui.tgFarmMas.hit.MouseButton1Click:Connect(function()
+    cfg.farmMastery = not cfg.farmMastery
+    if cfg.farmMastery and (not cfg.farmOn) then
+        cfg.farmOn = true; farm.questFails = 0; farm.questPauseUntil = 0
+        if flyPlr.active then stopFlyToPlayer(true) end
+        if cfg.autoChest then cfg.autoChest = false; chest.setPhysics(false) end
+        if cfg.autoTrial or cfg.killTrialNow or trial.goingTemple then cfg.autoTrial = false; cfg.killTrialNow = false; trial.goingTemple = false; setTrialPhysics(false) end
+    end
+    syncUI(); saveAll()
+    note(cfg.farmMastery and "Farm Mastery: ON" or "Farm Mastery: OFF",
+        cfg.farmMastery and ("Danh thuong -> <= " .. tostring(cfg.masteryHpPct) .. "% mau doi " .. tostring(cfg.masteryTarget) .. " spam skill!") or "Da tat Farm Mastery (Quay ve Farm thuong).")
+    refresh()
+end)
+ui.cMasDown.MouseButton1Click:Connect(function()
+    cfg.masteryHpPct = math.clamp((tonumber(cfg.masteryHpPct) or 20) - 5, 10, 60)
+    syncUI(); saveAll(); note("Muc Mau Farm Mas", "<= " .. tostring(cfg.masteryHpPct) .. "% mau doi skill")
+end)
+ui.cMasUp.MouseButton1Click:Connect(function()
+    cfg.masteryHpPct = math.clamp((tonumber(cfg.masteryHpPct) or 20) + 5, 10, 60)
+    syncUI(); saveAll(); note("Muc Mau Farm Mas", "<= " .. tostring(cfg.masteryHpPct) .. "% mau doi skill")
+end)
+ui.cMasPct.MouseButton1Click:Connect(function()
+    cfg.masteryHpPct = 20
+    syncUI(); saveAll(); note("Muc Mau Farm Mas", "Reset mac dinh: 20%")
+end)
+ui.actMasTgt.btn.MouseButton1Click:Connect(function()
+    local tgts = { "Blox Fruit", "Gun", "Sword" }; local nextT = "Blox Fruit"
+    for idx, t in ipairs(tgts) do if cfg.masteryTarget == t then nextT = tgts[(idx % #tgts) + 1]; break end end
+    cfg.masteryTarget = nextT; syncUI(); saveAll(); note("Lay Mastery Cho", cfg.masteryTarget)
+end)
+ui.tgMasF.hit.MouseButton1Click:Connect(function()
+    cfg.masteryUseF = not cfg.masteryUseF; syncUI(); saveAll()
+    note("Skill F (Farm Mas)", cfg.masteryUseF and "ON: Spam Z / X / C / V / F" or "OFF: Chi spam Z / X / C / V")
+end)
 
 local function triggerManualRandomFruit()
     fruit.runRandom(true, function() syncUI(); refresh() end, function(fName)
@@ -3749,7 +3998,7 @@ ui.tgKillSk.hit.MouseButton1Click:Connect(function()
 end)
 ui.actGoTemple.btn.MouseButton1Click:Connect(function()
     if trial.goingTemple then
-        trial.goingTemple = false
+        trial.goingTemple = false; trial.tpInProgress = false; trial.tpWaitingUntil = 0
         if (not cfg.autoTrial) and (not cfg.killTrialNow) then setTrialPhysics(false) end
         syncUI(); refresh(); note("Temple of Time", "Da huy bay len dinh Cay Dai Thu.")
         return
@@ -3760,7 +4009,7 @@ ui.actGoTemple.btn.MouseButton1Click:Connect(function()
     if cfg.farmOn then cfg.farmOn = false; setFarmNoclip(false); resetFarmTarget() end
     if cfg.autoChest then cfg.autoChest = false; chest.setPhysics(false) end
     if flyPlr.active then stopFlyToPlayer(true) end
-    trial.goingTemple = true
+    trial.goingTemple = true; trial.tpInProgress = false; trial.tpWaitingUntil = 0; trial.tpAttempts = 0
     syncUI(); refresh()
     note("Temple of Time", "Dang bay len dinh Cay Dai Thu noi NPC vao V4...")
 end)
