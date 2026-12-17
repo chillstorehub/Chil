@@ -93,7 +93,9 @@ local cfg = {
     farmHeight = 7, weaponType = "Melee", uiScale = 1.0, activeTab = 1,
     autoV4 = false, autoBuyV4 = false, autoTrial = false, flyFollow = true, showLogo = true,
     autoRandomFruit = false, autoStoreFruit = true,
-    autoExec = true, meleeBackFarm = true
+    autoExec = true, meleeBackFarm = true,
+    killTrialPlr = true, killTrialNow = false, killUseSkill = true,
+    autoChest = false, chestStopRare = false
 }
 
 pcall(function()
@@ -135,6 +137,10 @@ pcall(function()
                     if d.asf ~= nil then cfg.autoStoreFruit = (d.asf == true) end
                     if d.ae ~= nil then cfg.autoExec = (d.ae == true) end
                     if d.mbf ~= nil then cfg.meleeBackFarm = (d.mbf == true) end
+                    if d.ktp ~= nil then cfg.killTrialPlr = (d.ktp == true) end
+                    if d.kus ~= nil then cfg.killUseSkill = (d.kus == true) end
+                    if d.ach ~= nil then cfg.autoChest = (d.ach == true) end
+                    if d.csr ~= nil then cfg.chestStopRare = (d.csr == true) end
                     if tonumber(d.gm) then cfg.glassMode = math.clamp(math.floor(tonumber(d.gm)), 1, 3) end
                     if d.fo ~= nil then cfg.farmOn = (d.fo == true) end
                     if type(d.fi) == "string" and (d.fi == "autolv" or d.fi == "near" or d.fi == "haunted" or d.fi == "cake" or d.fi == "tiki") then
@@ -162,7 +168,7 @@ local function saveAll()
             writefile(SAVE_FILE, HttpService:JSONEncode({
                 o = cfg.ord, d = cfg.dis, w = cfg.wh, pg = cfg.ping, br = cfg.beliRaw, fr = cfg.fRaw, tb = cfg.tgBeli, tf = cfg.tgF,
                 mb = cfg.mBeli, mf = cfg.mF, mc = cfg.mCDK, mv = cfg.mV4, sb = cfg.sentBeli, sf = cfg.sentF, sc = cfg.sentCDK, sv = cfg.sentV4,
-                ts = cfg.startTs, cl = cfg.closed, fl = cfg.fixLag, esp = cfg.espOn, aim = cfg.aimBody, av4 = cfg.autoV4, abv4 = cfg.autoBuyV4, atr = cfg.autoTrial, ff = cfg.flyFollow, sl = cfg.showLogo, arf = cfg.autoRandomFruit, asf = cfg.autoStoreFruit, ae = cfg.autoExec, mbf = cfg.meleeBackFarm, gm = cfg.glassMode,
+                ts = cfg.startTs, cl = cfg.closed, fl = cfg.fixLag, esp = cfg.espOn, aim = cfg.aimBody, av4 = cfg.autoV4, abv4 = cfg.autoBuyV4, atr = cfg.autoTrial, ff = cfg.flyFollow, sl = cfg.showLogo, arf = cfg.autoRandomFruit, asf = cfg.autoStoreFruit, ae = cfg.autoExec, mbf = cfg.meleeBackFarm, ktp = cfg.killTrialPlr, kus = cfg.killUseSkill, ach = cfg.autoChest, csr = cfg.chestStopRare, gm = cfg.glassMode,
                 fo = cfg.farmOn, fi = cfg.farmIsland, aq = cfg.autoQuest, fh = cfg.farmHeight, wt = cfg.weaponType, scv = cfg.uiScale, v9 = true
             }))
         end
@@ -1235,7 +1241,11 @@ local RACE_DOORS = {
 local trial = {
     status = "Tat", desiredPos = nil,
     noclipConn = nil, holdConn = nil, bv = nil,
-    lastV3 = 0, lastBuyTry = 0, buyStatus = "Tat"
+    lastV3 = 0, lastBuyTry = 0, buyStatus = "Tat",
+    greatTreeTop = Vector3.new(2828, 2281, -7209),
+    lastTpTry = 0, didTrialObj = false, lastObjAt = 0,
+    goingTemple = false, lastSkillAt = 0, skillIdx = 1,
+    lastPlrAtk = 0, killTargetName = ""
 }
 
 local function tryBuyGearV4(manual)
@@ -1293,7 +1303,7 @@ end
 local function setTrialPhysics(on)
     if on and not trial.noclipConn then
         trial.noclipConn = RunService.Stepped:Connect(function()
-            if not cfg.autoTrial then return end
+            if (not cfg.autoTrial) and (not cfg.killTrialNow) and (not trial.goingTemple) then return end
             applyFullCharNoclip(LP.Character)
         end)
     elseif (not on) and trial.noclipConn then
@@ -1302,13 +1312,14 @@ local function setTrialPhysics(on)
 
     if on and not trial.holdConn then
         trial.holdConn = RunService.Heartbeat:Connect(function(dt)
-            if not cfg.autoTrial then return end
+            if (not cfg.autoTrial) and (not cfg.killTrialNow) and (not trial.goingTemple) then return end
             local tgtPos = trial.desiredPos; if not tgtPos then return end
             local ch = LP.Character; local root = ch and ch:FindFirstChild("HumanoidRootPart")
             local hum = ch and ch:FindFirstChildOfClass("Humanoid")
             if not root or not hum or hum.Health <= 0 then return end
             applyFullCharNoclip(ch)
-            smoothFlyStep(ch, root, hum, tgtPos, dt, "CS_TrialBV", 300)
+            local spd = cfg.killTrialNow and 335 or 310
+            smoothFlyStep(ch, root, hum, tgtPos, dt, "CS_TrialBV", spd)
         end)
     elseif (not on) and trial.holdConn then
         pcall(function() trial.holdConn:Disconnect() end); trial.holdConn = nil; clearTrialPhysics()
@@ -1334,13 +1345,166 @@ local function triggerRaceV3Skill()
     end)
 end
 
-local function trialTick()
-    if not cfg.autoTrial then
-        setTrialPhysics(false); trial.status = "Tat"; return
+-- Tim toa do NPC dinh Cay Dai Thu (Mysterious Force) de noi chuyen vao Temple of Time
+function trial.getGreatTreeNpcPos()
+    for _, parent in ipairs({ workspace:FindFirstChild("NPCs"), ReplicatedStorage:FindFirstChild("NPCs") }) do
+        if parent then
+            for _, npc in ipairs(parent:GetChildren()) do
+                local low = string.lower(npc.Name)
+                if string.find(low, "mysterious force", 1, true) then
+                    local hrp = npc:FindFirstChild("HumanoidRootPart") or npc:FindFirstChild("Head")
+                    if hrp and hrp.Position.Y > 1500 and hrp.Position.Y < 5000 then
+                        return hrp.Position + Vector3.new(0, 4, 0)
+                    end
+                    local okP, cf = pcall(function() return npc:GetPivot() end)
+                    if okP and cf and cf.Position.Y > 1500 and cf.Position.Y < 5000 then
+                        return cf.Position + Vector3.new(0, 4, 0)
+                    end
+                end
+            end
+        end
     end
-    if getCurrentSea() ~= 3 then
-        cfg.autoTrial = false; setTrialPhysics(false); trial.status = "Can Sea 3"
-        note("Auto Trial", "Hay qua Sea 3 (Temple of Time) de chay Auto Trial!"); return
+    return trial.greatTreeTop
+end
+
+-- Noi chuyen NPC dinh Cay Dai Thu -> Dich chuyen vao phong up V4 (Temple of Time)
+function trial.talkGreatTreeNpc(rootPos)
+    local now = os.clock()
+    if now - trial.lastTpTry < 1.5 then return end
+    trial.lastTpTry = now
+    local comm = getCommF()
+    if comm then
+        pcall(function() comm:InvokeServer("RaceV4Progress", "Check") end)
+        pcall(function() comm:InvokeServer("RaceV4Progress", "Begin") end)
+        pcall(function() comm:InvokeServer("RaceV4Progress", "Teleport") end)
+    end
+    -- Du phong: kich hoat ProximityPrompt neu NPC dinh cay co nut tuong tac
+    if type(fireproximityprompt) == "function" then
+        pcall(function()
+            local npcs = workspace:FindFirstChild("NPCs")
+            if npcs then
+                for _, npc in ipairs(npcs:GetChildren()) do
+                    if string.find(string.lower(npc.Name), "mysterious force", 1, true) then
+                        local pr = npc:FindFirstChildWhichIsA("ProximityPrompt", true)
+                        if pr then pcall(fireproximityprompt, pr) end
+                    end
+                end
+            end
+        end)
+    end
+end
+
+-- Kiem tra co dang o trong Vung An Toan (SafeZone) hay khong
+function trial.isInSafeZone()
+    local pg = LP:FindFirstChild("PlayerGui")
+    local main = pg and pg:FindFirstChild("Main")
+    if main then
+        local sz = main:FindFirstChild("SafeZone")
+        if sz and sz.Visible then return true end
+    end
+    local ch = LP.Character
+    if ch and ch:FindFirstChildOfClass("ForceField") then return true end
+    return false
+end
+
+-- Tim nguoi choi dich de Kill trong dau truong Trial (hoac PvP gan nhat)
+function trial.findKillTarget(myRoot, onlyTemple)
+    if not myRoot then return nil, nil, 0 end
+    local maxD = onlyTemple and 850 or 650
+
+    -- Neu bat che do Kill Player doc lap ngoai map va da chon san nguoi choi -> uu tien nguoi do
+    if (not onlyTemple) and cfg.killTrialNow then
+        local sel = findSelectedPlayer()
+        if sel then
+            local sCh = getOtherPlayerChar(sel)
+            local sHum = sCh and sCh:FindFirstChildOfClass("Humanoid")
+            local sRoot = sCh and sCh:FindFirstChild("HumanoidRootPart")
+            if sHum and sRoot and sHum.Health > 0 and (not sCh:FindFirstChildOfClass("ForceField")) then
+                local sd = (sRoot.Position - myRoot.Position).Magnitude
+                if sd <= 1200 then return sel, sCh, sd end
+            end
+        end
+    end
+
+    local bestPlr, bestCh, bestD = nil, nil, maxD
+    for _, plr in ipairs(Players:GetPlayers()) do
+        if plr ~= LP then
+            local skipTeam = false
+            if (not onlyTemple) and LP.Team and plr.Team then
+                local a, b = string.lower(tostring(LP.Team.Name or "")), string.lower(tostring(plr.Team.Name or ""))
+                if string.find(a, "marine") and string.find(b, "marine") then skipTeam = true end
+            end
+            if not skipTeam then
+                local ch = getOtherPlayerChar(plr)
+                local hum = ch and ch:FindFirstChildOfClass("Humanoid")
+                local hrp = ch and ch:FindFirstChild("HumanoidRootPart")
+                if hum and hrp and hum.Health > 0 and (not ch:FindFirstChildOfClass("ForceField")) then
+                    local okY = (not onlyTemple) or (hrp.Position.Y >= 13000)
+                    if okY then
+                        local d = (hrp.Position - myRoot.Position).Magnitude
+                        if d < bestD then bestPlr = plr; bestCh = ch; bestD = d end
+                    end
+                end
+            end
+        end
+    end
+    return bestPlr, bestCh, bestD
+end
+
+-- Danh nhanh nguoi choi (M1 + RegisterHit + tu tung skill Z/X/C de ket lieu le khi xong Trial)
+function trial.attackPlayerTarget(targetCh, dist)
+    local now = os.clock()
+    if now - trial.lastPlrAtk < 0.09 then return end
+    trial.lastPlrAtk = now
+
+    local tool = equipMeleeAndHaki()
+    triggerRaceV3Skill()
+    if cfg.autoV4 then pcall(autoV4Tick) end
+
+    local hitPart = targetCh:FindFirstChild("UpperTorso") or targetCh:FindFirstChild("Torso") or targetCh:FindFirstChild("HumanoidRootPart") or targetCh:FindFirstChild("Head")
+    if hitPart then
+        local cam = workspace.CurrentCamera
+        if cam then
+            pcall(function() cam.CFrame = cam.CFrame:Lerp(CFrame.lookAt(cam.CFrame.Position, hitPart.Position), 0.78) end)
+        end
+        local atkRem, hitRem = getNetRemotes()
+        if atkRem and hitRem then
+            pcall(function()
+                atkRem:FireServer(0)
+                hitRem:FireServer(hitPart, { { targetCh, hitPart } })
+            end)
+        end
+    end
+
+    if tool then pcall(function() tool:Activate() end) end
+    pcall(function()
+        VirtualUser:CaptureController()
+        VirtualUser:Button1Down(Vector2.new(1280, 672))
+        VirtualUser:Button1Up(Vector2.new(1280, 672))
+    end)
+
+    -- Tung skill Z / X / C luan phien khi ap sat de ket lieu nhanh khong bi danh lau
+    if cfg.killUseSkill and dist <= 28 and (now - trial.lastSkillAt >= 0.75) and (not UIS:GetFocusedTextBox()) then
+        trial.lastSkillAt = now
+        local keys = { Enum.KeyCode.Z, Enum.KeyCode.X, Enum.KeyCode.C }
+        local kc = keys[trial.skillIdx] or Enum.KeyCode.Z
+        trial.skillIdx = (trial.skillIdx % #keys) + 1
+        local okVim, vim = pcall(function() return game:GetService("VirtualInputManager") end)
+        if okVim and vim then
+            task.spawn(function()
+                pcall(function()
+                    vim:SendKeyEvent(true, kc, false, game)
+                    task.wait(0.08)
+                    vim:SendKeyEvent(false, kc, false, game)
+                end)
+            end)
+        end
+    end
+end
+
+local function trialTick()
+    if (not cfg.autoTrial) and (not cfg.killTrialNow) and (not trial.goingTemple) then
+        setTrialPhysics(false); trial.status = "Tat"; trial.killTargetName = ""; return
     end
 
     local ch = LP.Character; local root = ch and ch:FindFirstChild("HumanoidRootPart")
@@ -1349,84 +1513,160 @@ local function trialTick()
         trial.desiredPos = nil; trial.status = "Trial: Hoi sinh..."; return
     end
 
+    -- Che do Kill Player doc lap (bat luc nao danh nguoi choi luc do, ke ca khi lam Trial tay)
+    if cfg.killTrialNow and (not cfg.autoTrial) then
+        setTrialPhysics(true)
+        local onlyT = (root.Position.Y >= 13000)
+        local tPlr, tCh, tDist = trial.findKillTarget(root, onlyT)
+        if tPlr and tCh then
+            local tRoot = tCh:FindFirstChild("HumanoidRootPart")
+            if tRoot then
+                trial.killTargetName = tPlr.Name
+                trial.desiredPos = tRoot.Position + Vector3.new(0, 4.5, 0)
+                trial.status = "Kill Player: " .. tPlr.Name .. " (" .. tostring(math.floor(tDist)) .. "m)"
+                if tDist <= 34 then
+                    trial.attackPlayerTarget(tCh, tDist)
+                end
+                return
+            end
+        end
+        trial.killTargetName = ""
+        trial.desiredPos = root.Position
+        trial.status = "Kill Player: Cho dich..."
+        return
+    end
+
+    if getCurrentSea() ~= 3 then
+        cfg.autoTrial = false; trial.goingTemple = false; setTrialPhysics(false); trial.status = "Can Sea 3"
+        note("Auto Trial", "Hay qua Sea 3 de bay len dinh Cay Dai Thu vao Temple V4!"); return
+    end
+
     setTrialPhysics(true)
     local _, _, _, rName = getStats()
     local rLow = string.lower(tostring(rName or ""))
     local hOff = tonumber(cfg.farmHeight) or 7
 
-    -- 1. Trong phong Trial (Y > 13500): tu hoan thanh Trial theo tung Toc
-    if root.Position.Y > 13500 then
-        if string.find(rLow, "mink") or string.find(rLow, "rabbit") then
-            local fin = findTrialFinishPart("MinkTrial")
-            if fin and (fin.Position - root.Position).Magnitude < 2500 then
-                trial.desiredPos = fin.Position + Vector3.new(0, 3, 0)
-                trial.status = "Trial Mink -> Bay toi dich"
-                return
-            end
+    -- BUOC 1: NEU CHUA O TRONG TEMPLE OF TIME (Y < 13000) -> BAY LEN DINH CAY DAI THU -> NOI CHUYEN NPC VAO PHONG UP V4
+    if root.Position.Y < 13000 then
+        trial.didTrialObj = false
+        local treePos = trial.getGreatTreeNpcPos()
+        local distTree = (root.Position - treePos).Magnitude
+        trial.desiredPos = treePos
+        if distTree <= 28 then
+            trial.status = "Dinh Dai Thu -> Noi NPC vao V4..."
+            trial.talkGreatTreeNpc(root.Position)
+        else
+            trial.status = "Bay dinh Dai Thu (" .. tostring(math.floor(distTree)) .. "m)"
         end
+        return
+    end
 
-        if string.find(rLow, "angel") or string.find(rLow, "sky") then
-            local fin = findTrialFinishPart("SkyTrial")
-            if fin and (fin.Position - root.Position).Magnitude < 2500 then
-                trial.desiredPos = fin.Position + Vector3.new(0, 3, 0)
-                trial.status = "Trial Angel -> Bay toi dich"
-                return
-            end
+    -- Da vao duoc Temple of Time (Y >= 13000)! Neu chi bam nut "Bay Dinh Dai Thu -> Vao V4" 1 lan thi dung lai
+    if trial.goingTemple and (not cfg.autoTrial) then
+        trial.goingTemple = false
+        setTrialPhysics(false)
+        trial.status = "Da vao Temple V4!"
+        note("Temple of Time", "Da vao phong Up V4 thanh cong!")
+        return
+    end
+
+    -- BUOC 2: DANG O TRONG PHONG TRIAL -> TU HOAN THANH NHIEM VU TRIAL THEO TUNG TOC
+    if string.find(rLow, "mink") or string.find(rLow, "rabbit") then
+        local fin = findTrialFinishPart("MinkTrial")
+        if fin and (fin.Position - root.Position).Magnitude < 2500 then
+            trial.didTrialObj = true; trial.lastObjAt = os.clock()
+            trial.desiredPos = fin.Position + Vector3.new(0, 3, 0)
+            trial.status = "Trial Mink -> Bay toi dich"
+            return
         end
+    end
 
-        if string.find(rLow, "shark") or string.find(rLow, "fish") then
-            local sbs = workspace:FindFirstChild("SeaBeasts")
-            if sbs then
-                for _, sb in ipairs(sbs:GetChildren()) do
-                    local sbRoot = sb:FindFirstChild("HumanoidRootPart") or sb.PrimaryPart
-                    local sbHum = sb:FindFirstChildOfClass("Humanoid")
-                    if sbRoot and ((not sbHum) or sbHum.Health > 0) and (sbRoot.Position - root.Position).Magnitude < 1500 then
-                        trial.desiredPos = sbRoot.Position + Vector3.new(0, 28, 0)
-                        trial.status = "Trial Shark -> Danh Sea Beast"
-                        doSingleTargetAttack(sb)
-                        return
-                    end
-                end
-            end
+    if string.find(rLow, "angel") or string.find(rLow, "sky") then
+        local fin = findTrialFinishPart("SkyTrial")
+        if fin and (fin.Position - root.Position).Magnitude < 2500 then
+            trial.didTrialObj = true; trial.lastObjAt = os.clock()
+            trial.desiredPos = fin.Position + Vector3.new(0, 3, 0)
+            trial.status = "Trial Angel -> Bay toi dich"
+            return
         end
+    end
 
-        local enemies = workspace:FindFirstChild("Enemies")
-        if enemies then
-            local bestM, bestD = nil, 700
-            for _, m in ipairs(enemies:GetChildren()) do
-                if isMobAlive(m) then
-                    local hrp = m:FindFirstChild("HumanoidRootPart")
-                    local d = (hrp.Position - root.Position).Magnitude
-                    if d < bestD then bestM = m; bestD = d end
-                end
-            end
-            if bestM then
-                local tRoot = bestM:FindFirstChild("HumanoidRootPart")
-                local tHead = bestM:FindFirstChild("Head") or tRoot
-                trial.desiredPos = Vector3.new(tRoot.Position.X, tHead.Position.Y + hOff, tRoot.Position.Z)
-                trial.status = "Trial -> Danh " .. bestM.Name
-                if (root.Position - tHead.Position).Magnitude <= (hOff + 18) then
-                    doSingleTargetAttack(bestM)
-                end
-                return
-            end
-        end
-
-        if string.find(rLow, "cyborg") then
-            local mp = workspace:FindFirstChild("Map")
-            local cyb = mp and mp:FindFirstChild("CyborgTrial")
-            if cyb then
-                local cPart = cyb:FindFirstChildWhichIsA("BasePart", true)
-                if cPart and (cPart.Position - root.Position).Magnitude < 600 then
-                    trial.desiredPos = Vector3.new(cPart.Position.X, cPart.Position.Y + 40, cPart.Position.Z)
-                    trial.status = "Trial Cyborg -> Bay cao ne bom"
+    if string.find(rLow, "shark") or string.find(rLow, "fish") then
+        local sbs = workspace:FindFirstChild("SeaBeasts")
+        if sbs then
+            for _, sb in ipairs(sbs:GetChildren()) do
+                local sbRoot = sb:FindFirstChild("HumanoidRootPart") or sb.PrimaryPart
+                local sbHum = sb:FindFirstChildOfClass("Humanoid")
+                if sbRoot and ((not sbHum) or sbHum.Health > 0) and (sbRoot.Position - root.Position).Magnitude < 1500 then
+                    trial.didTrialObj = true; trial.lastObjAt = os.clock()
+                    trial.desiredPos = sbRoot.Position + Vector3.new(0, 28, 0)
+                    trial.status = "Trial Shark -> Danh Sea Beast"
+                    doSingleTargetAttack(sb)
                     return
                 end
             end
         end
     end
 
-    -- 2. Chua vao phong Trial -> Bay toi Cua Toc trong Temple of Time va tu bat V3
+    local enemies = workspace:FindFirstChild("Enemies")
+    if enemies then
+        local bestM, bestD = nil, 700
+        for _, m in ipairs(enemies:GetChildren()) do
+            if isMobAlive(m) then
+                local hrp = m:FindFirstChild("HumanoidRootPart")
+                local d = (hrp.Position - root.Position).Magnitude
+                if d < bestD then bestM = m; bestD = d end
+            end
+        end
+        if bestM then
+            trial.didTrialObj = true; trial.lastObjAt = os.clock()
+            local tRoot = bestM:FindFirstChild("HumanoidRootPart")
+            local tHead = bestM:FindFirstChild("Head") or tRoot
+            trial.desiredPos = Vector3.new(tRoot.Position.X, tHead.Position.Y + hOff, tRoot.Position.Z)
+            trial.status = "Trial -> Danh " .. bestM.Name
+            if (root.Position - tHead.Position).Magnitude <= (hOff + 18) then
+                doSingleTargetAttack(bestM)
+            end
+            return
+        end
+    end
+
+    if string.find(rLow, "cyborg") then
+        local mp = workspace:FindFirstChild("Map")
+        local cyb = mp and mp:FindFirstChild("CyborgTrial")
+        if cyb then
+            local cPart = cyb:FindFirstChildWhichIsA("BasePart", true)
+            if cPart and (cPart.Position - root.Position).Magnitude < 600 then
+                trial.didTrialObj = true; trial.lastObjAt = os.clock()
+                trial.desiredPos = Vector3.new(cPart.Position.X, cPart.Position.Y + 40, cPart.Position.Z)
+                trial.status = "Trial Cyborg -> Bay cao ne bom"
+                return
+            end
+        end
+    end
+
+    -- BUOC 3: XONG TRIAL -> TU DONG KILL PLAYER TRONG DAU TRUONG PVP (CHI KICH SAU KHI DA VAO PHONG TRIAL HOAC BAT THU CONG)
+    if cfg.killTrialPlr and (trial.didTrialObj or cfg.killTrialNow) then
+        local tPlr, tCh, tDist = trial.findKillTarget(root, true)
+        if tPlr and tCh then
+            local tRoot = tCh:FindFirstChild("HumanoidRootPart")
+            if tRoot then
+                trial.killTargetName = tPlr.Name
+                trial.desiredPos = tRoot.Position + Vector3.new(0, 4.5, 0)
+                trial.status = "Trial PvP -> Kill " .. tPlr.Name .. " (" .. tostring(math.floor(tDist)) .. "m)"
+                if tDist <= 34 then
+                    trial.attackPlayerTarget(tCh, tDist)
+                end
+                return
+            end
+        elseif trial.didTrialObj and (os.clock() - trial.lastObjAt > 3) then
+            trial.didTrialObj = false
+            trial.killTargetName = ""
+            note("Trial PvP Xong!", "Da ha het nguoi choi trong Trial! Len Dong Ho up Gear.")
+        end
+    end
+
+    -- BUOC 4: DANG O SANH TEMPLE OF TIME -> BAY TOI CUA TOC VA TU BAT V3 CHO MO CUA
     local doorPos = RACE_DOORS[rLow] or TEMPLE_POS
     for k, pos in pairs(RACE_DOORS) do
         if string.find(rLow, k, 1, true) then doorPos = pos; break end
@@ -1434,10 +1674,10 @@ local function trialTick()
     local distDoor = (root.Position - doorPos).Magnitude
     trial.desiredPos = doorPos + Vector3.new(0, 3, 0)
     if distDoor <= 28 then
-        trial.status = "Trial: Cua " .. (rName ~= "" and rName or "V4") .. " (Tu bat V3)"
+        trial.status = "Cua " .. (rName ~= "" and rName or "V4") .. " (Tu bat V3)"
         triggerRaceV3Skill()
     else
-        trial.status = "Trial -> Bay cua " .. (rName ~= "" and rName or "V4") .. " (" .. tostring(math.floor(distDoor)) .. "m)"
+        trial.status = "Bay cua " .. (rName ~= "" and rName or "V4") .. " (" .. tostring(math.floor(distDoor)) .. "m)"
     end
 end
 
@@ -1883,10 +2123,10 @@ function melee.invokeBuy(style)
     local comm = getCommF()
     if not comm then return false, "Khong tim thay Remote game!" end
     if style.preArgs then
-        pcall(function() comm:InvokeServer(unpack(style.preArgs)) end)
+        pcall(function() comm:InvokeServer((table.unpack or unpack)(style.preArgs)) end)
         task.wait(0.15)
     end
-    local okR, resR = pcall(function() return comm:InvokeServer(unpack(style.args)) end)
+    local okR, resR = pcall(function() return comm:InvokeServer((table.unpack or unpack)(style.args)) end)
     task.wait(0.45)
     if melee.hasEquippedStyle(style.name) then
         return true, "Da mua / trang bi thanh cong: " .. style.name .. "!"
@@ -2001,7 +2241,7 @@ end
 
 function melee.findAutoExecFile()
     if type(isfile) ~= "function" then return "" end
-    for _, fname in ipairs({ AUTO_FILE, "chillstore_hud_v18.lua", "chillstore_hud_v17.lua", "chillstore_hud_v16.lua", "chillstore_hud_v15.lua" }) do
+    for _, fname in ipairs({ AUTO_FILE, "chillstore_hud_v20.lua", "chillstore_hud_v19.lua", "chillstore_hud_v18.lua", "chillstore_hud_v17.lua", "chillstore_hud_v16.lua", "chillstore_hud_v15.lua" }) do
         local okF, ex = pcall(isfile, fname)
         if okF and ex then return fname end
     end
@@ -2041,6 +2281,228 @@ function melee.armAutoExec(manual)
     melee.autoExecStatus = "San sang: tu bat " .. fName .. " khi doi server"
     if manual then note("Auto Bat Script: ON", "Da dang ky tu dong bat " .. fName .. " khi doi server!") end
     return true
+end
+
+-- ================= AUTO NHAT RUONG (BAT LEN BAY NHAT MUOT XUYEN TUONG) =================
+local chest = {
+    status = "Tat", desiredPos = nil, noclipConn = nil, holdConn = nil,
+    curTarget = nil, reachAt = 0, collected = 0,
+    blacklist = {}, cache = {}, lastScan = 0, rareNotified = false
+}
+
+function chest.getPart(obj)
+    if not obj or not obj.Parent then return nil end
+    if obj:IsA("BasePart") then
+        if obj.Transparency >= 0.99 then return nil end
+        return obj
+    end
+    if obj:IsA("Model") then
+        local p = obj.PrimaryPart or obj:FindFirstChild("Hitbox") or obj:FindFirstChild("Chest") or obj:FindFirstChildWhichIsA("BasePart", true)
+        if p and p.Transparency < 0.99 then return p end
+    end
+    return nil
+end
+
+function chest.isChestObj(obj)
+    if not obj or not obj.Parent then return false end
+    local low = string.lower(obj.Name)
+    if not string.find(low, "chest", 1, true) then return false end
+    if string.find(low, "label", 1, true) or string.find(low, "gui", 1, true) then return false end
+    return chest.getPart(obj) ~= nil
+end
+
+function chest.refreshCache(force)
+    local now = os.clock()
+    if (not force) and (now - chest.lastScan < 1.2) and (#chest.cache > 0) then return end
+    chest.lastScan = now
+    local list = {}
+    local seen = {}
+
+    local function addObj(obj)
+        if seen[obj] then return end
+        local p = chest.getPart(obj)
+        if p then
+            seen[obj] = true
+            table.insert(list, { obj = obj, part = p })
+        end
+    end
+
+    -- 1. Folder ChestModels (ban Blox Fruits moi)
+    local cm = workspace:FindFirstChild("ChestModels")
+    if cm then
+        for _, obj in ipairs(cm:GetChildren()) do
+            addObj(obj)
+        end
+    end
+
+    -- 2. Cac ruong nam truc tiep trong workspace (Chest1, Chest2, Chest3, ...)
+    for _, obj in ipairs(workspace:GetChildren()) do
+        if chest.isChestObj(obj) then addObj(obj) end
+    end
+
+    -- 3. Du phong quet Map neu chua thay ruong nao
+    if #list == 0 then
+        local mp = workspace:FindFirstChild("Map")
+        if mp then
+            for _, obj in ipairs(mp:GetDescendants()) do
+                if (obj:IsA("Model") or obj:IsA("BasePart")) and chest.isChestObj(obj) then
+                    addObj(obj)
+                end
+            end
+        end
+    end
+
+    chest.cache = list
+end
+
+function chest.clearPhysics()
+    chest.desiredPos = nil
+    chest.curTarget = nil
+    chest.reachAt = 0
+    if chest.noclipConn then pcall(function() chest.noclipConn:Disconnect() end); chest.noclipConn = nil end
+    if chest.holdConn then pcall(function() chest.holdConn:Disconnect() end); chest.holdConn = nil end
+    local ch = LP.Character
+    if ch then
+        local root = ch:FindFirstChild("HumanoidRootPart")
+        if root then
+            local oldBv = root:FindFirstChild("CS_ChestBV")
+            if oldBv then pcall(function() oldBv:Destroy() end) end
+        end
+        if (not cfg.farmOn) and (not flyPlr.active) and (not cfg.autoTrial) and (not cfg.killTrialNow) and (not trial.goingTemple) and (not fruit.busy) and (not melee.busy) then
+            restoreHumanoidStates(ch)
+            restorePassedWalls(true)
+        end
+    end
+end
+
+function chest.setPhysics(on)
+    if on and not chest.noclipConn then
+        chest.noclipConn = RunService.Stepped:Connect(function()
+            if (not cfg.autoChest) or fruit.busy or melee.busy then return end
+            applyFullCharNoclip(LP.Character)
+        end)
+    elseif (not on) and chest.noclipConn then
+        chest.clearPhysics()
+        return
+    end
+    if on and not chest.holdConn then
+        chest.holdConn = RunService.Heartbeat:Connect(function(dt)
+            if (not cfg.autoChest) or fruit.busy or melee.busy then return end
+            local tgtPos = chest.desiredPos; if not tgtPos then return end
+            local ch = LP.Character; local root = ch and ch:FindFirstChild("HumanoidRootPart")
+            local hum = ch and ch:FindFirstChildOfClass("Humanoid")
+            if not root or not hum or hum.Health <= 0 then return end
+            applyFullCharNoclip(ch)
+            smoothFlyStep(ch, root, hum, tgtPos, dt, "CS_ChestBV", 320)
+        end)
+    elseif (not on) and chest.holdConn then
+        chest.clearPhysics()
+    end
+end
+
+function chest.findNearest(myPos)
+    local now = os.clock()
+    for ref, expAt in pairs(chest.blacklist) do
+        if (not ref) or (not ref.Parent) or now >= expAt then chest.blacklist[ref] = nil end
+    end
+    chest.refreshCache(false)
+
+    local bestRec, bestDist = nil, math.huge
+    for _, rec in ipairs(chest.cache) do
+        local obj, part = rec.obj, rec.part
+        if obj and obj.Parent and part and part.Parent and part.Transparency < 0.99 and (not chest.blacklist[obj]) then
+            local d = (part.Position - myPos).Magnitude
+            if d < bestDist then bestRec = rec; bestDist = d end
+        end
+    end
+    if not bestRec then
+        chest.refreshCache(true)
+        for _, rec in ipairs(chest.cache) do
+            local obj, part = rec.obj, rec.part
+            if obj and obj.Parent and part and part.Parent and part.Transparency < 0.99 and (not chest.blacklist[obj]) then
+                local d = (part.Position - myPos).Magnitude
+                if d < bestDist then bestRec = rec; bestDist = d end
+            end
+        end
+    end
+    return bestRec, bestDist
+end
+
+function chest.checkRareDrop()
+    for _, itemName in ipairs({ "Fist of Darkness", "God's Chalice" }) do
+        if checkToolOwned(itemName) then return itemName end
+    end
+    return nil
+end
+
+function chest.tick(onRareCb)
+    if (not cfg.autoChest) or fruit.busy or melee.busy then
+        if not cfg.autoChest then chest.setPhysics(false); chest.status = "Tat" end
+        return
+    end
+
+    if cfg.chestStopRare then
+        local rare = chest.checkRareDrop()
+        if rare then
+            cfg.autoChest = false
+            chest.setPhysics(false)
+            chest.status = "Da co: " .. rare
+            if not chest.rareNotified then
+                chest.rareNotified = true
+                note("NHAT DUOC VAT PHAM HIEM!", "Da co " .. rare .. " -> Da tu dung Auto Nhat Ruong!")
+                if onRareCb then pcall(onRareCb, rare) end
+            end
+            return
+        else
+            chest.rareNotified = false
+        end
+    end
+
+    local ch = LP.Character; local root = ch and ch:FindFirstChild("HumanoidRootPart")
+    local hum = ch and ch:FindFirstChildOfClass("Humanoid")
+    if not ch or not root or not hum or hum.Health <= 0 then
+        chest.desiredPos = nil; chest.curTarget = nil; chest.status = "Ruong: Hoi sinh..."; return
+    end
+
+    chest.setPhysics(true)
+    local rec, dist = chest.findNearest(root.Position)
+    if not rec then
+        chest.curTarget = nil; chest.reachAt = 0
+        chest.desiredPos = root.Position
+        chest.status = "Ruong (" .. tostring(chest.collected) .. "): Cho spawn..."
+        return
+    end
+
+    local now = os.clock()
+    if chest.curTarget ~= rec.obj then
+        chest.curTarget = rec.obj
+        chest.reachAt = 0
+    end
+
+    local cPos = rec.part.Position
+    chest.desiredPos = cPos + Vector3.new(0, 1.5, 0)
+    chest.status = "Ruong (" .. tostring(chest.collected) .. "): Bay " .. tostring(math.floor(dist)) .. "m"
+
+    if dist <= 14 then
+        if chest.reachAt == 0 then chest.reachAt = now end
+        pcall(function() root.CFrame = CFrame.new(cPos + Vector3.new(0, 0.5, 0)) end)
+        if type(firetouchinterest) == "function" then
+            pcall(function()
+                firetouchinterest(root, rec.part, 0)
+                firetouchinterest(root, rec.part, 1)
+            end)
+        end
+        task.wait(0.10)
+        if (not rec.obj.Parent) or (not rec.part.Parent) or rec.part.Transparency >= 0.99 then
+            chest.collected = chest.collected + 1
+            chest.blacklist[rec.obj] = now + 8
+            chest.curTarget = nil; chest.reachAt = 0
+            chest.status = "Da nhat " .. tostring(chest.collected) .. " ruong"
+        elseif now - chest.reachAt >= 2.2 then
+            chest.blacklist[rec.obj] = now + 18
+            chest.curTarget = nil; chest.reachAt = 0
+        end
+    end
 end
 
 -- ================= AIM BODY NGUOI CHOI =================
@@ -2484,6 +2946,10 @@ ui.cHUp, ui.sHUp       = mkMiniSeg(hCard, 1, -36, 0, 28, 12, "+")
 ui.actWep = mkActionCard(pgFarm, "Vu Khi Su Dung", "Tu dong cam vu khi & bat Haki Buso", "Melee >")
 ui.actFarmRoll = mkActionCard(pgFarm, "Random Fruits (Bay -> Quay Lai)", "Bay den NPC Gacha random trai roi tu quay lai farm", "Roll >")
 
+mkSection(pgFarm, "Auto Nhat Ruong (Bay Nhat Lien Tuc)")
+ui.tgChest     = mkToggleCard(pgFarm, "Auto Nhat Ruong (Auto Chest)", "Bat len tu dong bay xuyen tuong nhat tat ca ruong tren map")
+ui.tgChestRare = mkToggleCard(pgFarm, "Dung Khi Co Fist / Chalice", "Tu dung nhat ruong & gui Webhook khi nhat duoc Fist / Chalice")
+
 -- === TAB 3: FRUITS (RANDOM FRUITS + AUTO RANDOM + STORE FRUITS) ===
 mkSection(pgFruits, "Random Fruits (Bay den NPC -> Roll -> Quay lai Farm)")
 ui.actRollFruit = mkActionCard(pgFruits, "Random Fruits", "Bay den Blox Fruit Gacha, mua ngau nhien roi quay lai farm", "Roll >")
@@ -2561,15 +3027,19 @@ ui.btnV4Scan.Text = "Quet Lai"; ui.btnV4Scan.TextColor3 = Color3.fromRGB(255, 25
 ui.btnV4Scan.Font = Enum.Font.GothamBold; ui.btnV4Scan.TextSize = 11; ui.btnV4Scan.Parent = v4StatCard
 cr(ui.btnV4Scan, 8); st(ui.btnV4Scan, Color3.fromRGB(190, 232, 255), 1, 0.40)
 
-mkSection(pgRace, "Tu dong V4, Mua Gear & Trial")
-ui.tgAutoV4 = mkToggleCard(pgRace, "Auto Bat Toc V4", "Day thanh RaceEnergy tu dong kich hoat V4")
-ui.tgBuyV4  = mkToggleCard(pgRace, "Auto Buy Gear V4", "Du train & du F tu dong mua nang cap + gui Webhook")
-ui.tgTrial  = mkToggleCard(pgRace, "Auto Trial (Sea 3)", "Tu bay cua Toc bat V3 & tu hoan thanh phong Trial")
+mkSection(pgRace, "Tu dong V4, Mua Gear & Auto Trial")
+ui.tgAutoV4   = mkToggleCard(pgRace, "Auto Bat Toc V4", "Day thanh RaceEnergy tu dong kich hoat V4")
+ui.tgBuyV4    = mkToggleCard(pgRace, "Auto Buy Gear V4", "Du train & du F tu dong mua nang cap + gui Webhook")
+ui.tgTrial    = mkToggleCard(pgRace, "Auto Trial (Dai Thu -> NPC -> V4)", "Tu bay dinh Cay Dai Thu noi NPC vao Temple, mo cua & lam Trial")
+ui.tgKillTr   = mkToggleCard(pgRace, "Auto Kill Player (Sau Trial)", "Xong Trial tu dong bay danh & ket lieu nguoi choi trong dau truong")
+ui.tgKillNow  = mkToggleCard(pgRace, "Kill Player Ngay (PvP / Trial)", "Bat de san & danh nhanh nguoi choi gan nhat / trong phong PvP")
+ui.tgKillSk   = mkToggleCard(pgRace, "Tung Skill Z/X/C Khi Kill", "Tu xa combo Z/X/C + M1 de ket lieu le khong bi danh lau")
 
 mkSection(pgRace, "Hanh dong nhanh")
-ui.actV4Now  = mkActionCard(pgRace, "Bat Toc V4 Ngay", "Gui lenh kich hoat Awakening / phim Y thu cong", "Bat >")
-ui.actBuyNow = mkActionCard(pgRace, "Mua Gear V4 Ngay", "Goi UpgradeRace -> Buy ngay lap tuc", "Mua >")
-ui.actV4Wh   = mkActionCard(pgRace, "Gui Bao Cao V4 -> Webhook", "Gui so Gear thieu & so Trial con lai len Discord", "Gui >")
+ui.actGoTemple = mkActionCard(pgRace, "Bay Dinh Dai Thu -> Vao V4", "Tu bay len dinh Cay Dai Thu, noi NPC vao Temple of Time", "Vao >")
+ui.actV4Now    = mkActionCard(pgRace, "Bat Toc V4 Ngay", "Gui lenh kich hoat Awakening / phim Y thu cong", "Bat >")
+ui.actBuyNow   = mkActionCard(pgRace, "Mua Gear V4 Ngay", "Goi UpgradeRace -> Buy ngay lap tuc", "Mua >")
+ui.actV4Wh     = mkActionCard(pgRace, "Gui Bao Cao V4 -> Webhook", "Gui so Gear thieu & so Trial con lai len Discord", "Gui >")
 
 -- === TAB 6: WEBHOOK & PING ===
 mkSection(pgWebhook, "Cau hinh Discord Webhook")
@@ -2742,6 +3212,11 @@ local function syncUI()
 
     ui.tgFarm:set(cfg.farmOn)
     ui.tgAutoQ:set(cfg.autoQuest)
+    if ui.tgChest then
+        ui.tgChest:set(cfg.autoChest)
+        ui.tgChest.subLbl.Text = cfg.autoChest and chest.status or "Bat len tu dong bay xuyen tuong nhat tat ca ruong tren map"
+    end
+    if ui.tgChestRare then ui.tgChestRare:set(cfg.chestStopRare) end
     ui.cHeight.Text = "Cao: " .. tostring(cfg.farmHeight)
     local sw = cfg.weaponType == "Blox Fruit" and "Fruit" or tostring(cfg.weaponType or "Melee")
     ui.actWep.btn.Text = sw .. " >"
@@ -2790,6 +3265,16 @@ local function syncUI()
     ui.tgAutoV4.subLbl.Text = cfg.autoV4 and ("Trang thai: " .. (v4State.transformed and "DANG BAT" or (tostring(v4State.energyPct) .. "%"))) or "Day thanh RaceEnergy tu dong kich hoat V4"
     ui.tgBuyV4:set(cfg.autoBuyV4)
     ui.tgTrial:set(cfg.autoTrial)
+    if ui.tgKillTr then ui.tgKillTr:set(cfg.killTrialPlr) end
+    if ui.tgKillNow then
+        ui.tgKillNow:set(cfg.killTrialNow)
+        ui.tgKillNow.subLbl.Text = cfg.killTrialNow and trial.status or "Bat de san & danh nhanh nguoi choi gan nhat / trong phong PvP"
+    end
+    if ui.tgKillSk then ui.tgKillSk:set(cfg.killUseSkill) end
+    if ui.actGoTemple then
+        ui.actGoTemple.btn.Text = trial.goingTemple and "Huy" or "Vao >"
+        ui.actGoTemple.subLbl.Text = trial.goingTemple and trial.status or "Tu bay len dinh Cay Dai Thu, noi NPC vao Temple of Time"
+    end
     ui.v4InfoTitle.Text = scanCache.v4Scanned and (scanCache.v4Race .. "  |  Gear " .. tostring(scanCache.v4Gear) .. "/5" .. (scanCache.v4Full and " [FULL]" or (" (Con " .. tostring(scanCache.v4MissingGears) .. " Gear)"))) or "Dang quet Toc V4..."
     ui.v4InfoSub.Text = buildV4Text()
 
@@ -2884,7 +3369,7 @@ local fpsConn = RunService.RenderStepped:Connect(function(dt)
 end)
 gui.AncestryChanged:Connect(function(_, p)
     if not p then
-        cfg.farmOn = false; setFarmNoclip(false); cfg.aimBody = false; setAimBodyLoop(false); stopFlyToPlayer(true); cfg.autoTrial = false; setTrialPhysics(false); fruit.busy = false; fruit.cancel = true; fruit.clearPhysics(); melee.busy = false; melee.cancel = true; melee.clearPhysics()
+        cfg.farmOn = false; setFarmNoclip(false); cfg.aimBody = false; setAimBodyLoop(false); stopFlyToPlayer(true); cfg.autoTrial = false; cfg.killTrialNow = false; trial.goingTemple = false; setTrialPhysics(false); fruit.busy = false; fruit.cancel = true; fruit.clearPhysics(); melee.busy = false; melee.cancel = true; melee.clearPhysics(); cfg.autoChest = false; chest.setPhysics(false)
         if not cfg.render3D then pcall(function() RunService:Set3dRenderingEnabled(true) end) end
         if fpsConn then pcall(function() fpsConn:Disconnect() end) end
         if plrLeaveConn then pcall(function() plrLeaveConn:Disconnect() end) end
@@ -2908,7 +3393,10 @@ end
 
 local function checkAllGoals(lvN, bN, fN)
     if cfg.mBeli and (not cfg.sentBeli) and cfg.tgBeli > 0 and type(bN) == "number" and bN >= cfg.tgBeli then
-        cfg.sentBeli = true; if cfg.farmOn then cfg.farmOn = false; setFarmNoclip(false); syncUI() end; saveAll()
+        cfg.sentBeli = true
+        if cfg.farmOn then cfg.farmOn = false; setFarmNoclip(false) end
+        if cfg.autoChest then cfg.autoChest = false; chest.setPhysics(false) end
+        syncUI(); saveAll()
         fireGoalWebhook("beli", "DA DU BELI - HOAN THANH DON!", "Acc **" .. tostring(LP.Name) .. "** da dat du **" .. fmtNum(cfg.tgBeli) .. " Beli**! (Da tu dung Farm)", "**Beli:** `" .. fmtDot(bN) .. "` (" .. fmtNum(bN) .. ") / `" .. fmtDot(cfg.tgBeli) .. "`", 65380)
     end
     if cfg.mF and (not cfg.sentF) and cfg.tgF > 0 and type(fN) == "number" and fN >= cfg.tgF then
@@ -2953,8 +3441,9 @@ local function refresh()
     local extraParts = {}
     if melee.busy then table.insert(extraParts, melee.status) end
     if fruit.busy then table.insert(extraParts, fruit.status) end
-    if cfg.autoTrial then table.insert(extraParts, trial.status) end
+    if cfg.autoTrial or cfg.killTrialNow or trial.goingTemple then table.insert(extraParts, trial.status) end
     if flyPlr.active then table.insert(extraParts, flyPlr.status) end
+    if cfg.autoChest then table.insert(extraParts, chest.status) end
     if cfg.farmOn then table.insert(extraParts, farm.status) end
     if cfg.autoV4 then table.insert(extraParts, v4State.label) end
     if cfg.aimBody then table.insert(extraParts, (aim.targetName ~= "") and ("Aim: " .. aim.targetName .. " (" .. tostring(aim.targetDist) .. "m)") or "Aim: Cho dich...") end
@@ -2966,9 +3455,16 @@ local function refresh()
     local fpsCol = rt.fps >= 50 and Color3.fromRGB(130, 255, 190) or (rt.fps >= 30 and Color3.fromRGB(255, 232, 125) or Color3.fromRGB(255, 125, 135))
     ui.fpsLbl.Text = tostring(rt.fps) .. " FPS"; ui.fpsLbl.TextColor3 = fpsCol
     ui.pFpsMini.Text = tostring(rt.fps) .. " FPS"; ui.pFpsMini.TextColor3 = fpsCol
-    if pop.Visible and cfg.activeTab == 7 then ui.v4InfoSub.Text = buildV4Text() end
+    if pop.Visible and cfg.activeTab == 7 then
+        ui.v4InfoSub.Text = buildV4Text()
+        if cfg.killTrialNow and ui.tgKillNow then ui.tgKillNow.subLbl.Text = trial.status end
+        if trial.goingTemple and ui.actGoTemple then ui.actGoTemple.subLbl.Text = trial.status end
+    end
     if pop.Visible and cfg.activeTab == 4 and melee.busy then
         ui.actBuyMelee.subLbl.Text = melee.status
+    end
+    if pop.Visible and cfg.activeTab == 2 and cfg.autoChest and ui.tgChest then
+        ui.tgChest.subLbl.Text = chest.status
     end
     if pop.Visible and (cfg.activeTab == 2 or cfg.activeTab == 3) and fruit.busy then
         ui.actRollFruit.subLbl.Text = fruit.status
@@ -3026,7 +3522,8 @@ end
 local function toggleFarm()
     cfg.farmOn = not cfg.farmOn; farm.questFails = 0; farm.questPauseUntil = 0
     if cfg.farmOn and flyPlr.active then stopFlyToPlayer(true) end
-    if cfg.farmOn and cfg.autoTrial then cfg.autoTrial = false; setTrialPhysics(false) end
+    if cfg.farmOn and cfg.autoChest then cfg.autoChest = false; chest.setPhysics(false) end
+    if cfg.farmOn and (cfg.autoTrial or cfg.killTrialNow or trial.goingTemple) then cfg.autoTrial = false; cfg.killTrialNow = false; trial.goingTemple = false; setTrialPhysics(false) end
     if not cfg.farmOn then setFarmNoclip(false); resetFarmTarget() end
     syncUI(); saveAll()
     note(cfg.farmOn and "Auto Farm: ON" or "Auto Farm: OFF", cfg.farmOn and (getModeLabel(cfg.farmIsland) .. " | NV: " .. (cfg.autoQuest and "ON" or "OFF")) or "Da dung farm.")
@@ -3035,7 +3532,8 @@ end
 local function toggleFlyToPlayer()
     if flyPlr.active then stopFlyToPlayer(false, "Da dung bay den nguoi choi.")
     else
-        if cfg.autoTrial then cfg.autoTrial = false; setTrialPhysics(false) end
+        if cfg.autoChest then cfg.autoChest = false; chest.setPhysics(false) end
+        if cfg.autoTrial or cfg.killTrialNow or trial.goingTemple then cfg.autoTrial = false; cfg.killTrialNow = false; trial.goingTemple = false; setTrialPhysics(false) end
         local okF = startFlyToPlayer(function() syncUI(); refresh() end)
         if okF then note("Bay Nguoi Choi: ON", (cfg.flyFollow and "Dang bam theo: " or "Dang bay den: ") .. flyPlr.targetName); rebuildPlayerList() end
     end
@@ -3125,6 +3623,24 @@ local function triggerManualRandomFruit()
     end)
 end
 ui.actFarmRoll.btn.MouseButton1Click:Connect(triggerManualRandomFruit)
+ui.tgChest.hit.MouseButton1Click:Connect(function()
+    cfg.autoChest = not cfg.autoChest
+    if cfg.autoChest then
+        chest.blacklist = {}; chest.curTarget = nil; chest.reachAt = 0; chest.rareNotified = false
+        if cfg.farmOn then cfg.farmOn = false; setFarmNoclip(false); resetFarmTarget() end
+        if flyPlr.active then stopFlyToPlayer(true) end
+        if cfg.autoTrial or cfg.killTrialNow or trial.goingTemple then cfg.autoTrial = false; cfg.killTrialNow = false; trial.goingTemple = false; setTrialPhysics(false) end
+    else
+        chest.setPhysics(false)
+    end
+    syncUI(); saveAll()
+    note(cfg.autoChest and "Auto Nhat Ruong: ON" or "Auto Nhat Ruong: OFF", cfg.autoChest and "Dang bay xuyen tuong nhat ruong toan map!" or "Da dung nhat ruong.")
+    refresh()
+end)
+ui.tgChestRare.hit.MouseButton1Click:Connect(function()
+    cfg.chestStopRare = not cfg.chestStopRare; syncUI(); saveAll()
+    note("Dung Khi Co Fist/Chalice", cfg.chestStopRare and "ON: Co Fist of Darkness / God's Chalice se tu dung & bao Webhook!" or "OFF: Bay nhat ruong lien tuc khong dung.")
+end)
 ui.actRollFruit.btn.MouseButton1Click:Connect(triggerManualRandomFruit)
 ui.tgAutoRoll.hit.MouseButton1Click:Connect(function()
     cfg.autoRandomFruit = not cfg.autoRandomFruit; fruit.lastAutoCheck = 0
@@ -3197,12 +3713,56 @@ ui.tgBuyV4.hit.MouseButton1Click:Connect(function()
 end)
 ui.tgTrial.hit.MouseButton1Click:Connect(function()
     cfg.autoTrial = not cfg.autoTrial
+    trial.goingTemple = false
     if cfg.autoTrial then
-        cfg.mV4 = true
+        cfg.mV4 = true; trial.didTrialObj = false
         if cfg.farmOn then cfg.farmOn = false; setFarmNoclip(false); resetFarmTarget() end
+        if cfg.autoChest then cfg.autoChest = false; chest.setPhysics(false) end
         if flyPlr.active then stopFlyToPlayer(true) end
-    else setTrialPhysics(false) end
-    syncUI(); saveAll(); note(cfg.autoTrial and "Auto Trial: ON" or "Auto Trial: OFF", cfg.autoTrial and "Tu bay cua Toc bat V3 & lam Trial!" or "Da tat Auto Trial."); refresh()
+    elseif not cfg.killTrialNow then
+        setTrialPhysics(false)
+    end
+    syncUI(); saveAll()
+    note(cfg.autoTrial and "Auto Trial: ON" or "Auto Trial: OFF", cfg.autoTrial and "Tu bay dinh Cay Dai Thu -> NPC vao V4 -> Lam Trial" .. (cfg.killTrialPlr and " -> Kill Player!" or "!") or "Da tat Auto Trial.")
+    refresh()
+end)
+ui.tgKillTr.hit.MouseButton1Click:Connect(function()
+    cfg.killTrialPlr = not cfg.killTrialPlr; syncUI(); saveAll()
+    note("Auto Kill Player (Sau Trial)", cfg.killTrialPlr and "ON: Xong Trial tu dong san & kill nguoi choi!" or "OFF: Chi lam nhiem vu Trial.")
+end)
+ui.tgKillNow.hit.MouseButton1Click:Connect(function()
+    cfg.killTrialNow = not cfg.killTrialNow
+    if cfg.killTrialNow then
+        if cfg.farmOn then cfg.farmOn = false; setFarmNoclip(false); resetFarmTarget() end
+        if cfg.autoChest then cfg.autoChest = false; chest.setPhysics(false) end
+        if flyPlr.active then stopFlyToPlayer(true) end
+    elseif (not cfg.autoTrial) and (not trial.goingTemple) then
+        setTrialPhysics(false)
+    end
+    syncUI(); saveAll()
+    note(cfg.killTrialNow and "Kill Player: ON" or "Kill Player: OFF", cfg.killTrialNow and "Dang san & danh nhanh nguoi choi!" or "Da tat Kill Player.")
+    refresh()
+end)
+ui.tgKillSk.hit.MouseButton1Click:Connect(function()
+    cfg.killUseSkill = not cfg.killUseSkill; syncUI(); saveAll()
+    note("Combo Skill Z/X/C", cfg.killUseSkill and "ON: Tu tung skill Z/X/C khi Kill Player!" or "OFF: Chi danh thuong M1.")
+end)
+ui.actGoTemple.btn.MouseButton1Click:Connect(function()
+    if trial.goingTemple then
+        trial.goingTemple = false
+        if (not cfg.autoTrial) and (not cfg.killTrialNow) then setTrialPhysics(false) end
+        syncUI(); refresh(); note("Temple of Time", "Da huy bay len dinh Cay Dai Thu.")
+        return
+    end
+    if getCurrentSea() ~= 3 then
+        note("Temple of Time", "Ban can o Sea 3 de len dinh Cay Dai Thu vao phong V4!"); return
+    end
+    if cfg.farmOn then cfg.farmOn = false; setFarmNoclip(false); resetFarmTarget() end
+    if cfg.autoChest then cfg.autoChest = false; chest.setPhysics(false) end
+    if flyPlr.active then stopFlyToPlayer(true) end
+    trial.goingTemple = true
+    syncUI(); refresh()
+    note("Temple of Time", "Dang bay len dinh Cay Dai Thu noi NPC vao V4...")
 end)
 ui.actV4Now.btn.MouseButton1Click:Connect(function()
     task.spawn(function() local okV, msgV = activateRaceV4Once(true); syncUI(); refresh(); note(okV and "Bat Toc V4" or "Toc V4", msgV) end)
@@ -3254,20 +3814,20 @@ ui.menuBtn.MouseButton1Click:Connect(function()
 end)
 ui.miniBtn.MouseButton1Click:Connect(function() rt.mini = not rt.mini; ui.miniBtn.Text = rt.mini and "+" or "-"; refresh() end)
 ui.pClose.MouseButton1Click:Connect(function()
-    if cfg.ord ~= "" or cfg.dis ~= "" or cfg.tgBeli > 0 or cfg.tgF > 0 or cfg.mCDK or cfg.mV4 or cfg.espOn or cfg.farmOn or cfg.aimBody or cfg.autoV4 or cfg.autoBuyV4 or cfg.autoTrial or flyPlr.active then
+    if cfg.ord ~= "" or cfg.dis ~= "" or cfg.tgBeli > 0 or cfg.tgF > 0 or cfg.mCDK or cfg.mV4 or cfg.espOn or cfg.farmOn or cfg.autoChest or cfg.aimBody or cfg.autoV4 or cfg.autoBuyV4 or cfg.autoTrial or cfg.killTrialNow or trial.goingTemple or flyPlr.active or fruit.busy or melee.busy then
         pop.Visible = false; bar.Visible = true; refresh()
     else
-        cfg.closed = true; cfg.farmOn = false; setFarmNoclip(false); cfg.aimBody = false; setAimBodyLoop(false); stopFlyToPlayer(true); cfg.autoTrial = false; setTrialPhysics(false); saveAll(); gui:Destroy()
+        cfg.closed = true; cfg.farmOn = false; setFarmNoclip(false); cfg.autoChest = false; chest.setPhysics(false); cfg.aimBody = false; setAimBodyLoop(false); stopFlyToPlayer(true); cfg.autoTrial = false; cfg.killTrialNow = false; trial.goingTemple = false; setTrialPhysics(false); fruit.busy = false; fruit.cancel = true; fruit.clearPhysics(); melee.busy = false; melee.cancel = true; melee.clearPhysics(); saveAll(); gui:Destroy()
     end
 end)
 ui.xBtn.MouseButton1Click:Connect(function()
-    cfg.closed = true; cfg.farmOn = false; setFarmNoclip(false); cfg.aimBody = false; setAimBodyLoop(false); stopFlyToPlayer(true); cfg.autoTrial = false; setTrialPhysics(false); fruit.busy = false; fruit.cancel = true; fruit.clearPhysics(); melee.busy = false; melee.cancel = true; melee.clearPhysics()
+    cfg.closed = true; cfg.farmOn = false; setFarmNoclip(false); cfg.aimBody = false; setAimBodyLoop(false); stopFlyToPlayer(true); cfg.autoTrial = false; cfg.killTrialNow = false; trial.goingTemple = false; setTrialPhysics(false); fruit.busy = false; fruit.cancel = true; fruit.clearPhysics(); melee.busy = false; melee.cancel = true; melee.clearPhysics(); cfg.autoChest = false; chest.setPhysics(false)
     if not cfg.render3D then pcall(function() RunService:Set3dRenderingEnabled(true) end) end
     saveAll(); gui:Destroy()
 end)
 
 -- ================= KHOI TAO & CAC VONG LAP CHAY NEN =================
-local hasSaved = (cfg.ord ~= "" or cfg.dis ~= "" or cfg.tgBeli > 0 or cfg.tgF > 0 or cfg.mCDK or cfg.mV4 or cfg.farmOn or cfg.aimBody or cfg.autoV4)
+local hasSaved = (cfg.ord ~= "" or cfg.dis ~= "" or cfg.tgBeli > 0 or cfg.tgF > 0 or cfg.mCDK or cfg.mV4 or cfg.farmOn or cfg.autoChest or cfg.aimBody or cfg.autoV4)
 if isHop and hasSaved then pop.Visible = false; bar.Visible = true else pop.Visible = true; bar.Visible = false end
 melee.armAutoExec(false); setActiveTab(1); applyGlassTheme(); syncUI(); ui.rebuildMeleeList(); rebuildPlayerList(); refresh(); triggerScan()
 if cfg.fixLag then applyStrongFixLag(true) end; if cfg.espOn then updateAllESP() end; if cfg.aimBody then setAimBodyLoop(true) end
@@ -3286,11 +3846,29 @@ pcall(function()
     end)
 end)
 task.spawn(function() while gui and gui.Parent do if cfg.farmOn then pcall(farmTick); task.wait(0.08) else setFarmNoclip(false); task.wait(0.30) end end end)
-task.spawn(function() while gui and gui.Parent do if cfg.autoTrial then pcall(trialTick); task.wait(0.10) else setTrialPhysics(false); task.wait(0.35) end end end)
+task.spawn(function()
+    while gui and gui.Parent do
+        if cfg.autoChest then
+            pcall(chest.tick, function(rareName)
+                syncUI(); saveAll()
+                if cfg.wh ~= "" then
+                    fireGoalWebhook("rarechest", "NHAT DUOC VAT PHAM HIEM!",
+                        "Acc **" .. tostring(LP.Name) .. "** vua nhat duoc **" .. tostring(rareName) .. "** tu Ruong! (Da tu dung Auto Chest)",
+                        "**Vat pham:** `" .. tostring(rareName) .. "` | **Tong ruong da nhat:** `" .. tostring(chest.collected) .. "`", 16766720)
+                end
+            end)
+            task.wait(0.08)
+        else
+            chest.setPhysics(false)
+            task.wait(0.30)
+        end
+    end
+end)
+task.spawn(function() while gui and gui.Parent do if cfg.autoTrial or cfg.killTrialNow or trial.goingTemple then pcall(trialTick); task.wait(0.08) else setTrialPhysics(false); task.wait(0.35) end end end)
 task.spawn(function() while gui and gui.Parent do if cfg.autoV4 then pcall(autoV4Tick); if pop.Visible and cfg.activeTab == 7 then syncUI() end; task.wait(0.45) else task.wait(0.75) end end end)
 task.spawn(function()
     while gui and gui.Parent do
-        if cfg.autoRandomFruit and (not fruit.busy) and (not melee.busy) and (not cfg.autoTrial) and (not flyPlr.active) then
+        if cfg.autoRandomFruit and (not fruit.busy) and (not melee.busy) and (not cfg.autoTrial) and (not cfg.killTrialNow) and (not trial.goingTemple) and (not flyPlr.active) then
             local now = os.clock()
             if now - fruit.lastAutoCheck >= 45 then
                 fruit.lastAutoCheck = now
