@@ -92,6 +92,7 @@ local cfg = {
     sentBeli = false, sentF = false, sentCDK = false, sentV4 = false,
     startTs = os.time(), closed = false, fixLag = true, espOn = false, aimBody = false, glassMode = 1,
     farmOn = false, farmIsland = "autolv", autoQuest = true, gatherMobs = true, render3D = true,
+    autoBossAll = false, stackFarm = false, stackDoughKing = true, stackRipIndra = true, stackElite = true,
     farmHeight = 7, weaponType = "Melee", uiScale = 1.0, activeTab = 1,
     autoV4 = false, autoBuyV4 = false, autoTrial = false, v4AutoTrain = true, v4TrainIsland = "farm", flyFollow = true, showLogo = true,
     autoRandomFruit = false, autoStoreFruit = true,
@@ -166,6 +167,11 @@ pcall(function()
                     end
                     if d.aq ~= nil then cfg.autoQuest = (d.aq == true) end
                     if d.gmb ~= nil then cfg.gatherMobs = (d.gmb == true) end
+                    if d.aball ~= nil then cfg.autoBossAll = (d.aball == true) end
+                    if d.stf ~= nil then cfg.stackFarm = (d.stf == true) end
+                    if d.sdk ~= nil then cfg.stackDoughKing = (d.sdk == true) end
+                    if d.sri ~= nil then cfg.stackRipIndra = (d.sri == true) end
+                    if d.sel ~= nil then cfg.stackElite = (d.sel == true) end
                     if d.v9 == true and tonumber(d.fh) then cfg.farmHeight = math.clamp(math.floor(tonumber(d.fh)), 2, 30) else cfg.farmHeight = 7 end
                     if tonumber(d.scv) then cfg.uiScale = math.clamp(tonumber(d.scv), 0.80, 1.50) end
                     if type(d.wt) == "string" and (d.wt == "Melee" or d.wt == "Sword" or d.wt == "Blox Fruit") then cfg.weaponType = d.wt end
@@ -191,7 +197,7 @@ local function saveAll()
                 o = cfg.ord, d = cfg.dis, w = cfg.wh, pg = cfg.ping, br = cfg.beliRaw, fr = cfg.fRaw, tb = cfg.tgBeli, tf = cfg.tgF,
                 mb = cfg.mBeli, mf = cfg.mF, mc = cfg.mCDK, mv = cfg.mV4, sb = cfg.sentBeli, sf = cfg.sentF, sc = cfg.sentCDK, sv = cfg.sentV4,
                 ts = cfg.startTs, cl = cfg.closed, fl = cfg.fixLag, esp = cfg.espOn, aim = cfg.aimBody, av4 = cfg.autoV4, abv4 = cfg.autoBuyV4, atr = cfg.autoTrial, v4at = cfg.v4AutoTrain, v4isl = cfg.v4TrainIsland, ff = cfg.flyFollow, sl = cfg.showLogo, arf = cfg.autoRandomFruit, asf = cfg.autoStoreFruit, ae = cfg.autoExec, aeu = cfg.autoExecUrl, mbf = cfg.meleeBackFarm, ktp = cfg.killTrialPlr, kus = cfg.killUseSkill, ach = cfg.autoChest, csr = cfg.chestStopRare, fms = cfg.farmMastery, mhp = cfg.masteryHpPct, mt = cfg.masteryTarget, muf = cfg.masteryUseF, gm = cfg.glassMode,
-                fo = cfg.farmOn, fi = cfg.farmIsland, aq = cfg.autoQuest, gmb = cfg.gatherMobs, fh = cfg.farmHeight, wt = cfg.weaponType, atm = cfg.autoTeam, scv = cfg.uiScale, v9 = true
+                fo = cfg.farmOn, fi = cfg.farmIsland, aq = cfg.autoQuest, gmb = cfg.gatherMobs, aball = cfg.autoBossAll, stf = cfg.stackFarm, sdk = cfg.stackDoughKing, sri = cfg.stackRipIndra, sel = cfg.stackElite, fh = cfg.farmHeight, wt = cfg.weaponType, atm = cfg.autoTeam, scv = cfg.uiScale, v9 = true
             }))
         end
     end)
@@ -584,8 +590,65 @@ local farm = {
     gatherPhase = "idle", gatherList = {}, gatherIdx = 1,
     gatherTagStart = 0, gatherHitAt = 0, gatherInitHp = 0,
     gatherCenterPos = nil, gatherLastDmgAt = 0, gatherTotalHp = 0,
-    gatherFallback = false, gatherMobName = ""
+    gatherFallback = false, gatherMobName = "",
+    bossBlacklist = {}, activeBossRef = nil, activeBossName = "", activeBossKind = "",
+    bossHp = 0, bossDmgAt = 0, bossInRangeAt = 0,
+    lastEliteQuest = 0, eliteQuestFails = 0, bossKills = 0, eliteKills = 0,
+    bossWhCb = nil
 }
+
+local BOSS_DB = {
+    [1] = {
+        { name = "The Gorilla King", pos = Vector3.new(-1128, 40, -451) },
+        { name = "Bobby",            pos = Vector3.new(-1131, 14, 4080) },
+        { name = "The Saw",          pos = Vector3.new(-690, 15, 1582) },
+        { name = "Yeti",             pos = Vector3.new(1185, 106, -1518) },
+        { name = "Mob Leader",       pos = Vector3.new(-2848, 7, 5342) },
+        { name = "Vice Admiral",     pos = Vector3.new(-4807, 21, 4360) },
+        { name = "Warden",           pos = Vector3.new(5232, 5, 747) },
+        { name = "Chief Warden",     pos = Vector3.new(5232, 5, 747) },
+        { name = "Swan",             pos = Vector3.new(5232, 5, 747) },
+        { name = "Magma Admiral",    pos = Vector3.new(-5694, 18, 8735) },
+        { name = "Fishman Lord",     pos = Vector3.new(61350, 31, 1095) },
+        { name = "Wysper",           pos = Vector3.new(-7927, 5551, -637) },
+        { name = "Thunder God",      pos = Vector3.new(-7751, 5606, -2315) },
+        { name = "Cyborg",           pos = Vector3.new(6138, 10, 3939) },
+        { name = "Saber Expert",     pos = Vector3.new(-1460, 30, -50) },
+        { name = "Greybeard",        pos = Vector3.new(-5023, 28, 4332) }
+    },
+    [2] = {
+        { name = "Diamond",              pos = Vector3.new(-1569, 199, -31) },
+        { name = "Jeremy",               pos = Vector3.new(2316, 449, 787) },
+        { name = "Fajita",               pos = Vector3.new(-2085, 73, -4208) },
+        { name = "Don Swan",             pos = Vector3.new(2288, 15, 863) },
+        { name = "Smoke Admiral",        pos = Vector3.new(-5078, 24, -5352) },
+        { name = "Awakened Ice Admiral", pos = Vector3.new(6473, 297, -6944) },
+        { name = "Tide Keeper",          pos = Vector3.new(-3711, 77, -11469) },
+        { name = "Darkbeard",            pos = Vector3.new(3677, 62, -3144) },
+        { name = "Cursed Captain",       pos = Vector3.new(912, 186, 33591) },
+        { name = "Order",                pos = Vector3.new(-6221, 16, -5045) }
+    },
+    [3] = {
+        { name = "Stone",                 pos = Vector3.new(-1049, 40, 6791) },
+        { name = "Island Empress",        pos = Vector3.new(5730, 602, 199) },
+        { name = "Kilo Admiral",          pos = Vector3.new(2889, 424, -7233) },
+        { name = "Captain Elephant",      pos = Vector3.new(-13393, 319, -8423) },
+        { name = "Beautiful Pirate",      pos = Vector3.new(5241, 23, 129) },
+        { name = "Cake Queen",            pos = Vector3.new(-710, 382, -11150) },
+        { name = "Longma",                pos = Vector3.new(-10218, 333, -9444) },
+        { name = "Soul Reaper",           pos = Vector3.new(-9515, 315, 6691) },
+        { name = "Cake Prince",           pos = Vector3.new(-2151, 149, -12404) },
+        { name = "Dough King",            pos = Vector3.new(-2151, 149, -12404) },
+        { name = "rip_indra True Form",   pos = Vector3.new(-5344, 424, -2735) },
+        { name = "Tyrant of the Skies",   pos = Vector3.new(-16250, 160, 1400) }
+    }
+}
+
+local ELITE_MOBS = { "Diablo", "Deandre", "Urban" }
+
+function farm.isLoopActive()
+    return cfg.farmOn or cfg.autoBossAll or cfg.stackFarm
+end
 
 local function getNetRemotes()
     if farm.netChecked then return farm.netAtk, farm.netHit end
@@ -757,7 +820,7 @@ end
 local function setFarmNoclip(on)
     if on and not farm.noclipConn then
         farm.noclipConn = RunService.Stepped:Connect(function()
-            if (not cfg.farmOn) or farm.pausedByFruit or farm.pausedByMelee then return end
+            if (not farm.isLoopActive()) or farm.pausedByFruit or farm.pausedByMelee then return end
             applyFullCharNoclip(LP.Character)
         end)
     elseif (not on) and farm.noclipConn then
@@ -766,7 +829,7 @@ local function setFarmNoclip(on)
     -- Di chuyen & giu vi tri muot 60Hz theo Heartbeat (xuyen tuong + chong giat Dao Banh)
     if on and not farm.holdConn then
         farm.holdConn = RunService.Heartbeat:Connect(function(dt)
-            if (not cfg.farmOn) or farm.pausedByFruit or farm.pausedByMelee then return end
+            if (not farm.isLoopActive()) or farm.pausedByFruit or farm.pausedByMelee then return end
             local tgtPos = farm.desiredPos; if not tgtPos then return end
             local ch = LP.Character; local root = ch and ch:FindFirstChild("HumanoidRootPart")
             local hum = ch and ch:FindFirstChildOfClass("Humanoid")
@@ -929,6 +992,25 @@ end
 local function resetFarmTarget()
     farm.curTarget = nil; farm.curTargetHp = 0; farm.curTargetDmgAt = 0; farm.inRangeAt = 0; farm.hoverPos = nil
     farm.resetGather()
+end
+
+function farm.resetBossTarget()
+    farm.activeBossRef = nil
+    farm.activeBossName = ""
+    farm.activeBossKind = ""
+    farm.bossHp = 0
+    farm.bossDmgAt = 0
+    farm.bossInRangeAt = 0
+    farm.eliteQuestFails = 0
+end
+
+function farm.stopAllFarmModes()
+    cfg.farmOn = false
+    cfg.autoBossAll = false
+    cfg.stackFarm = false
+    setFarmNoclip(false)
+    resetFarmTarget()
+    farm.resetBossTarget()
 end
 
 -- Tim 1 quai: uu tien quai NV -> chi danh quai phu khi da o bai quai NV ma quai NV chua hoi sinh
@@ -1123,12 +1205,358 @@ function farm.doMasteryFinish(targetMob, tRoot, mobList)
     end
 end
 
+-- ================= BOSS ALL SV + STACK FARM (DOUGH KING / RIP_INDRA / ELITE) =================
+function farm.getModelPos(m)
+    if not m or not m.Parent then return nil end
+    local hrp = m:FindFirstChild("HumanoidRootPart") or m:FindFirstChild("Head") or m.PrimaryPart
+    if hrp then return hrp.Position end
+    local okP, cf = pcall(function() return m:GetPivot() end)
+    if okP and cf then return cf.Position end
+    return nil
+end
+
+function farm.isBossModelAlive(m, isLive)
+    if not m or not m.Parent then return false end
+    local hum = m:FindFirstChildOfClass("Humanoid")
+    if isLive then
+        local hrp = m:FindFirstChild("HumanoidRootPart") or m:FindFirstChild("Head")
+        return hum ~= nil and hrp ~= nil and hum.Health > 0
+    end
+    if hum and hum.Health <= 0 then return false end
+    return farm.getModelPos(m) ~= nil
+end
+
+function farm.modelMatchesAny(m, patterns)
+    if not m or not m.Name then return false end
+    local a = normStr(m.Name)
+    for _, pat in ipairs(patterns) do
+        local b = normStr(pat)
+        if b ~= "" and string.find(a, b, 1, true) then
+            return true
+        end
+    end
+    return false
+end
+
+function farm.isEliteModel(m)
+    return farm.modelMatchesAny(m, ELITE_MOBS)
+end
+
+function farm.isKnownSeaBoss(m, sea)
+    if not m or not m.Name then return false, nil end
+    local low = string.lower(m.Name)
+    local rows = BOSS_DB[sea] or {}
+    for _, rec in ipairs(rows) do
+        if farm.modelMatchesAny(m, { rec.name }) then
+            return true, rec.pos
+        end
+    end
+    if string.find(low, "[boss]", 1, true) or string.find(low, "[raid boss]", 1, true) then
+        return true, nil
+    end
+    return false, nil
+end
+
+function farm.findMatchingModel(matchFn, myPos, skipBlacklist)
+    local now = os.clock()
+    for ref, expAt in pairs(farm.bossBlacklist) do
+        if (not ref) or (not ref.Parent) or now >= expAt then farm.bossBlacklist[ref] = nil end
+    end
+
+    local bestM, bestLive, bestPos, bestDist = nil, false, nil, math.huge
+
+    -- 1. Uu tien tim trong workspace.Enemies (da stream -> bay toi danh ngay)
+    local enemies = workspace:FindFirstChild("Enemies")
+    if enemies then
+        for _, m in ipairs(enemies:GetChildren()) do
+            if farm.isBossModelAlive(m, true) and (skipBlacklist or (not farm.bossBlacklist[m])) then
+                local okM, fbPos = matchFn(m)
+                if okM then
+                    local pos = farm.getModelPos(m) or fbPos
+                    if pos then
+                        local d = myPos and (pos - myPos).Magnitude or 0
+                        if d < bestDist then
+                            bestM = m; bestLive = true; bestPos = pos; bestDist = d
+                        end
+                    end
+                end
+            end
+        end
+    end
+    if bestM then return bestM, bestLive, bestPos end
+
+    -- 2. Quet ReplicatedStorage (Boss da spawn o dao xa chua stream vao workspace.Enemies)
+    for _, m in ipairs(ReplicatedStorage:GetChildren()) do
+        if m:IsA("Model") and farm.isBossModelAlive(m, false) and (skipBlacklist or (not farm.bossBlacklist[m])) then
+            local okM, fbPos = matchFn(m)
+            if okM then
+                local pos = farm.getModelPos(m) or fbPos
+                if pos then
+                    local d = myPos and (pos - myPos).Magnitude or 0
+                    if d < bestDist then
+                        bestM = m; bestLive = false; bestPos = pos; bestDist = d
+                    end
+                end
+            end
+        end
+    end
+    return bestM, bestLive, bestPos
+end
+
+-- Tra ve muc tieu uu tien cao nhat: rip_indra -> Dough King -> Elite (Elie) -> Boss All SV
+function farm.findBossOrStackTarget(myPos)
+    local sea = getCurrentSea()
+
+    if cfg.stackFarm then
+        if cfg.stackRipIndra and sea == 3 then
+            local m, isLive, pos = farm.findMatchingModel(function(obj)
+                if farm.modelMatchesAny(obj, { "rip_indra", "ripindra" }) then
+                    return true, Vector3.new(-5344, 424, -2735)
+                end
+                return false, nil
+            end, myPos, true)
+            if m then
+                return { mob = m, isLive = isLive, pos = pos, kind = "ripindra", tag = "Stack: rip_indra" }
+            end
+        end
+
+        if cfg.stackDoughKing and sea == 3 then
+            local m, isLive, pos = farm.findMatchingModel(function(obj)
+                if farm.modelMatchesAny(obj, { "Dough King", "doughking" }) then
+                    return true, Vector3.new(-2151, 149, -12404)
+                end
+                return false, nil
+            end, myPos, true)
+            if m then
+                return { mob = m, isLive = isLive, pos = pos, kind = "doughking", tag = "Stack: Dough King" }
+            end
+        end
+
+        if cfg.stackElite and sea == 3 then
+            local m, isLive, pos = farm.findMatchingModel(function(obj)
+                if farm.isEliteModel(obj) then
+                    return true, nil
+                end
+                return false, nil
+            end, myPos, false)
+            if m then
+                return { mob = m, isLive = isLive, pos = pos, kind = "elite", tag = "Stack: Elite" }
+            end
+        end
+    end
+
+    if cfg.autoBossAll then
+        local m, isLive, pos = farm.findMatchingModel(function(obj)
+            return farm.isKnownSeaBoss(obj, sea)
+        end, myPos, false)
+        if m then
+            return { mob = m, isLive = isLive, pos = pos, kind = "bossall", tag = "Boss All SV" }
+        end
+    end
+
+    return nil
+end
+
+function farm.ensureEliteQuest(eliteName)
+    local now = os.clock()
+    if farm.eliteQuestFails >= 3 or (now - farm.lastEliteQuest < 2.5) then return end
+    local hasQ, qTitle = getActiveQuestInfo()
+    if hasQ then
+        local qt = normStr(qTitle)
+        if string.find(qt, "diablo", 1, true) or string.find(qt, "deandre", 1, true) or string.find(qt, "urban", 1, true) then
+            farm.eliteQuestFails = 0
+            return
+        end
+    end
+    farm.lastEliteQuest = now
+    local comm = getCommF()
+    if comm then
+        if hasQ then
+            pcall(function() comm:InvokeServer("AbandonQuest") end)
+        end
+        pcall(function() comm:InvokeServer("EliteHunter") end)
+        farm.eliteQuestFails = farm.eliteQuestFails + 1
+    end
+end
+
+function farm.checkPreviousBossDefeated()
+    local prev = farm.activeBossRef
+    if not prev then return end
+    local enemies = workspace:FindFirstChild("Enemies")
+    local dead = false
+    if (not prev.Parent) then
+        dead = true
+    elseif enemies and prev.Parent == enemies then
+        local hum = prev:FindFirstChildOfClass("Humanoid")
+        if hum and hum.Health <= 0 then dead = true end
+    end
+    if dead then
+        local bName = farm.activeBossName ~= "" and farm.activeBossName or prev.Name
+        local bKind = farm.activeBossKind
+        farm.resetBossTarget()
+        if bKind == "elite" then
+            farm.eliteKills = farm.eliteKills + 1
+            note("Da Ha Elite!", "Ha guc " .. bName .. " (Tong Elite: " .. tostring(farm.eliteKills) .. ")")
+        else
+            farm.bossKills = farm.bossKills + 1
+            note("Da Ha Boss!", "Ha guc " .. bName .. " (Tong Boss: " .. tostring(farm.bossKills) .. ")")
+            if (bKind == "ripindra" or bKind == "doughking") and farm.bossWhCb then
+                pcall(farm.bossWhCb, bName, bKind)
+            end
+        end
+    end
+end
+
+function farm.runBossOrStackStep(ch, root, hOff)
+    if (not cfg.autoBossAll) and (not cfg.stackFarm) then
+        if farm.activeBossRef then farm.resetBossTarget() end
+        return false
+    end
+
+    farm.checkPreviousBossDefeated()
+
+    local info = farm.findBossOrStackTarget(root.Position)
+    if not info or not info.mob then
+        return false
+    end
+
+    local now = os.clock()
+    local target = info.mob
+    local kind = info.kind
+    local tag = info.tag
+    local isRaid = (kind == "ripindra" or kind == "doughking")
+    local bossH = isRaid and math.max(hOff, 14) or math.max(hOff, 10)
+
+    -- Ngat gom quai thuong de tap trung danh Boss / Stack
+    if farm.gatherPhase ~= "idle" then farm.resetGather() end
+    farm.curTarget = nil
+    setFarmNoclip(true)
+
+    -- Neu la Elite (Elie): tu nhan NV Elite Hunter de tinh luot kill & nhan drop
+    if kind == "elite" then
+        farm.ensureEliteQuest(target.Name)
+    end
+
+    -- Neu chuyen sang Boss moi -> reset bo dem 0 dame & thong bao
+    if farm.activeBossRef ~= target then
+        farm.activeBossRef = target
+        farm.activeBossName = target.Name
+        farm.activeBossKind = kind
+        farm.bossHp = 0
+        farm.bossDmgAt = now
+        farm.bossInRangeAt = 0
+        farm.eliteQuestFails = 0
+        note(tag, "Phat hien " .. target.Name .. " -> Dang bay toi danh!")
+    end
+
+    -- Truong hop Boss chua stream vao workspace.Enemies (nam trong ReplicatedStorage) hoac con xa > 520m
+    if (not info.isLive) then
+        local tPos = farm.getModelPos(target) or info.pos
+        if not tPos then return true end
+        local xzDist = (Vector3.new(root.Position.X, 0, root.Position.Z) - Vector3.new(tPos.X, 0, tPos.Z)).Magnitude
+        if xzDist > 520 then
+            local cruiseY = math.max(root.Position.Y, 360)
+            farm.desiredPos = Vector3.new(tPos.X, cruiseY, tPos.Z)
+        else
+            farm.desiredPos = tPos + Vector3.new(0, bossH, 0)
+        end
+        farm.status = string.format("[%s] Bay -> %s (%dm)", tag, target.Name, math.floor((root.Position - tPos).Magnitude))
+        farm.bossDmgAt = now
+        farm.bossInRangeAt = 0
+        return true
+    end
+
+    local tRoot = target:FindFirstChild("HumanoidRootPart")
+    local tHead = target:FindFirstChild("Head") or tRoot
+    local tHum = target:FindFirstChildOfClass("Humanoid")
+    if not tRoot or not tHead or not tHum or tHum.Health <= 0 then
+        farm.checkPreviousBossDefeated()
+        return true
+    end
+
+    if farm.bossHp <= 0 or tHum.Health < farm.bossHp - 0.5 then
+        farm.bossHp = tHum.Health
+        farm.bossDmgAt = now
+    end
+
+    local hpPct = (tHum.MaxHealth > 0) and ((tHum.Health / tHum.MaxHealth) * 100) or 100
+    local xzDist = (Vector3.new(root.Position.X, 0, root.Position.Z) - Vector3.new(tRoot.Position.X, 0, tRoot.Position.Z)).Magnitude
+
+    if xzDist > 520 then
+        local cruiseY = math.max(root.Position.Y, 360)
+        farm.desiredPos = Vector3.new(tRoot.Position.X, cruiseY, tRoot.Position.Z)
+        farm.status = string.format("[%s] Bay -> %s (%dm)", tag, target.Name, math.floor(xzDist))
+        farm.bossDmgAt = now
+        farm.bossInRangeAt = 0
+        return true
+    end
+
+    local masThreshold = math.clamp(tonumber(cfg.masteryHpPct) or 20, 10, 60)
+    local isMasFinish = cfg.farmMastery and (hpPct <= masThreshold)
+    local useH = isMasFinish and math.max(bossH, 12) or bossH
+
+    farm.desiredPos = Vector3.new(tRoot.Position.X, tHead.Position.Y + useH, tRoot.Position.Z)
+    farm.status = string.format("[%s] %s (%d%%)", tag, target.Name, math.floor(hpPct + 0.5))
+
+    if (root.Position - tHead.Position).Magnitude <= (useH + 26) then
+        if farm.bossInRangeAt == 0 then
+            farm.bossInRangeAt = now
+            farm.bossDmgAt = now
+            farm.bossHp = tHum.Health
+        end
+        pcall(function()
+            if tRoot.CanCollide then tRoot.CanCollide = false end
+        end)
+
+        -- Chong ket 0 dame (VD: Boss nam sau phong khoa Don Swan / Beautiful Pirate) -> tam bo qua 25s de danh Boss khac
+        if (not isRaid) and (now - farm.bossDmgAt >= 8.5) then
+            farm.bossBlacklist[target] = now + 25
+            farm.resetBossTarget()
+            farm.status = "[" .. tag .. "] 0 dame -> Chuyen Boss khac!"
+            return true
+        end
+
+        if isMasFinish then
+            farm.doMasteryFinish(target, tRoot)
+        else
+            local chipTip = nil
+            if cfg.farmMastery and (cfg.weaponType == cfg.masteryTarget) then chipTip = "Melee" end
+            doSingleTargetAttack(target, chipTip)
+        end
+    else
+        farm.bossInRangeAt = 0
+        farm.bossDmgAt = now
+    end
+    return true
+end
+
 local function farmTick()
     if farm.pausedByFruit or farm.pausedByMelee then return end
-    if not cfg.farmOn then setFarmNoclip(false); resetFarmTarget(); farm.status = "Tat"; return end
+    if not farm.isLoopActive() then setFarmNoclip(false); resetFarmTarget(); farm.resetBossTarget(); farm.status = "Tat"; return end
     local ch = LP.Character; local root = ch and ch:FindFirstChild("HumanoidRootPart")
     local hum = ch and ch:FindFirstChildOfClass("Humanoid")
     if not ch or not root or not hum or hum.Health <= 0 then farm.desiredPos = nil; resetFarmTarget(); farm.status = "Hoi sinh..."; return end
+
+    local hOff = tonumber(cfg.farmHeight) or 7
+
+    -- 0. UU TIEN STACK FARM (RIP_INDRA / DOUGH KING / ELITE) & AUTO DANH BOSS ALL SV
+    if farm.runBossOrStackStep(ch, root, hOff) then
+        return
+    end
+
+    -- Neu chi bat Boss All SV / Stack Farm ma khong bat Auto Farm thuong: nha vat ly de di chuyen tu do khi cho Boss spawn
+    if not cfg.farmOn then
+        setFarmNoclip(false)
+        resetFarmTarget()
+        if cfg.stackFarm and cfg.autoBossAll then
+            farm.status = "Boss SV & Stack: Cho spawn..."
+        elseif cfg.stackFarm then
+            farm.status = "Stack Farm: Cho DK / Indra / Elite..."
+        else
+            farm.status = "Boss All SV: Het Boss -> Cho spawn..."
+        end
+        return
+    end
 
     local lvNum = getStats() or 1
     local q, islMobs, modeLabel = resolveActiveQuest(cfg.farmIsland, root.Position, lvNum)
@@ -1139,7 +1567,6 @@ local function farmTick()
     farm.detectedLabel = modeLabel or ""
 
     setFarmNoclip(true)
-    local hOff = tonumber(cfg.farmHeight) or 7
     local now = os.clock()
 
     -- 1. TU DONG NHAN NHIEM VU (chi nhan khi du Lv yeu cau de tranh ket tai NPC)
@@ -1502,7 +1929,7 @@ local function clearFlyPlrPhysics()
     local ch = LP.Character
     if ch then
         local hum = ch:FindFirstChildOfClass("Humanoid")
-        if not cfg.farmOn then restoreHumanoidStates(ch) end; restorePassedWalls(true)
+        if not farm.isLoopActive() then restoreHumanoidStates(ch) end; restorePassedWalls(true)
         local root = ch:FindFirstChild("HumanoidRootPart")
         if root then
             local oldBv = root:FindFirstChild("CS_FlyBV")
@@ -1542,11 +1969,9 @@ local function startFlyToPlayer(onStopCb)
         flyPlr.targetId = tgt.UserId; flyPlr.targetName = tgt.Name
     end
 
-    -- Tat Auto Farm de tranh tranh chap CFrame
-    if cfg.farmOn then
-        cfg.farmOn = false
-        setFarmNoclip(false)
-        resetFarmTarget()
+    -- Tat Auto Farm / Boss / Stack de tranh tranh chap CFrame
+    if farm.isLoopActive() then
+        farm.stopAllFarmModes()
     end
 
     flyPlr.active = true
@@ -1791,7 +2216,7 @@ local function clearTrialPhysics()
     local ch = LP.Character
     if ch then
         local hum = ch:FindFirstChildOfClass("Humanoid")
-        if (not cfg.farmOn) and (not flyPlr.active) then restoreHumanoidStates(ch) end; restorePassedWalls(true)
+        if (not farm.isLoopActive()) and (not flyPlr.active) then restoreHumanoidStates(ch) end; restorePassedWalls(true)
         local root = ch:FindFirstChild("HumanoidRootPart")
         if root then local oldBv = root:FindFirstChild("CS_TrialBV"); if oldBv then pcall(function() oldBv:Destroy() end) end end
     end
@@ -2803,7 +3228,7 @@ function fruit.clearPhysics()
             local oldBv = root:FindFirstChild("CS_FruitBV")
             if oldBv then pcall(function() oldBv:Destroy() end) end
         end
-        if (not cfg.farmOn) and (not cfg.autoChest) and (not flyPlr.active) and (not trial.isAnyActive()) then
+        if (not farm.isLoopActive()) and (not cfg.autoChest) and (not flyPlr.active) and (not trial.isAnyActive()) then
             restoreHumanoidStates(ch)
             restorePassedWalls(true)
         end
@@ -2934,7 +3359,7 @@ function fruit.runRandom(manual, onUpdateCb, onRolledWhCb)
 
     fruit.busy = true
     fruit.cancel = false
-    local wasFarm = cfg.farmOn
+    local wasFarm = farm.isLoopActive()
     local wasTrial = cfg.autoTrial
     if wasFarm then
         farm.pausedByFruit = true
@@ -3064,7 +3489,7 @@ function fruit.runRandom(manual, onUpdateCb, onRolledWhCb)
         fruit.cancel = false
 
         -- Tu dong quay lai Farm neu truoc do dang bat Auto Farm
-        if wasFarm and cfg.farmOn then
+        if wasFarm and farm.isLoopActive() then
             farm.pausedByFruit = false
             resetFarmTarget()
             farm.hoverPos = nil
@@ -3206,7 +3631,7 @@ function melee.clearPhysics()
             local oldBv = root:FindFirstChild("CS_MeleeBV")
             if oldBv then pcall(function() oldBv:Destroy() end) end
         end
-        if (not cfg.farmOn) and (not flyPlr.active) and (not trial.isAnyActive()) and (not fruit.busy) then
+        if (not farm.isLoopActive()) and (not flyPlr.active) and (not trial.isAnyActive()) and (not fruit.busy) then
             restoreHumanoidStates(ch)
             restorePassedWalls(true)
         end
@@ -3278,7 +3703,7 @@ function melee.runBuy(onUpdateCb)
 
     melee.busy = true
     melee.cancel = false
-    local wasFarm = cfg.farmOn
+    local wasFarm = farm.isLoopActive()
     if wasFarm then
         farm.pausedByMelee = true
         local ch0 = LP.Character; local r0 = ch0 and ch0:FindFirstChild("HumanoidRootPart")
@@ -3342,7 +3767,7 @@ function melee.runBuy(onUpdateCb)
         melee.busy = false
         melee.cancel = false
 
-        if wasFarm and cfg.farmOn and cfg.meleeBackFarm then
+        if wasFarm and farm.isLoopActive() and cfg.meleeBackFarm then
             farm.pausedByMelee = false
             resetFarmTarget()
             farm.hoverPos = nil
@@ -3350,7 +3775,7 @@ function melee.runBuy(onUpdateCb)
         else
             farm.pausedByMelee = false
             if wasFarm and (not cfg.meleeBackFarm) then
-                cfg.farmOn = false; setFarmNoclip(false); resetFarmTarget()
+                farm.stopAllFarmModes()
             end
         end
         if onUpdateCb then pcall(onUpdateCb) end
@@ -3360,7 +3785,7 @@ end
 
 function melee.findAutoExecFile()
     if type(isfile) ~= "function" then return "" end
-    for _, fname in ipairs({ AUTO_FILE, "chillstore_hud_v28_obf.lua", "chillstore_hud_v28.lua", "chillstore_hud_v27_obf.lua", "chillstore_hud_v27.lua", "chillstore_hud_v26_obf.lua", "chillstore_hud_v26.lua", "chillstore_hud_v25_obf.lua", "chillstore_hud_v25.lua", "chillstore_hud_v24_obf.lua", "chillstore_hud_v24.lua", "chillstore_hud_v23_obf.lua", "chillstore_hud_v23.lua", "chillstore_hud_obf.lua", "chillstore_hud_v22_obf.lua", "chillstore_hud_v22.lua", "chillstore_hud_v21_obf.lua", "chillstore_hud_v21.lua" }) do
+    for _, fname in ipairs({ AUTO_FILE, "chillstore_hud_v29_obf.lua", "chillstore_hud_v29.lua", "chillstore_hud_v28_obf.lua", "chillstore_hud_v28.lua", "chillstore_hud_v27_obf.lua", "chillstore_hud_v27.lua", "chillstore_hud_v26_obf.lua", "chillstore_hud_v26.lua", "chillstore_hud_v25_obf.lua", "chillstore_hud_v25.lua", "chillstore_hud_v24_obf.lua", "chillstore_hud_v24.lua", "chillstore_hud_v23_obf.lua", "chillstore_hud_v23.lua", "chillstore_hud_obf.lua", "chillstore_hud_v22_obf.lua", "chillstore_hud_v22.lua", "chillstore_hud_v21_obf.lua", "chillstore_hud_v21.lua" }) do
         local okF, ex = pcall(isfile, fname)
         if okF and ex then return fname end
     end
@@ -3547,7 +3972,7 @@ function chest.clearPhysics()
             local oldBv = root:FindFirstChild("CS_ChestBV")
             if oldBv then pcall(function() oldBv:Destroy() end) end
         end
-        if (not cfg.farmOn) and (not flyPlr.active) and (not trial.isAnyActive()) and (not fruit.busy) and (not melee.busy) then
+        if (not farm.isLoopActive()) and (not flyPlr.active) and (not trial.isAnyActive()) and (not fruit.busy) and (not melee.busy) then
             restoreHumanoidStates(ch)
             restorePassedWalls(true)
         end
@@ -4442,6 +4867,13 @@ ui.cHUp, ui.sHUp       = mkMiniSeg(hCard, 1, -36, 0, 28, 12, "+")
 
 ui.actWep = mkActionCard(pgFarm, "Vu Khi Su Dung", "Tu dong cam vu khi & bat Haki Buso", "Melee >")
 
+mkSection(pgFarm, "Boss All Server & Stack Farm")
+ui.tgBossAll    = mkToggleCard(pgFarm, "Auto Danh Boss All SV", "Tu dong bay san & danh tat ca Boss dang spawn trong server (Sea 1/2/3)")
+ui.tgStackFarm  = mkToggleCard(pgFarm, "Stack Farm (Uu Tien Boss -> Ve Farm)", "Tu dong san Dough King / rip_indra / Elite khi spawn, xong quay lai Farm")
+ui.tgStackDK    = mkToggleCard(pgFarm, "Stack: Danh Dough King", "Phat hien Dough King tu bay toi danh ngay (Sea 3)")
+ui.tgStackIndra = mkToggleCard(pgFarm, "Stack: Danh rip_indra", "Phat hien rip_indra True Form tu bay toi danh ngay (Sea 3)")
+ui.tgStackElite = mkToggleCard(pgFarm, "Stack: Danh Elite (Elie)", "Tu nhan NV Elite Hunter & san Diablo / Deandre / Urban (Sea 3)")
+
 mkSection(pgFarm, "Farm Mastery (Danh <= 20% Mau -> Trai Spam Skill)")
 ui.tgFarmMas = mkToggleCard(pgFarm, "Auto Farm Mastery", "Danh thuong toi <= 20% mau tu doi Trai spam skill Z/X/C/V")
 do
@@ -4766,6 +5198,22 @@ local function syncUI()
     ui.tgFarm:set(cfg.farmOn)
     if ui.tgGather then ui.tgGather:set(cfg.gatherMobs) end
     ui.tgAutoQ:set(cfg.autoQuest)
+    if ui.tgBossAll then
+        ui.tgBossAll:set(cfg.autoBossAll)
+        ui.tgBossAll.subLbl.Text = cfg.autoBossAll and ("Boss da ha: " .. tostring(farm.bossKills) .. " | " .. farm.status) or "Tu dong bay san & danh tat ca Boss dang spawn trong server (Sea 1/2/3)"
+    end
+    if ui.tgStackFarm then
+        ui.tgStackFarm:set(cfg.stackFarm)
+        local parts = {}
+        if cfg.stackDoughKing then table.insert(parts, "Dough King") end
+        if cfg.stackRipIndra then table.insert(parts, "rip_indra") end
+        if cfg.stackElite then table.insert(parts, "Elite") end
+        local listTxt = (#parts > 0) and table.concat(parts, " / ") or "Chua chon muc tieu"
+        ui.tgStackFarm.subLbl.Text = cfg.stackFarm and ("Uu tien: " .. listTxt .. " | Elite: " .. tostring(farm.eliteKills)) or "Tu dong san Dough King / rip_indra / Elite khi spawn, xong quay lai Farm"
+    end
+    if ui.tgStackDK then ui.tgStackDK:set(cfg.stackDoughKing) end
+    if ui.tgStackIndra then ui.tgStackIndra:set(cfg.stackRipIndra) end
+    if ui.tgStackElite then ui.tgStackElite:set(cfg.stackElite) end
     if ui.tgFarmMas then
         ui.tgFarmMas:set(cfg.farmMastery)
         local mSh = (cfg.masteryTarget == "Blox Fruit") and "Trai" or tostring(cfg.masteryTarget or "Trai")
@@ -4879,9 +5327,10 @@ local function syncUI()
 
     ui.v4BarBtn.Text = cfg.autoV4 and "V4+" or "V4"; ui.v4BarBtn.BackgroundColor3 = cfg.autoV4 and Color3.fromRGB(235, 175, 45) or Color3.fromRGB(38, 76, 118)
     ui.flyBarBtn.Text = flyPlr.active and "Bay+" or "Bay"; ui.flyBarBtn.BackgroundColor3 = flyPlr.active and Color3.fromRGB(0, 195, 225) or Color3.fromRGB(38, 76, 118)
-    ui.farmBarBtn.Text = cfg.farmOn and "STOP" or "Farm"; ui.farmBarBtn.BackgroundColor3 = cfg.farmOn and Color3.fromRGB(35, 195, 135) or Color3.fromRGB(38, 76, 118)
+    local anyFarm = farm.isLoopActive()
+    ui.farmBarBtn.Text = anyFarm and "STOP" or "Farm"; ui.farmBarBtn.BackgroundColor3 = anyFarm and Color3.fromRGB(35, 195, 135) or Color3.fromRGB(38, 76, 118)
     ui.aimBarBtn.Text = cfg.aimBody and "Aim+" or "Aim"; ui.aimBarBtn.BackgroundColor3 = cfg.aimBody and Color3.fromRGB(235, 100, 65) or Color3.fromRGB(38, 76, 118)
-    local stCol = flyPlr.active and Color3.fromRGB(115, 240, 255) or (cfg.farmOn and Color3.fromRGB(95, 255, 165) or (cfg.autoV4 and Color3.fromRGB(255, 215, 85) or Color3.fromRGB(175, 230, 255)))
+    local stCol = flyPlr.active and Color3.fromRGB(115, 240, 255) or (anyFarm and Color3.fromRGB(95, 255, 165) or (cfg.autoV4 and Color3.fromRGB(255, 215, 85) or Color3.fromRGB(175, 230, 255)))
     ui.avDot.BackgroundColor3 = stCol
     if ui.logoDot then ui.logoDot.BackgroundColor3 = stCol end
 end
@@ -4968,7 +5417,7 @@ local fpsConn = RunService.RenderStepped:Connect(function(dt)
 end)
 gui.AncestryChanged:Connect(function(_, p)
     if not p then
-        cfg.farmOn = false; setFarmNoclip(false); cfg.aimBody = false; setAimBodyLoop(false); stopFlyToPlayer(true); trial.stopAllModes(); setTrialPhysics(false); fruit.busy = false; fruit.cancel = true; fruit.clearPhysics(); melee.busy = false; melee.cancel = true; melee.clearPhysics(); cfg.autoChest = false; chest.setPhysics(false)
+        farm.stopAllFarmModes(); cfg.aimBody = false; setAimBodyLoop(false); stopFlyToPlayer(true); trial.stopAllModes(); setTrialPhysics(false); fruit.busy = false; fruit.cancel = true; fruit.clearPhysics(); melee.busy = false; melee.cancel = true; melee.clearPhysics(); cfg.autoChest = false; chest.setPhysics(false)
         if not cfg.render3D then pcall(function() RunService:Set3dRenderingEnabled(true) end) end
         if fpsConn then pcall(function() fpsConn:Disconnect() end) end
         if plrLeaveConn then pcall(function() plrLeaveConn:Disconnect() end) end
@@ -4993,7 +5442,7 @@ end
 local function checkAllGoals(lvN, bN, fN)
     if cfg.mBeli and (not cfg.sentBeli) and cfg.tgBeli > 0 and type(bN) == "number" and bN >= cfg.tgBeli then
         cfg.sentBeli = true
-        if cfg.farmOn then cfg.farmOn = false; setFarmNoclip(false) end
+        if farm.isLoopActive() then farm.stopAllFarmModes() end
         if cfg.autoChest then cfg.autoChest = false; chest.setPhysics(false) end
         syncUI(); saveAll()
         fireGoalWebhook("beli", "DA DU BELI - HOAN THANH DON!", "Acc **" .. tostring(LP.Name) .. "** da dat du **" .. fmtNum(cfg.tgBeli) .. " Beli**! (Da tu dung Farm)", "**Beli:** `" .. fmtDot(bN) .. "` (" .. fmtNum(bN) .. ") / `" .. fmtDot(cfg.tgBeli) .. "`", 65380)
@@ -5043,7 +5492,7 @@ local function refresh()
     if trial.isAnyActive() then table.insert(extraParts, trial.status) end
     if flyPlr.active then table.insert(extraParts, flyPlr.status) end
     if cfg.autoChest then table.insert(extraParts, chest.status) end
-    if cfg.farmOn then table.insert(extraParts, farm.status) end
+    if farm.isLoopActive() then table.insert(extraParts, farm.status) end
     if cfg.autoV4 then table.insert(extraParts, v4State.label) end
     if cfg.aimBody then table.insert(extraParts, (aim.targetName ~= "") and ("Aim: " .. aim.targetName .. " (" .. tostring(aim.targetDist) .. "m)") or "Aim: Cho dich...") end
     if cfg.mCDK then table.insert(extraParts, buildCdkText()) end
@@ -5069,8 +5518,10 @@ local function refresh()
     if pop.Visible and cfg.activeTab == 4 and melee.busy then
         ui.actBuyMelee.subLbl.Text = melee.status
     end
-    if pop.Visible and cfg.activeTab == 2 and cfg.autoChest and ui.tgChest then
-        ui.tgChest.subLbl.Text = chest.status
+    if pop.Visible and cfg.activeTab == 2 then
+        if cfg.autoChest and ui.tgChest then ui.tgChest.subLbl.Text = chest.status end
+        if cfg.autoBossAll and ui.tgBossAll then ui.tgBossAll.subLbl.Text = "Boss da ha: " .. tostring(farm.bossKills) .. " | " .. farm.status end
+        if cfg.stackFarm and ui.tgStackFarm then ui.tgStackFarm.subLbl.Text = farm.status .. " | Elite: " .. tostring(farm.eliteKills) end
     end
     if pop.Visible and (cfg.activeTab == 2 or cfg.activeTab == 3) and fruit.busy then
         ui.actRollFruit.subLbl.Text = fruit.status
@@ -5125,12 +5576,16 @@ local function cycleZoom()
     for idx, sc in ipairs(scales) do if math.abs((cfg.uiScale or 1.0) - sc) < 0.03 then nextSc = scales[(idx % #scales) + 1]; break end end
     cfg.uiScale = nextSc; applyUIScale(); saveAll(); note("Phong To", tostring(math.floor(cfg.uiScale * 100 + 0.5)) .. "%")
 end
+local function stopConflictsForFarm()
+    if flyPlr.active then stopFlyToPlayer(true) end
+    if cfg.autoChest then cfg.autoChest = false; chest.setPhysics(false) end
+    if trial.isAnyActive() then trial.stopAllModes(); setTrialPhysics(false) end
+end
 local function toggleFarm()
     cfg.farmOn = not cfg.farmOn; farm.questFails = 0; farm.questPauseUntil = 0
-    if cfg.farmOn and flyPlr.active then stopFlyToPlayer(true) end
-    if cfg.farmOn and cfg.autoChest then cfg.autoChest = false; chest.setPhysics(false) end
-    if cfg.farmOn and trial.isAnyActive() then trial.stopAllModes(); setTrialPhysics(false) end
-    if not cfg.farmOn then setFarmNoclip(false); resetFarmTarget() end
+    if cfg.farmOn then stopConflictsForFarm() end
+    if not farm.isLoopActive() then setFarmNoclip(false); resetFarmTarget(); farm.resetBossTarget()
+    elseif not cfg.farmOn then resetFarmTarget() end
     syncUI(); saveAll()
     note(cfg.farmOn and "Auto Farm: ON" or "Auto Farm: OFF", cfg.farmOn and (getModeLabel(cfg.farmIsland) .. " | NV: " .. (cfg.autoQuest and "ON" or "OFF")) or "Da dung farm.")
     refresh()
@@ -5225,6 +5680,61 @@ ui.actWep.btn.MouseButton1Click:Connect(function()
     for idx, w in ipairs(weps) do if cfg.weaponType == w then nextW = weps[(idx % #weps) + 1]; break end end
     cfg.weaponType = nextW; syncUI(); saveAll(); note("Vu Khi", cfg.weaponType)
 end)
+
+farm.bossWhCb = function(bName, bKind)
+    if cfg.wh ~= "" then
+        fireGoalWebhook("raidboss_" .. tostring(bKind), "DA HA GUC RAID BOSS!",
+            "Acc **" .. tostring(LP.Name) .. "** vua ha guc **" .. tostring(bName) .. "**!",
+            "**Boss:** `" .. tostring(bName) .. "` | **Tong Boss da ha:** `" .. tostring(farm.bossKills) .. "`", 15158332)
+    end
+end
+
+ui.tgBossAll.hit.MouseButton1Click:Connect(function()
+    cfg.autoBossAll = not cfg.autoBossAll
+    farm.bossBlacklist = {}
+    if cfg.autoBossAll then
+        stopConflictsForFarm()
+    elseif not farm.isLoopActive() then
+        setFarmNoclip(false); resetFarmTarget(); farm.resetBossTarget()
+    end
+    syncUI(); saveAll()
+    note(cfg.autoBossAll and "Boss All SV: ON" or "Boss All SV: OFF", cfg.autoBossAll and "Dang quet & san tat ca Boss trong server (Sea " .. tostring(getCurrentSea()) .. ")!" or "Da tat Auto Danh Boss All SV.")
+    refresh()
+end)
+
+ui.tgStackFarm.hit.MouseButton1Click:Connect(function()
+    cfg.stackFarm = not cfg.stackFarm
+    farm.bossBlacklist = {}
+    if cfg.stackFarm then
+        if (not cfg.stackDoughKing) and (not cfg.stackRipIndra) and (not cfg.stackElite) then
+            cfg.stackDoughKing = true; cfg.stackRipIndra = true; cfg.stackElite = true
+        end
+        stopConflictsForFarm()
+    elseif not farm.isLoopActive() then
+        setFarmNoclip(false); resetFarmTarget(); farm.resetBossTarget()
+    end
+    syncUI(); saveAll()
+    note(cfg.stackFarm and "Stack Farm: ON" or "Stack Farm: OFF", cfg.stackFarm and "Uu tien san: rip_indra -> Dough King -> Elite (xong tu quay ve Farm)!" or "Da tat Stack Farm.")
+    refresh()
+end)
+
+ui.tgStackDK.hit.MouseButton1Click:Connect(function()
+    cfg.stackDoughKing = not cfg.stackDoughKing
+    syncUI(); saveAll()
+    note("Stack: Dough King", cfg.stackDoughKing and "ON (Tu bay danh khi Dough King spawn)" or "OFF")
+end)
+
+ui.tgStackIndra.hit.MouseButton1Click:Connect(function()
+    cfg.stackRipIndra = not cfg.stackRipIndra
+    syncUI(); saveAll()
+    note("Stack: rip_indra", cfg.stackRipIndra and "ON (Tu bay danh khi rip_indra spawn)" or "OFF")
+end)
+
+ui.tgStackElite.hit.MouseButton1Click:Connect(function()
+    cfg.stackElite = not cfg.stackElite
+    syncUI(); saveAll()
+    note("Stack: Elite (Elie)", cfg.stackElite and "ON (Tu nhan NV Elite Hunter & san Diablo/Deandre/Urban)" or "OFF")
+end)
 ui.tgFarmMas.hit.MouseButton1Click:Connect(function()
     cfg.farmMastery = not cfg.farmMastery
     if cfg.farmMastery and (not cfg.farmOn) then
@@ -5273,7 +5783,7 @@ ui.tgChest.hit.MouseButton1Click:Connect(function()
     cfg.autoChest = not cfg.autoChest
     if cfg.autoChest then
         chest.blacklist = {}; chest.curTarget = nil; chest.reachAt = 0; chest.rareNotified = false
-        if cfg.farmOn then cfg.farmOn = false; setFarmNoclip(false); resetFarmTarget() end
+        if farm.isLoopActive() then farm.stopAllFarmModes() end
         if flyPlr.active then stopFlyToPlayer(true) end
         if trial.isAnyActive() then trial.stopAllModes(); setTrialPhysics(false) end
     else
@@ -5411,7 +5921,7 @@ ui.tgTrial.hit.MouseButton1Click:Connect(function()
     if cfg.autoTrial then
         cfg.mV4 = true; trial.didTrialObj = false
         trial.lastV4ScanAt = 0
-        if cfg.farmOn then cfg.farmOn = false; setFarmNoclip(false); resetFarmTarget() end
+        if farm.isLoopActive() then farm.stopAllFarmModes() end
         if cfg.autoChest then cfg.autoChest = false; chest.setPhysics(false) end
         if flyPlr.active then stopFlyToPlayer(true) end
         trial.asyncScanV4(true)
@@ -5436,7 +5946,7 @@ local function triggerTrainV4Now()
     if getCurrentSea() ~= 3 then
         note("Train V4", "Ban can o Sea 3 de Train V4 & bay len Dinh Cay Dai Thu!"); return
     end
-    if cfg.farmOn then cfg.farmOn = false; setFarmNoclip(false); resetFarmTarget() end
+    if farm.isLoopActive() then farm.stopAllFarmModes() end
     if cfg.autoChest then cfg.autoChest = false; chest.setPhysics(false) end
     if flyPlr.active then stopFlyToPlayer(true) end
     cfg.autoTrial = false; cfg.killTrialNow = false; trial.goingTemple = false
@@ -5458,7 +5968,7 @@ end)
 ui.tgKillNow.hit.MouseButton1Click:Connect(function()
     cfg.killTrialNow = not cfg.killTrialNow
     if cfg.killTrialNow then
-        if cfg.farmOn then cfg.farmOn = false; setFarmNoclip(false); resetFarmTarget() end
+        if farm.isLoopActive() then farm.stopAllFarmModes() end
         if cfg.autoChest then cfg.autoChest = false; chest.setPhysics(false) end
         if flyPlr.active then stopFlyToPlayer(true) end
     elseif not trial.isAnyActive() then
@@ -5483,7 +5993,7 @@ local function triggerFlyGreatTree()
     if getCurrentSea() ~= 3 then
         note("Cay Dai Thu", "Ban can o Sea 3 de bay len dinh Cay Dai Thu!"); return
     end
-    if cfg.farmOn then cfg.farmOn = false; setFarmNoclip(false); resetFarmTarget() end
+    if farm.isLoopActive() then farm.stopAllFarmModes() end
     if cfg.autoChest then cfg.autoChest = false; chest.setPhysics(false) end
     if flyPlr.active then stopFlyToPlayer(true) end
     trial.stopAllModes()
@@ -5560,7 +6070,13 @@ ui.actJoinJob.btn.MouseButton1Click:Connect(function() srv.joinById(ui.jobIdBox 
 ui.actJoinJob.hit.MouseButton1Click:Connect(function() srv.joinById(ui.jobIdBox and ui.jobIdBox.Text or "", syncUI) end)
 
 -- Pinned HUD Bar buttons
-ui.farmBarBtn.MouseButton1Click:Connect(toggleFarm)
+ui.farmBarBtn.MouseButton1Click:Connect(function()
+    if (not cfg.farmOn) and (cfg.autoBossAll or cfg.stackFarm) then
+        farm.stopAllFarmModes(); syncUI(); saveAll(); note("Boss / Stack: OFF", "Da dung tat ca che do Farm / Boss / Stack."); refresh()
+    else
+        toggleFarm()
+    end
+end)
 ui.flyBarBtn.MouseButton1Click:Connect(toggleFlyToPlayer)
 ui.aimBarBtn.MouseButton1Click:Connect(toggleAimBody)
 ui.v4BarBtn.MouseButton1Click:Connect(toggleAutoV4)
@@ -5571,20 +6087,20 @@ ui.menuBtn.MouseButton1Click:Connect(function()
 end)
 ui.miniBtn.MouseButton1Click:Connect(function() rt.mini = not rt.mini; ui.miniBtn.Text = rt.mini and "+" or "-"; refresh() end)
 ui.pClose.MouseButton1Click:Connect(function()
-    if cfg.ord ~= "" or cfg.dis ~= "" or cfg.tgBeli > 0 or cfg.tgF > 0 or cfg.mCDK or cfg.mV4 or cfg.espOn or cfg.farmOn or cfg.autoChest or cfg.aimBody or cfg.autoV4 or cfg.autoBuyV4 or trial.isAnyActive() or flyPlr.active or fruit.busy or melee.busy then
+    if cfg.ord ~= "" or cfg.dis ~= "" or cfg.tgBeli > 0 or cfg.tgF > 0 or cfg.mCDK or cfg.mV4 or cfg.espOn or farm.isLoopActive() or cfg.autoChest or cfg.aimBody or cfg.autoV4 or cfg.autoBuyV4 or trial.isAnyActive() or flyPlr.active or fruit.busy or melee.busy then
         pop.Visible = false; bar.Visible = true; refresh()
     else
-        cfg.closed = true; cfg.farmOn = false; setFarmNoclip(false); cfg.autoChest = false; chest.setPhysics(false); cfg.aimBody = false; setAimBodyLoop(false); stopFlyToPlayer(true); trial.stopAllModes(); setTrialPhysics(false); fruit.busy = false; fruit.cancel = true; fruit.clearPhysics(); melee.busy = false; melee.cancel = true; melee.clearPhysics(); saveAll(); gui:Destroy()
+        cfg.closed = true; farm.stopAllFarmModes(); cfg.autoChest = false; chest.setPhysics(false); cfg.aimBody = false; setAimBodyLoop(false); stopFlyToPlayer(true); trial.stopAllModes(); setTrialPhysics(false); fruit.busy = false; fruit.cancel = true; fruit.clearPhysics(); melee.busy = false; melee.cancel = true; melee.clearPhysics(); saveAll(); gui:Destroy()
     end
 end)
 ui.xBtn.MouseButton1Click:Connect(function()
-    cfg.closed = true; cfg.farmOn = false; setFarmNoclip(false); cfg.aimBody = false; setAimBodyLoop(false); stopFlyToPlayer(true); trial.stopAllModes(); setTrialPhysics(false); fruit.busy = false; fruit.cancel = true; fruit.clearPhysics(); melee.busy = false; melee.cancel = true; melee.clearPhysics(); cfg.autoChest = false; chest.setPhysics(false)
+    cfg.closed = true; farm.stopAllFarmModes(); cfg.aimBody = false; setAimBodyLoop(false); stopFlyToPlayer(true); trial.stopAllModes(); setTrialPhysics(false); fruit.busy = false; fruit.cancel = true; fruit.clearPhysics(); melee.busy = false; melee.cancel = true; melee.clearPhysics(); cfg.autoChest = false; chest.setPhysics(false)
     if not cfg.render3D then pcall(function() RunService:Set3dRenderingEnabled(true) end) end
     saveAll(); gui:Destroy()
 end)
 
 -- ================= KHOI TAO & CAC VONG LAP CHAY NEN =================
-local hasSaved = (cfg.ord ~= "" or cfg.dis ~= "" or cfg.tgBeli > 0 or cfg.tgF > 0 or cfg.mCDK or cfg.mV4 or cfg.farmOn or cfg.autoChest or cfg.aimBody or cfg.autoV4)
+local hasSaved = (cfg.ord ~= "" or cfg.dis ~= "" or cfg.tgBeli > 0 or cfg.tgF > 0 or cfg.mCDK or cfg.mV4 or farm.isLoopActive() or cfg.autoChest or cfg.aimBody or cfg.autoV4)
 if isHop and hasSaved then pop.Visible = false; bar.Visible = true else pop.Visible = true; bar.Visible = false end
 if cfg.autoTeam == "Pirates" or cfg.autoTeam == "Marines" then srv.applyTeam(cfg.autoTeam, false) end
 melee.armAutoExec(false); setActiveTab(1); applyGlassTheme(); syncUI(); ui.rebuildMeleeList(); rebuildPlayerList(); refresh(); triggerScan()
@@ -5603,7 +6119,7 @@ pcall(function()
         if not p and melee.tpConn then pcall(function() melee.tpConn:Disconnect() end) end
     end)
 end)
-task.spawn(function() while gui and gui.Parent do if cfg.farmOn then pcall(farmTick); task.wait(0.08) else setFarmNoclip(false); task.wait(0.30) end end end)
+task.spawn(function() while gui and gui.Parent do if farm.isLoopActive() then pcall(farmTick); task.wait(0.08) else setFarmNoclip(false); task.wait(0.30) end end end)
 task.spawn(function()
     while gui and gui.Parent do
         if cfg.autoChest then
