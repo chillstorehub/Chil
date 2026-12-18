@@ -8,6 +8,7 @@ local StarterGui = game:GetService("StarterGui")
 local Lighting = game:GetService("Lighting")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local VirtualUser = game:GetService("VirtualUser")
+local TweenService = game:GetService("TweenService")
 
 local LP = Players.LocalPlayer
 while not LP do task.wait(0.2) LP = Players.LocalPlayer end
@@ -90,15 +91,26 @@ local cfg = {
     ord = "", dis = "", wh = "", ping = "", beliRaw = "", fRaw = "", tgBeli = 0, tgF = 0,
     mBeli = true, mF = false, mCDK = false, mV4 = false,
     sentBeli = false, sentF = false, sentCDK = false, sentV4 = false,
-    startTs = os.time(), closed = false, fixLag = true, espOn = false, aimBody = false, glassMode = 1,
+    startTs = os.time(), closed = false, fixLag = true, espOn = false, aimBody = false, skillAutoFly = false, autoPvp = false, autoClickM1 = false, autoHitNear = false, nearPlrRange = 10, freeFly = false, freeFlySpeed = 80, speedWalk = false, walkSpeedVal = 16, highJump = false, jumpVal = 50, glassMode = 1,
+    -- Skill Auto Fly
+    SkillKeys = {
+        [Enum.KeyCode.Z] = true,
+        [Enum.KeyCode.X] = true,
+        [Enum.KeyCode.C] = true,
+        [Enum.KeyCode.V] = true,
+        [Enum.KeyCode.F] = true,
+    },
+    SkillFlyOffset = 4, -- Khoảng cách dừng trước mặt mục tiêu (studs)
+    SkillFlyMaxRange = 300, -- Tầm tìm người chơi tối đa (studs)
+    SkillFlyIgnoreTeam = true, -- Bỏ qua đồng đội
     farmOn = false, farmIsland = "autolv", autoQuest = true, gatherMobs = true, render3D = true,
     autoBossAll = false, stackFarm = false, stackDoughKing = true, stackRipIndra = true, stackElite = true,
-    farmHeight = 7, weaponType = "Melee", uiScale = 1.0, activeTab = 1,
-    autoV4 = false, autoBuyV4 = false, autoTrial = false, v4AutoTrain = true, v4TrainIsland = "farm", flyFollow = true, showLogo = true,
+    farmHeight = 7, flySpeed = 200, weaponType = "Melee", uiScale = 1.0, activeTab = 1,
+    autoV4 = false, autoBuyV4 = false, autoTrial = false, autoTrainV4Rage = false, autoV3Follow = false, v3FollowName = "", v4AutoTrain = true, v4TrainIsland = "farm", flyFollow = true, showLogo = true,
     autoRandomFruit = false, autoStoreFruit = true,
     autoExec = true, autoExecUrl = "", meleeBackFarm = true,
     killTrialPlr = true, killTrialNow = false, killUseSkill = true,
-    autoChest = false, chestStopRare = false,
+    autoChest = false, chestStopRare = false, chestAutoHop = false, chestHopLimit = 20, chestHopMode = "low",
     farmMastery = false, masteryHpPct = 20, masteryTarget = "Blox Fruit", masteryUseF = false,
     autoRaid = false, raidAutoNext = true, raidAutoAwaken = false,
     autoTeam = "Pirates"
@@ -139,9 +151,23 @@ pcall(function()
                     if d.fl ~= nil then cfg.fixLag = (d.fl == true) end
                     if d.esp ~= nil then cfg.espOn = (d.esp == true) end
                     if d.aim ~= nil then cfg.aimBody = (d.aim == true) end
+                    if d.saf ~= nil then cfg.skillAutoFly = (d.saf == true) end
+                    if d.apvp ~= nil then cfg.autoPvp = (d.apvp == true) end
+                    if d.aclk ~= nil then cfg.autoClickM1 = (d.aclk == true) end
+                    if d.ahn ~= nil then cfg.autoHitNear = (d.ahn == true) end
+                    if tonumber(d.nhr) then cfg.nearPlrRange = math.clamp(math.floor(tonumber(d.nhr)), 2, 50) end
+                    if d.ffly ~= nil then cfg.freeFly = (d.ffly == true) end
+                    if tonumber(d.ffsp) then cfg.freeFlySpeed = math.clamp(math.floor(tonumber(d.ffsp)), 20, 300) end
+                    if d.swk ~= nil then cfg.speedWalk = (d.swk == true) end
+                    if tonumber(d.wsv) then cfg.walkSpeedVal = math.clamp(math.floor(tonumber(d.wsv) * 10 + 0.5) / 10, 16, 150) end
+                    if d.hjp ~= nil then cfg.highJump = (d.hjp == true) end
+                    if tonumber(d.jvv) then cfg.jumpVal = math.clamp(math.floor(tonumber(d.jvv) * 10 + 0.5) / 10, 7.2, 150) end
                     if d.av4 ~= nil then cfg.autoV4 = (d.av4 == true) end
                     if d.abv4 ~= nil then cfg.autoBuyV4 = (d.abv4 == true) end
                     if d.atr ~= nil then cfg.autoTrial = (d.atr == true) end
+                    if d.atvr ~= nil then cfg.autoTrainV4Rage = (d.atvr == true) end
+                    if d.av3f ~= nil then cfg.autoV3Follow = (d.av3f == true) end
+                    if type(d.v3fn) == "string" then cfg.v3FollowName = trim(d.v3fn) end
                     if d.v4at ~= nil then cfg.v4AutoTrain = (d.v4at == true) end
                     if type(d.v4isl) == "string" and (d.v4isl == "farm" or d.v4isl == "greattree" or d.v4isl == "haunted" or d.v4isl == "cake" or d.v4isl == "tiki") then
                         cfg.v4TrainIsland = d.v4isl
@@ -157,6 +183,10 @@ pcall(function()
                     if d.kus ~= nil then cfg.killUseSkill = (d.kus == true) end
                     if d.ach ~= nil then cfg.autoChest = (d.ach == true) end
                     if d.csr ~= nil then cfg.chestStopRare = (d.csr == true) end
+                    if d.chh ~= nil then cfg.chestAutoHop = (d.chh == true) end
+                    if tonumber(d.chl) then cfg.chestHopLimit = math.clamp(math.floor(tonumber(d.chl)), 5, 100) end
+                    if type(d.chm) == "string" and (d.chm == "low" or d.chm == "random") then cfg.chestHopMode = d.chm end
+                    if tonumber(d.fsp) then cfg.flySpeed = math.clamp(math.floor(tonumber(d.fsp)), 60, 350) end
                     if d.fms ~= nil then cfg.farmMastery = (d.fms == true) end
                     if tonumber(d.mhp) then cfg.masteryHpPct = math.clamp(math.floor(tonumber(d.mhp)), 10, 60) end
                     if type(d.mt) == "string" and (d.mt == "Blox Fruit" or d.mt == "Gun" or d.mt == "Sword") then cfg.masteryTarget = d.mt end
@@ -200,7 +230,7 @@ local function saveAll()
             writefile(SAVE_FILE, HttpService:JSONEncode({
                 o = cfg.ord, d = cfg.dis, w = cfg.wh, pg = cfg.ping, br = cfg.beliRaw, fr = cfg.fRaw, tb = cfg.tgBeli, tf = cfg.tgF,
                 mb = cfg.mBeli, mf = cfg.mF, mc = cfg.mCDK, mv = cfg.mV4, sb = cfg.sentBeli, sf = cfg.sentF, sc = cfg.sentCDK, sv = cfg.sentV4,
-                ts = cfg.startTs, cl = cfg.closed, fl = cfg.fixLag, esp = cfg.espOn, aim = cfg.aimBody, av4 = cfg.autoV4, abv4 = cfg.autoBuyV4, atr = cfg.autoTrial, v4at = cfg.v4AutoTrain, v4isl = cfg.v4TrainIsland, ff = cfg.flyFollow, sl = cfg.showLogo, arf = cfg.autoRandomFruit, asf = cfg.autoStoreFruit, ae = cfg.autoExec, aeu = cfg.autoExecUrl, mbf = cfg.meleeBackFarm, ktp = cfg.killTrialPlr, kus = cfg.killUseSkill, ach = cfg.autoChest, csr = cfg.chestStopRare, fms = cfg.farmMastery, mhp = cfg.masteryHpPct, mt = cfg.masteryTarget, muf = cfg.masteryUseF, gm = cfg.glassMode,
+                ts = cfg.startTs, cl = cfg.closed, fl = cfg.fixLag, esp = cfg.espOn, aim = cfg.aimBody, saf = cfg.skillAutoFly, apvp = cfg.autoPvp, aclk = cfg.autoClickM1, ahn = cfg.autoHitNear, nhr = cfg.nearPlrRange, ffly = cfg.freeFly, ffsp = cfg.freeFlySpeed, swk = cfg.speedWalk, wsv = cfg.walkSpeedVal, hjp = cfg.highJump, jvv = cfg.jumpVal, av4 = cfg.autoV4, abv4 = cfg.autoBuyV4, atr = cfg.autoTrial, atvr = cfg.autoTrainV4Rage, av3f = cfg.autoV3Follow, v3fn = cfg.v3FollowName, v4at = cfg.v4AutoTrain, v4isl = cfg.v4TrainIsland, ff = cfg.flyFollow, sl = cfg.showLogo, arf = cfg.autoRandomFruit, asf = cfg.autoStoreFruit, ae = cfg.autoExec, aeu = cfg.autoExecUrl, mbf = cfg.meleeBackFarm, ktp = cfg.killTrialPlr, kus = cfg.killUseSkill, ach = cfg.autoChest, csr = cfg.chestStopRare, chh = cfg.chestAutoHop, chl = cfg.chestHopLimit, chm = cfg.chestHopMode, fsp = cfg.flySpeed, fms = cfg.farmMastery, mhp = cfg.masteryHpPct, mt = cfg.masteryTarget, muf = cfg.masteryUseF, gm = cfg.glassMode,
                 fo = cfg.farmOn, fi = cfg.farmIsland, aq = cfg.autoQuest, gmb = cfg.gatherMobs, aball = cfg.autoBossAll, stf = cfg.stackFarm, sdk = cfg.stackDoughKing, sri = cfg.stackRipIndra, sel = cfg.stackElite, fh = cfg.farmHeight, wt = cfg.weaponType, ar = cfg.autoRaid, ran = cfg.raidAutoNext, raw = cfg.raidAutoAwaken, atm = cfg.autoTeam, scv = cfg.uiScale, v9 = true
             }))
         end
@@ -778,10 +808,11 @@ local function smoothFlyStep(ch, root, hum, tgtPos, dt, bvName, maxSpeed)
         passThroughWalls(ch, curPos, dir, dist)
     end
 
-    -- Giam toc muot theo khoang cach (chong giat & chong vi pham toc do)
-    local spd = maxSpeed or 265
+    -- Dung toc do bay tuy chinh (cfg.flySpeed) + giam toc muot khi gan dich (chong giat lui)
+    local userSpd = math.clamp(tonumber(cfg.flySpeed) or 200, 60, 350)
+    local spd = userSpd
     if dist < 26 then
-        spd = math.clamp(dist * 5.2, 24, 130)
+        spd = math.min(spd, math.clamp(dist * 4.8, 22, 120))
     end
     local step = math.min(dist, spd * safeDt)
     root.CFrame = CFrame.new(curPos + dir * step)
@@ -2147,7 +2178,7 @@ local trial = {
 }
 
 function trial.isAnyActive()
-    return cfg.autoTrial or cfg.killTrialNow or trial.goingTemple or trial.trainOnlyMode
+    return cfg.autoTrial or cfg.killTrialNow or trial.goingTemple or trial.trainOnlyMode or cfg.autoTrainV4Rage
 end
 
 function trial.resetTrainState()
@@ -2165,6 +2196,7 @@ end
 function trial.stopAllModes()
     cfg.autoTrial = false
     cfg.killTrialNow = false
+    cfg.autoTrainV4Rage = false
     trial.goingTemple = false
     trial.trainOnlyMode = false
     trial.waitingManualTalk = false
@@ -2282,6 +2314,240 @@ local function triggerRaceV3Skill()
         local commE = rem and rem:FindFirstChild("CommE")
         if commE then commE:FireServer("ActivateAbility") end
     end)
+end
+
+-- ================= BAT V3 THEO NGUOI DA CHON (DONG BO TRIAL) =================
+local v3Sync = {
+    targetId = nil,
+    targetName = cfg.v3FollowName or "",
+    status = "Tat",
+    lastFire = 0,
+    lastWalkSpeed = 0,
+    boundPlr = nil,
+    boundChar = nil,
+    conns = {}
+}
+
+local V3_MATCH_KEYS = {
+    "agility", "waterbody", "water_body", "lastresort", "last_resort",
+    "heavenlyblood", "heavenly_blood", "energycore", "energy_core",
+    "heightenedsenses", "heightened_senses", "primordial",
+    "raceability", "racebuff", "raceaura", "v3"
+}
+
+local V3_IGNORE_KEYS = {
+    "hasbuso", "buso", "ken", "observation", "instinct", "forcefield",
+    "bodyvelocity", "bodygyro", "bodyposition", "weld", "motor6d",
+    "shirt", "pants", "health", "running", "jumping", "climbing",
+    "swimming", "gettingup", "died", "freefalling", "landing",
+    "splash", "footstep", "dash", "geppo", "skyjump", "soru",
+    "flashstep", "raceenergy", "racetransformed", "accessory", "hat"
+}
+
+function v3Sync.hasKeyword(str, list)
+    local low = string.lower(tostring(str or ""))
+    if low == "" then return false end
+    for _, k in ipairs(list) do
+        if string.find(low, k, 1, true) then return true end
+    end
+    return false
+end
+
+function v3Sync.findTarget()
+    if (not v3Sync.targetId) and (v3Sync.targetName == "") then return nil end
+    local wantLow = string.lower(tostring(v3Sync.targetName or ""))
+    for _, plr in ipairs(Players:GetPlayers()) do
+        if plr ~= LP then
+            if (v3Sync.targetId and plr.UserId == v3Sync.targetId)
+                or (wantLow ~= "" and string.lower(plr.Name) == wantLow) then
+                v3Sync.targetId = plr.UserId
+                v3Sync.targetName = plr.Name
+                return plr
+            end
+        end
+    end
+    return nil
+end
+
+function v3Sync.disconnectAll()
+    for i = #v3Sync.conns, 1, -1 do
+        local c = v3Sync.conns[i]
+        if c then pcall(function() c:Disconnect() end) end
+        v3Sync.conns[i] = nil
+    end
+    v3Sync.boundPlr = nil
+    v3Sync.boundChar = nil
+    v3Sync.lastWalkSpeed = 0
+end
+
+function v3Sync.fireLocalV3(manual, reason)
+    local now = os.clock()
+    if (not manual) and (now - v3Sync.lastFire < 3.5) then return false end
+    v3Sync.lastFire = now
+    trial.lastV3 = now
+
+    local fired = false
+    pcall(function()
+        local rem = ReplicatedStorage:FindFirstChild("Remotes")
+        local commE = rem and rem:FindFirstChild("CommE")
+        if commE then
+            commE:FireServer("ActivateAbility")
+            fired = true
+        end
+    end)
+
+    -- Du phong gui phim T neu khong dang go chu
+    if not UIS:GetFocusedTextBox() then
+        local okVim, vim = pcall(function() return game:GetService("VirtualInputManager") end)
+        if okVim and vim then
+            task.spawn(function()
+                pcall(function()
+                    vim:SendKeyEvent(true, Enum.KeyCode.T, false, game)
+                    task.wait(0.05)
+                    vim:SendKeyEvent(false, Enum.KeyCode.T, false, game)
+                end)
+            end)
+        end
+    end
+
+    if manual then
+        note("Bat Toc V3", fired and "Da kich hoat ky nang Toc V3!" or "Khong tim thay Remote CommE!")
+    else
+        local who = (v3Sync.targetName ~= "" and v3Sync.targetName or "Muc tieu")
+        v3Sync.status = "DA BAT V3 theo " .. who .. "!"
+        note("Bat V3 Theo Nguoi!", who .. " vua bat V3" .. (reason and (" (" .. reason .. ")") or "") .. " -> Da tu bat V3 theo!")
+    end
+    return fired
+end
+
+function v3Sync.checkAddedObj(obj, char)
+    if (not cfg.autoV3Follow) or (not obj) or (not obj.Parent) then return end
+    if obj:FindFirstAncestorOfClass("Tool") then return end
+
+    local nm = obj.Name or ""
+    if v3Sync.hasKeyword(nm, V3_IGNORE_KEYS) then return end
+
+    -- 1. Khop truc tiep ten ky nang / VFX V3 cua cac toc
+    if v3Sync.hasKeyword(nm, V3_MATCH_KEYS) then
+        v3Sync.fireLocalV3(false, nm)
+        return
+    end
+
+    -- 2. Hieu ung Aura / Highlight / ParticleEmitter / PointLight gan truc tiep vao than (HRP/Torso)
+    if obj:IsA("Highlight") or obj:IsA("ParticleEmitter") or obj:IsA("PointLight") or obj:IsA("Beam") then
+        local par = obj.Parent
+        if par and (par == char or par.Name == "HumanoidRootPart" or par.Name == "UpperTorso" or par.Name == "Torso" or par.Name == "LowerTorso") then
+            v3Sync.fireLocalV3(false, obj.ClassName)
+            return
+        end
+    end
+end
+
+function v3Sync.bindCharacter(plr, char)
+    if (not cfg.autoV3Follow) or (not plr) or (not char) then return end
+    v3Sync.boundChar = char
+
+    local hum = char:FindFirstChildOfClass("Humanoid")
+    v3Sync.lastWalkSpeed = hum and hum.WalkSpeed or 16
+
+    table.insert(v3Sync.conns, char.DescendantAdded:Connect(function(desc)
+        v3Sync.checkAddedObj(desc, char)
+    end))
+
+    table.insert(v3Sync.conns, char.AttributeChanged:Connect(function(attrName)
+        if not cfg.autoV3Follow then return end
+        if v3Sync.hasKeyword(attrName, V3_MATCH_KEYS) then
+            local val = char:GetAttribute(attrName)
+            if val == true or (type(val) == "number" and val > 0) then
+                v3Sync.fireLocalV3(false, "Attr:" .. tostring(attrName))
+            end
+        end
+    end))
+
+    if hum then
+        table.insert(v3Sync.conns, hum:GetPropertyChangedSignal("WalkSpeed"):Connect(function()
+            if not cfg.autoV3Follow then return end
+            local ws = hum.WalkSpeed
+            local prev = v3Sync.lastWalkSpeed
+            v3Sync.lastWalkSpeed = ws
+            -- Bat toc Mink/Rabbit/Ghoul V3 tang WalkSpeed dot ngot
+            if prev > 0 and prev <= 34 and ws >= 44 and (ws - prev) >= 12 then
+                v3Sync.fireLocalV3(false, "Toc do V3")
+            end
+        end))
+    end
+end
+
+function v3Sync.rebind()
+    v3Sync.disconnectAll()
+    if not cfg.autoV3Follow then
+        v3Sync.status = "Tat"
+        return
+    end
+
+    local tgt = v3Sync.findTarget()
+    if not tgt then
+        v3Sync.status = (v3Sync.targetName ~= "") and ("Cho " .. v3Sync.targetName .. " vao SV...") or "Chua chon nguoi theo doi"
+        return
+    end
+
+    v3Sync.boundPlr = tgt
+    v3Sync.status = "Theo doi V3: " .. tgt.Name
+
+    local ch = getOtherPlayerChar(tgt)
+    if ch then
+        v3Sync.bindCharacter(tgt, ch)
+    end
+
+    table.insert(v3Sync.conns, tgt.CharacterAdded:Connect(function(newCh)
+        if not cfg.autoV3Follow then return end
+        task.wait(0.3)
+        if cfg.autoV3Follow and v3Sync.boundPlr == tgt then
+            v3Sync.rebind()
+        end
+    end))
+
+    -- Lang nghe hieu ung V3 spawn trong _WorldOrigin sat nguoi duoc chon
+    local wo = workspace:FindFirstChild("_WorldOrigin")
+    if wo then
+        table.insert(v3Sync.conns, wo.ChildAdded:Connect(function(child)
+            if (not cfg.autoV3Follow) or (not child) then return end
+            if not v3Sync.hasKeyword(child.Name, V3_MATCH_KEYS) then return end
+            local tCh = getOtherPlayerChar(tgt)
+            local tRoot = tCh and tCh:FindFirstChild("HumanoidRootPart")
+            if not tRoot then return end
+            local cPos = nil
+            if child:IsA("BasePart") then
+                cPos = child.Position
+            elseif child:IsA("Model") then
+                local okP, cf = pcall(function() return child:GetPivot() end)
+                if okP and cf then cPos = cf.Position end
+            end
+            if cPos and (cPos - tRoot.Position).Magnitude <= 14 then
+                v3Sync.fireLocalV3(false, "VFX:" .. child.Name)
+            end
+        end))
+    end
+end
+
+function v3Sync.tick()
+    if not cfg.autoV3Follow then
+        if v3Sync.boundPlr or #v3Sync.conns > 0 then v3Sync.disconnectAll() end
+        v3Sync.status = "Tat"
+        return
+    end
+    local tgt = v3Sync.findTarget()
+    if not tgt then
+        if v3Sync.boundPlr or #v3Sync.conns > 0 then v3Sync.disconnectAll() end
+        v3Sync.status = (v3Sync.targetName ~= "") and ("Khong thay " .. v3Sync.targetName .. " trong SV") or "Chua chon nguoi theo doi"
+        return
+    end
+    local curCh = getOtherPlayerChar(tgt)
+    if v3Sync.boundPlr ~= tgt or (curCh and v3Sync.boundChar ~= curCh) then
+        v3Sync.rebind()
+    elseif (os.clock() - v3Sync.lastFire) >= 4.0 then
+        v3Sync.status = "Cho " .. tgt.Name .. " bat V3..."
+    end
 end
 
 -- Tim toa do NPC dinh Cay Dai Thu (Mysterious Force) de noi chuyen vao Temple of Time
@@ -2666,10 +2932,10 @@ function trial.leaveTempleForTrain(root, spotPos, islLabel)
     trial.status = "V4 Train: Bay ra khoi Temple -> " .. islLabel
 end
 
-function trial.runTrainStep(ch, root, hOff, lvNum)
+function trial.runTrainStep(ch, root, hOff, lvNum, rageOnly)
     local now = os.clock()
 
-    -- 1. LUON KIEM TRA & TU DONG BAT TOC V4 KHI DAY THANH (ke ca khi tat toggle Auto Bat V4 rieng)
+    -- 1. LUON KIEM TRA & TU DONG BIEN HINH V4 KHI DAY NO (RaceEnergy >= 0.99)
     local rtObj = ch:FindFirstChild("RaceTransformed")
     local reObj = ch:FindFirstChild("RaceEnergy")
     local isTransformed = (rtObj ~= nil and rtObj.Value == true)
@@ -2683,7 +2949,7 @@ function trial.runTrainStep(ch, root, hOff, lvNum)
         if energyVal >= 0.99 then
             local okAct = activateRaceV4Once(false)
             if okAct then
-                note("V4 Train -> Tu Bat V4", "Da day thanh va tu dong bat Toc V4!")
+                note("Train No V4", "Da day no 100% -> Tu dong bien hinh V4!")
             end
         else
             v4State.label = "V4: " .. tostring(v4State.energyPct) .. "%"
@@ -2693,28 +2959,28 @@ function trial.runTrainStep(ch, root, hOff, lvNum)
         if awak then activateRaceV4Once(false) end
     end
 
-    -- 2. DU TRAIN -> TU DONG MUA GEAR NGAY
-    if scanCache.v4CanBuy then
-        local _, _, fragN = getStats()
-        local cost = scanCache.v4BuyCost or 0
-        if cost > 0 and type(fragN) == "number" and fragN < cost then
-            trial.desiredPos = Vector3.new(root.Position.X, math.max(root.Position.Y, 60), root.Position.Z)
-            trial.status = "V4 Train: Thieu F (" .. fmtNum(fragN) .. "/" .. fmtNum(cost) .. ")"
-            if now - trial.trainLastBuyWarn >= 30 then
-                trial.trainLastBuyWarn = now
-                note("V4 Train: Thieu F", "Can " .. fmtNum(cost) .. " F de mua Gear V4 (Hien co " .. fmtNum(fragN) .. " F)!")
+    -- 2. CHI CHECK MUA GEAR NEU KHONG PHAI CHE DO CAY NO THUAN
+    if not rageOnly then
+        if scanCache.v4CanBuy then
+            local _, _, fragN = getStats()
+            local cost = scanCache.v4BuyCost or 0
+            if cost > 0 and type(fragN) == "number" and fragN < cost then
+                trial.desiredPos = Vector3.new(root.Position.X, math.max(root.Position.Y, 60), root.Position.Z)
+                trial.status = "V4 Train: Thieu F (" .. fmtNum(fragN) .. "/" .. fmtNum(cost) .. ")"
+                if now - trial.trainLastBuyWarn >= 30 then
+                    trial.trainLastBuyWarn = now
+                    note("V4 Train: Thieu F", "Can " .. fmtNum(cost) .. " F de mua Gear V4 (Hien co " .. fmtNum(fragN) .. " F)!")
+                end
+                trial.asyncScanV4(false)
+                return
             end
-            trial.asyncScanV4(false)
+            trial.status = "V4 Train: Du train -> Tu mua Gear (" .. fmtNum(cost) .. "F)..."
+            trial.desiredPos = root.Position
+            trial.runAutoBuyAsync()
             return
         end
-        trial.status = "V4 Train: Du train -> Tu mua Gear (" .. fmtNum(cost) .. "F)..."
-        trial.desiredPos = root.Position
-        trial.runAutoBuyAsync()
-        return
+        trial.asyncScanV4(false)
     end
-
-    -- Quet lai trang thai V4 moi 3s de bat kip thoi diem du train -> chuyen sang Mua Gear / Bay len Dai Thu
-    trial.asyncScanV4(false)
 
     -- 3. LAY DAO CHI DINH & RA KHOI TEMPLE NEU DANG O TRONG TEMPLE (Y >= 10000)
     local spotPos, islMobs, islLabel = trial.getTrainIslandData(root.Position, lvNum)
@@ -2928,7 +3194,7 @@ local function trialTick()
     end
 
     -- Che do Kill Player doc lap (bat luc nao danh nguoi choi luc do, ke ca khi lam Trial tay)
-    if cfg.killTrialNow and (not cfg.autoTrial) and (not trial.trainOnlyMode) then
+    if cfg.killTrialNow and (not cfg.autoTrial) and (not trial.trainOnlyMode) and (not cfg.autoTrainV4Rage) then
         setTrialPhysics(true)
         local onlyT = (root.Position.Y >= 10000)
         local tPlr, tCh, tDist = trial.findKillTarget(root, onlyT)
@@ -2959,6 +3225,14 @@ local function trialTick()
     local lvNum, _, _, rName = getStats()
     local rLow = string.lower(tostring(rName or ""))
     local hOff = tonumber(cfg.farmHeight) or 7
+
+    if cfg.autoTrainV4Rage then
+        trial.waitingManualTalk = false
+        trial.manualNotified = false
+        setTrialPhysics(true)
+        trial.runTrainStep(ch, root, hOff, lvNum or 1700, true)
+        return
+    end
 
     -- BUOC 0: AUTO TRAIN V4 (QUA DAO CHI -> FARM 2-3 QUAI -> TU BAT V4 -> TU MUA GEAR -> DU TRIAL BAY LEN LAI DAI THU)
     local wantAutoTrain = trial.trainOnlyMode or (cfg.autoTrial and cfg.v4AutoTrain and (not trial.goingTemple))
@@ -3063,13 +3337,38 @@ local function trialTick()
     end
     setTrialPhysics(true)
 
-    -- BUOC 2: DANG O TRONG PHONG TRIAL -> TU HOAN THANH NHIEM VU TRIAL THEO TUNG TOC
+    -- BUOC 2: DANG O TRONG PHONG TRIAL -> TU DANH QUAI / LAM NV TRIAL & TU BAT V4 KHI DAY THANH
+    local function tryActivateV4InTrial()
+        local rtObj = ch:FindFirstChild("RaceTransformed")
+        if rtObj and rtObj.Value == true then
+            v4State.transformed = true
+            v4State.energyPct = 100
+            v4State.label = "V4: DANG BAT"
+            return
+        end
+        v4State.transformed = false
+        local reObj = ch:FindFirstChild("RaceEnergy")
+        local energyVal = reObj and tonumber(reObj.Value) or nil
+        if energyVal then
+            v4State.energyPct = math.clamp(math.floor(energyVal * 100 + 0.5), 0, 100)
+            if energyVal >= 0.99 then
+                activateRaceV4Once(false)
+            end
+        else
+            local awak = (LP:FindFirstChild("Backpack") and LP.Backpack:FindFirstChild("Awakening")) or ch:FindFirstChild("Awakening")
+            if awak then
+                activateRaceV4Once(false)
+            end
+        end
+    end
+
     if string.find(rLow, "mink") or string.find(rLow, "rabbit") then
         local fin = findTrialFinishPart("MinkTrial")
         if fin and (fin.Position - root.Position).Magnitude < 2500 then
             trial.didTrialObj = true; trial.lastObjAt = os.clock()
             trial.desiredPos = fin.Position + Vector3.new(0, 3, 0)
             trial.status = "Trial Mink -> Bay toi dich"
+            tryActivateV4InTrial()
             return
         end
     end
@@ -3080,6 +3379,7 @@ local function trialTick()
             trial.didTrialObj = true; trial.lastObjAt = os.clock()
             trial.desiredPos = fin.Position + Vector3.new(0, 3, 0)
             trial.status = "Trial Angel -> Bay toi dich"
+            tryActivateV4InTrial()
             return
         end
     end
@@ -3094,6 +3394,7 @@ local function trialTick()
                     trial.didTrialObj = true; trial.lastObjAt = os.clock()
                     trial.desiredPos = sbRoot.Position + Vector3.new(0, 28, 0)
                     trial.status = "Trial Shark -> Danh Sea Beast"
+                    tryActivateV4InTrial()
                     doSingleTargetAttack(sb)
                     return
                 end
@@ -3104,11 +3405,13 @@ local function trialTick()
     local enemies = workspace:FindFirstChild("Enemies")
     if enemies then
         local bestM, bestD = nil, 700
+        local inRangeMobs = {}
         for _, m in ipairs(enemies:GetChildren()) do
             if isMobAlive(m) then
                 local hrp = m:FindFirstChild("HumanoidRootPart")
                 local d = (hrp.Position - root.Position).Magnitude
                 if d < bestD then bestM = m; bestD = d end
+                if d <= 40 then table.insert(inRangeMobs, m) end
             end
         end
         if bestM then
@@ -3116,9 +3419,17 @@ local function trialTick()
             local tRoot = bestM:FindFirstChild("HumanoidRootPart")
             local tHead = bestM:FindFirstChild("Head") or tRoot
             trial.desiredPos = Vector3.new(tRoot.Position.X, tHead.Position.Y + hOff, tRoot.Position.Z)
-            trial.status = "Trial -> Danh " .. bestM.Name
+            trial.status = string.format("Trial -> Danh %s | %s", bestM.Name, v4State.transformed and "V4 ON" or (tostring(v4State.energyPct) .. "%"))
+            tryActivateV4InTrial()
             if (root.Position - tHead.Position).Magnitude <= (hOff + 18) then
-                doSingleTargetAttack(bestM)
+                pcall(function()
+                    if tRoot.CanCollide then tRoot.CanCollide = false end
+                end)
+                if #inRangeMobs > 1 then
+                    farm.doMultiTargetAttack(inRangeMobs)
+                else
+                    doSingleTargetAttack(bestM)
+                end
             end
             return
         end
@@ -3133,6 +3444,7 @@ local function trialTick()
                 trial.didTrialObj = true; trial.lastObjAt = os.clock()
                 trial.desiredPos = Vector3.new(cPart.Position.X, cPart.Position.Y + 40, cPart.Position.Z)
                 trial.status = "Trial Cyborg -> Bay cao ne bom"
+                tryActivateV4InTrial()
                 return
             end
         end
@@ -3863,7 +4175,7 @@ end
 local chest = {
     status = "Tat", desiredPos = nil, noclipConn = nil, holdConn = nil,
     curTarget = nil, reachAt = 0, collected = 0,
-    blacklist = {}, cache = {}, lastScan = 0, rareNotified = false,
+    blacklist = {}, cache = {}, lastScan = 0, rareNotified = false, lastHopTry = 0,
     patrolIdx = 1, lastPatrolSwitch = 0,
     seaWaypoints = {
         [1] = { Vector3.new(1059, 40, 1550), Vector3.new(-1598, 60, 153), Vector3.new(-1141, 30, 3831), Vector3.new(894, 30, 4392), Vector3.new(1389, 105, -1298), Vector3.new(-5039, 45, 4324), Vector3.new(5308, 25, 475), Vector3.new(-5313, 35, 8515), Vector3.new(5259, 60, 4050) },
@@ -4011,12 +4323,12 @@ function chest.setPhysics(on)
             applyFullCharNoclip(ch)
             local diff = tgtPos - root.Position
             local dist = diff.Magnitude
-            if dist <= 26 then
+            if dist <= 8 then
                 root.AssemblyLinearVelocity = Vector3.new(0, 0, 0)
                 root.AssemblyAngularVelocity = Vector3.new(0, 0, 0)
                 root.CFrame = CFrame.new(tgtPos)
             else
-                smoothFlyStep(ch, root, hum, tgtPos, dt, "CS_ChestBV", 345)
+                smoothFlyStep(ch, root, hum, tgtPos, dt, "CS_ChestBV")
             end
         end)
     elseif (not on) and chest.holdConn then
@@ -4079,7 +4391,7 @@ function chest.checkRareDrop()
     return nil
 end
 
-function chest.tick(onRareCb)
+function chest.tick(onRareCb, onHopCb)
     if (not cfg.autoChest) or fruit.busy or melee.busy then
         if not cfg.autoChest then chest.setPhysics(false); chest.status = "Tat" end
         return
@@ -4100,6 +4412,19 @@ function chest.tick(onRareCb)
         else
             chest.rareNotified = false
         end
+    end
+
+    local hopLim = math.clamp(math.floor(tonumber(cfg.chestHopLimit) or 20), 5, 100)
+    if cfg.chestAutoHop and chest.collected >= hopLim then
+        local nowHop = os.clock()
+        chest.desiredPos = nil
+        chest.setPhysics(false)
+        chest.status = string.format("Du %d/%d ruong -> Hop SV...", chest.collected, hopLim)
+        if nowHop - (chest.lastHopTry or 0) >= 12 then
+            chest.lastHopTry = nowHop
+            if onHopCb then pcall(onHopCb, chest.collected, hopLim) end
+        end
+        return
     end
 
     local ch = LP.Character; local root = ch and ch:FindFirstChild("HumanoidRootPart")
@@ -4133,14 +4458,15 @@ function chest.tick(onRareCb)
         chest.reachAt = 0
     end
 
-    -- Bay thang vao tam ruong va bat nhanh khi <= 26m de an ruong tuc thi
+    -- Bay muot vao tam ruong, chi cham khi <= 14m va snap nhe <= 8m de khong bi giat lui
     local cPos = rec.part.Position
     chest.desiredPos = cPos
-    chest.status = string.format("Ruong (%d): Bay %dm", chest.collected, math.floor(dist))
+    local limTag = cfg.chestAutoHop and ("/" .. tostring(hopLim)) or ""
+    chest.status = string.format("Ruong (%d%s): Bay %dm", chest.collected, limTag, math.floor(dist))
 
-    if dist <= 26 then
+    if dist <= 14 then
         if chest.reachAt == 0 then chest.reachAt = now end
-        pcall(function() root.CFrame = CFrame.new(cPos) end)
+        if dist <= 8 then pcall(function() root.CFrame = CFrame.new(cPos) end) end
         chest.touchChest(root, rec)
         if chest.isDisabled(rec.obj) or (not rec.obj.Parent) or (not rec.part.Parent) then
             chest.collected = chest.collected + 1
@@ -5002,6 +5328,654 @@ local function setAimBodyLoop(on)
     end
 end
 
+-- ================= SKILL AUTO FLY (DUNG SKILL TU BAY VE NGUOI CHOI GAN NHAT) =================
+local skillFly = {
+    cooldown = 0,
+    activeTween = nil,
+    noclipConn = nil,
+    conns = {}
+}
+
+function skillFly.stop()
+    if skillFly.activeTween then
+        pcall(function() skillFly.activeTween:Cancel() end)
+        skillFly.activeTween = nil
+    end
+    if skillFly.noclipConn then
+        pcall(function() skillFly.noclipConn:Disconnect() end)
+        skillFly.noclipConn = nil
+    end
+end
+
+function skillFly.findNearestPlayer()
+    local myCh = LP.Character
+    local myRoot = myCh and myCh:FindFirstChild("HumanoidRootPart")
+    if not myRoot then return nil, nil end
+
+    local bestPlr, bestRoot = nil, nil
+    local shortestDist = tonumber(cfg.SkillFlyMaxRange) or 300
+
+    for _, plr in ipairs(Players:GetPlayers()) do
+        if plr ~= LP then
+            if cfg.SkillFlyIgnoreTeam and LP.Team and plr.Team and plr.Team == LP.Team then
+                continue
+            end
+            local ch = getOtherPlayerChar(plr)
+            local hum = ch and ch:FindFirstChildOfClass("Humanoid")
+            local hrp = ch and ch:FindFirstChild("HumanoidRootPart")
+            if hum and hrp and hum.Health > 0 then
+                local d = (hrp.Position - myRoot.Position).Magnitude
+                if d < shortestDist then
+                    shortestDist = d
+                    bestPlr = plr
+                    bestRoot = hrp
+                end
+            end
+        end
+    end
+    return bestPlr, bestRoot
+end
+
+function skillFly.flyToNearest()
+    if not cfg.skillAutoFly then return end
+    local now = os.clock()
+    if now - skillFly.cooldown < 0.25 then return end
+    skillFly.cooldown = now
+
+    local myCh = LP.Character
+    local myRoot = myCh and myCh:FindFirstChild("HumanoidRootPart")
+    local myHum = myCh and myCh:FindFirstChildOfClass("Humanoid")
+    if not myRoot or not myHum or myHum.Health <= 0 then return end
+
+    local targetPlr, targetRoot = skillFly.findNearestPlayer()
+    if not targetPlr or not targetRoot then
+        note("Skill Auto Fly", "Khong tim thay nguoi choi trong tam " .. tostring(cfg.SkillFlyMaxRange) .. "m!")
+        return
+    end
+
+    local dir = myRoot.Position - targetRoot.Position
+    local offsetDist = tonumber(cfg.SkillFlyOffset) or 4
+    local offset = (dir.Magnitude > 0.1) and (dir.Unit * offsetDist) or Vector3.new(0, 0, offsetDist)
+    local destPos = targetRoot.Position + offset
+    local destCF = CFrame.lookAt(destPos, targetRoot.Position)
+
+    skillFly.stop()
+    skillFly.noclipConn = RunService.Stepped:Connect(function()
+        applyFullCharNoclip(LP.Character)
+    end)
+
+    local spd = math.clamp(tonumber(cfg.flySpeed) or 200, 60, 350)
+    local dist = (myRoot.Position - destPos).Magnitude
+    local duration = math.max(dist / spd, 0.05)
+
+    local tw = TweenService:Create(
+        myRoot,
+        TweenInfo.new(duration, Enum.EasingStyle.Linear),
+        { CFrame = destCF }
+    )
+    skillFly.activeTween = tw
+    tw.Completed:Connect(function()
+        if skillFly.activeTween == tw then
+            skillFly.activeTween = nil
+        end
+        if skillFly.noclipConn then
+            pcall(function() skillFly.noclipConn:Disconnect() end)
+            skillFly.noclipConn = nil
+        end
+    end)
+    tw:Play()
+end
+
+function skillFly.bindTools(ch)
+    if not ch then return end
+    local function hookTool(t)
+        if t:IsA("Tool") then
+            table.insert(skillFly.conns, t.Activated:Connect(function()
+                if cfg.skillAutoFly then skillFly.flyToNearest() end
+            end))
+        end
+    end
+    for _, child in ipairs(ch:GetChildren()) do hookTool(child) end
+    table.insert(skillFly.conns, ch.ChildAdded:Connect(hookTool))
+end
+
+function skillFly.init()
+    table.insert(skillFly.conns, UIS.InputBegan:Connect(function(input, gameProcessed)
+        if gameProcessed or UIS:GetFocusedTextBox() then return end
+        if cfg.skillAutoFly and cfg.SkillKeys[input.KeyCode] then
+            skillFly.flyToNearest()
+        end
+    end))
+    if LP.Character then skillFly.bindTools(LP.Character) end
+    table.insert(skillFly.conns, LP.CharacterAdded:Connect(function(ch)
+        skillFly.bindTools(ch)
+    end))
+end
+
+function skillFly.cleanup()
+    skillFly.stop()
+    for i = #skillFly.conns, 1, -1 do
+        pcall(function() skillFly.conns[i]:Disconnect() end)
+        skillFly.conns[i] = nil
+    end
+end
+
+-- ================= AUTO BAT PVP KHI DIE (TU DONG BAT LAI PVP SAU KHI CHET) =================
+local autoPvp = {
+    conns = {},
+    diedPending = false,
+    lastTry = 0,
+    loopThread = nil
+}
+
+function autoPvp.isPvpDisabled()
+    local pg = LP:FindFirstChild("PlayerGui")
+    local main = pg and pg:FindFirstChild("Main")
+    local pd = main and main:FindFirstChild("PvpDisabled")
+    if pd and pd:IsA("GuiObject") then
+        return pd.Visible == true
+    end
+    return false
+end
+
+function autoPvp.tryEnable(force)
+    if not cfg.autoPvp then return false end
+    local now = os.clock()
+    if (not force) and (now - autoPvp.lastTry < 2.0) then return false end
+    if (not force) and (not autoPvp.diedPending) and (not autoPvp.isPvpDisabled()) then return false end
+
+    local ch = LP.Character
+    local hum = ch and ch:FindFirstChildOfClass("Humanoid")
+    if not ch or not hum or hum.Health <= 0 then return false end
+
+    autoPvp.lastTry = now
+    local comm = getCommF()
+    if not comm then return false end
+
+    local ok = pcall(function() comm:InvokeServer("EnablePvp") end)
+    if ok then
+        task.delay(0.35, function()
+            if not autoPvp.isPvpDisabled() then
+                if autoPvp.diedPending then
+                    autoPvp.diedPending = false
+                    note("Auto Bat PvP", "Da tu dong bat lai PvP sau khi hoi sinh!")
+                end
+            end
+        end)
+    end
+    return ok
+end
+
+function autoPvp.bindChar(ch)
+    if not ch then return end
+    local hum = ch:FindFirstChildOfClass("Humanoid") or ch:WaitForChild("Humanoid", 5)
+    if hum then
+        table.insert(autoPvp.conns, hum.Died:Connect(function()
+            if cfg.autoPvp then
+                autoPvp.diedPending = true
+            end
+        end))
+    end
+end
+
+function autoPvp.init()
+    if LP.Character then autoPvp.bindChar(LP.Character) end
+    table.insert(autoPvp.conns, LP.CharacterAdded:Connect(function(ch)
+        autoPvp.bindChar(ch)
+        if cfg.autoPvp then
+            autoPvp.diedPending = true
+            task.delay(1.2, function()
+                if cfg.autoPvp then autoPvp.tryEnable(true) end
+            end)
+        end
+    end))
+
+    if not autoPvp.loopThread then
+        autoPvp.loopThread = task.spawn(function()
+            while gui and gui.Parent do
+                if cfg.autoPvp and (autoPvp.diedPending or autoPvp.isPvpDisabled()) then
+                    autoPvp.tryEnable(false)
+                    task.wait(2.2)
+                else
+                    task.wait(1.0)
+                end
+            end
+        end)
+    end
+end
+
+function autoPvp.cleanup()
+    cfg.autoPvp = false
+    autoPvp.diedPending = false
+    if autoPvp.loopThread then
+        pcall(task.cancel, autoPvp.loopThread)
+        autoPvp.loopThread = nil
+    end
+    for i = #autoPvp.conns, 1, -1 do
+        pcall(function() autoPvp.conns[i]:Disconnect() end)
+        autoPvp.conns[i] = nil
+    end
+end
+
+-- ================= AUTO CLICK DANH THUONG (MELEE / KIEM) =================
+local autoClick = {
+    loopThread = nil,
+    delay = 0.12
+}
+
+function autoClick.isMeleeOrSword(tool)
+    if not tool or not tool:IsA("Tool") then return false end
+    local tip = tostring(tool.ToolTip or "")
+    return (tip == "Melee" or tip == "Sword")
+end
+
+function autoClick.step()
+    if not cfg.autoClickM1 then return end
+    if UIS:GetFocusedTextBox() then return end
+
+    local ch = LP.Character
+    if not ch then return end
+    local hum = ch:FindFirstChildOfClass("Humanoid")
+    if not hum or hum.Health <= 0 then return end
+
+    local tool = ch:FindFirstChildOfClass("Tool")
+    if not autoClick.isMeleeOrSword(tool) then return end
+
+    pcall(function() tool:Activate() end)
+    pcall(function()
+        VirtualUser:CaptureController()
+        VirtualUser:Button1Down(Vector2.new(1280, 672))
+        VirtualUser:Button1Up(Vector2.new(1280, 672))
+    end)
+end
+
+function autoClick.init()
+    if autoClick.loopThread then return end
+    autoClick.loopThread = task.spawn(function()
+        while gui and gui.Parent do
+            if cfg.autoClickM1 then
+                autoClick.step()
+                task.wait(autoClick.delay)
+            else
+                task.wait(0.25)
+            end
+        end
+    end)
+end
+
+function autoClick.cleanup()
+    cfg.autoClickM1 = false
+    if autoClick.loopThread then
+        pcall(task.cancel, autoClick.loopThread)
+        autoClick.loopThread = nil
+    end
+end
+
+-- ================= AUTO DANH NGUOI LAI GAN (1M - 2M / KILL AURA GAN) =================
+local nearHit = {
+    loopThread = nil,
+    delay = 0.11,
+    lastTarget = ""
+}
+
+function nearHit.findNearbyEnemies(myRoot, maxRange)
+    local hits = {}
+    local firstPart = nil
+    local closestName = ""
+    local closestDist = math.huge
+
+    for _, plr in ipairs(Players:GetPlayers()) do
+        if isEnemyPlayer(plr) then
+            local tCh = getOtherPlayerChar(plr)
+            local tHum = tCh and tCh:FindFirstChildOfClass("Humanoid")
+            local tRoot = tCh and tCh:FindFirstChild("HumanoidRootPart")
+            if tCh and tHum and tRoot and tHum.Health > 0 and (not tCh:FindFirstChildOfClass("ForceField")) then
+                local d = (tRoot.Position - myRoot.Position).Magnitude
+                if d <= maxRange then
+                    local hitPart = tCh:FindFirstChild("UpperTorso") or tCh:FindFirstChild("Torso") or tRoot or tCh:FindFirstChild("Head")
+                    if hitPart then
+                        if not firstPart then firstPart = hitPart end
+                        table.insert(hits, { tCh, hitPart })
+                        if d < closestDist then
+                            closestDist = d
+                            closestName = plr.Name
+                        end
+                    end
+                end
+            end
+        end
+    end
+    return firstPart, hits, closestName
+end
+
+function nearHit.step()
+    if not cfg.autoHitNear then nearHit.lastTarget = ""; return end
+
+    local ch = LP.Character
+    local myRoot = ch and ch:FindFirstChild("HumanoidRootPart")
+    local myHum = ch and ch:FindFirstChildOfClass("Humanoid")
+    if not ch or not myRoot or not myHum or myHum.Health <= 0 then
+        nearHit.lastTarget = ""
+        return
+    end
+
+    local rng = math.clamp(tonumber(cfg.nearPlrRange) or 10, 2, 50)
+    local firstPart, hits, closestName = nearHit.findNearbyEnemies(myRoot, rng)
+    if not firstPart or #hits == 0 then
+        nearHit.lastTarget = ""
+        return
+    end
+
+    nearHit.lastTarget = closestName
+    local held = ch:FindFirstChildOfClass("Tool")
+    local tool = held
+    if (not held) or (held.ToolTip ~= "Melee" and held.ToolTip ~= "Sword" and held.ToolTip ~= "Blox Fruit") then
+        tool = equipMeleeAndHaki()
+    end
+
+    local atkRem, hitRem = getNetRemotes()
+    if atkRem and hitRem then
+        pcall(function()
+            atkRem:FireServer(0)
+            hitRem:FireServer(firstPart, hits)
+        end)
+    end
+    if tool then pcall(function() tool:Activate() end) end
+    if not UIS:GetFocusedTextBox() then
+        pcall(function()
+            VirtualUser:CaptureController()
+            VirtualUser:Button1Down(Vector2.new(1280, 672))
+            VirtualUser:Button1Up(Vector2.new(1280, 672))
+        end)
+    end
+end
+
+function nearHit.init()
+    if nearHit.loopThread then return end
+    nearHit.loopThread = task.spawn(function()
+        while gui and gui.Parent do
+            if cfg.autoHitNear then
+                nearHit.step()
+                task.wait(nearHit.delay)
+            else
+                nearHit.lastTarget = ""
+                task.wait(0.25)
+            end
+        end
+    end)
+end
+
+function nearHit.cleanup()
+    cfg.autoHitNear = false
+    nearHit.lastTarget = ""
+    if nearHit.loopThread then
+        pcall(task.cancel, nearHit.loopThread)
+        nearHit.loopThread = nil
+    end
+end
+
+-- ================= BAY TU DO (FREE FLY - HO TRO PC & MOBILE) =================
+local freeFly = {
+    conn = nil,
+    charConn = nil,
+    bv = nil,
+    bg = nil
+}
+
+function freeFly.clearPhysics()
+    if freeFly.bv then pcall(function() freeFly.bv:Destroy() end); freeFly.bv = nil end
+    if freeFly.bg then pcall(function() freeFly.bg:Destroy() end); freeFly.bg = nil end
+    local ch = LP.Character
+    if ch then
+        local root = ch:FindFirstChild("HumanoidRootPart")
+        if root then
+            local oldBv = root:FindFirstChild("CS_FreeFlyBV")
+            if oldBv then pcall(function() oldBv:Destroy() end) end
+            local oldBg = root:FindFirstChild("CS_FreeFlyBG")
+            if oldBg then pcall(function() oldBg:Destroy() end) end
+        end
+        local hum = ch:FindFirstChildOfClass("Humanoid")
+        if hum and (not farm.isLoopActive()) and (not flyPlr.active) and (not trial.isAnyActive()) then
+            pcall(function() hum.PlatformStand = false end)
+        end
+    end
+end
+
+function freeFly.set(on)
+    cfg.freeFly = (on == true)
+    if cfg.freeFly then
+        if not freeFly.conn then
+            freeFly.conn = RunService.RenderStepped:Connect(function()
+                if not cfg.freeFly then return end
+                local ch = LP.Character
+                local root = ch and ch:FindFirstChild("HumanoidRootPart")
+                local hum = ch and ch:FindFirstChildOfClass("Humanoid")
+                local cam = workspace.CurrentCamera
+                if not root or not hum or hum.Health <= 0 or not cam then return end
+
+                local bv = root:FindFirstChild("CS_FreeFlyBV")
+                if not bv then
+                    bv = Instance.new("BodyVelocity")
+                    bv.Name = "CS_FreeFlyBV"
+                    bv.MaxForce = Vector3.new(9e9, 9e9, 9e9)
+                    bv.Velocity = Vector3.zero
+                    bv.Parent = root
+                end
+                freeFly.bv = bv
+
+                local bg = root:FindFirstChild("CS_FreeFlyBG")
+                if not bg then
+                    bg = Instance.new("BodyGyro")
+                    bg.Name = "CS_FreeFlyBG"
+                    bg.MaxTorque = Vector3.new(9e9, 9e9, 9e9)
+                    bg.P = 9e4
+                    bg.CFrame = cam.CFrame
+                    bg.Parent = root
+                end
+                freeFly.bg = bg
+
+                pcall(function() hum.PlatformStand = true end)
+
+                local moveDir = Vector3.zero
+                if not UIS:GetFocusedTextBox() then
+                    if UIS:IsKeyDown(Enum.KeyCode.W) then moveDir = moveDir + cam.CFrame.LookVector end
+                    if UIS:IsKeyDown(Enum.KeyCode.S) then moveDir = moveDir - cam.CFrame.LookVector end
+                    if UIS:IsKeyDown(Enum.KeyCode.D) then moveDir = moveDir + cam.CFrame.RightVector end
+                    if UIS:IsKeyDown(Enum.KeyCode.A) then moveDir = moveDir - cam.CFrame.RightVector end
+                    if UIS:IsKeyDown(Enum.KeyCode.Space) or UIS:IsKeyDown(Enum.KeyCode.E) then
+                        moveDir = moveDir + Vector3.new(0, 1, 0)
+                    end
+                    if UIS:IsKeyDown(Enum.KeyCode.LeftControl) or UIS:IsKeyDown(Enum.KeyCode.Q) then
+                        moveDir = moveDir - Vector3.new(0, 1, 0)
+                    end
+                end
+
+                -- Ho tro Joystick Mobile (theo huong camera)
+                if moveDir.Magnitude < 0.05 and hum.MoveDirection.Magnitude > 0.05 then
+                    local camLook = cam.CFrame.LookVector
+                    local flatLook = Vector3.new(camLook.X, 0, camLook.Z)
+                    if flatLook.Magnitude > 0.01 then
+                        flatLook = flatLook.Unit
+                        local flatRight = Vector3.new(-flatLook.Z, 0, flatLook.X)
+                        local fwd = hum.MoveDirection:Dot(flatLook)
+                        local rgt = hum.MoveDirection:Dot(flatRight)
+                        moveDir = (camLook * fwd) + (cam.CFrame.RightVector * rgt)
+                    else
+                        moveDir = hum.MoveDirection
+                    end
+                end
+
+                local spd = math.clamp(tonumber(cfg.freeFlySpeed) or 80, 20, 300)
+                if moveDir.Magnitude > 0.05 then
+                    bv.Velocity = moveDir.Unit * spd
+                else
+                    bv.Velocity = Vector3.zero
+                end
+                bg.CFrame = cam.CFrame
+            end)
+        end
+    else
+        if freeFly.conn then
+            pcall(function() freeFly.conn:Disconnect() end)
+            freeFly.conn = nil
+        end
+        freeFly.clearPhysics()
+    end
+end
+
+function freeFly.init()
+    if freeFly.charConn then
+        pcall(function() freeFly.charConn:Disconnect() end)
+        freeFly.charConn = nil
+    end
+    freeFly.charConn = LP.CharacterAdded:Connect(function()
+        freeFly.bv = nil; freeFly.bg = nil
+        task.wait(0.25)
+        if cfg.freeFly then freeFly.set(true) end
+    end)
+    if cfg.freeFly then freeFly.set(true) end
+end
+
+function freeFly.cleanup()
+    cfg.freeFly = false
+    freeFly.set(false)
+    if freeFly.charConn then
+        pcall(function() freeFly.charConn:Disconnect() end)
+        freeFly.charConn = nil
+    end
+end
+
+-- ================= CHAY NHANH (SPEED WALK) & NHAY CAO (HIGH JUMP) =================
+local movement = {
+    wsMin = 16, wsMax = 150, wsDefault = 16,
+    jpMin = 7.2, jpMax = 150, jpDefault = 50,
+    origWalkSpeed = nil, origJumpValue = nil,
+    wsConn = nil, charConn = nil, lastWarn = 0
+}
+
+function movement.fmtVal(n)
+    local v = tonumber(n) or 0
+    if math.abs(v - math.floor(v + 0.5)) < 0.05 then
+        return tostring(math.floor(v + 0.5))
+    end
+    return string.format("%.1f", v)
+end
+
+function movement.getHum()
+    local ch = LP.Character
+    if not ch then return nil end
+    return ch:FindFirstChildOfClass("Humanoid")
+end
+
+function movement.applyWalkSpeed()
+    if movement.wsConn then
+        pcall(function() movement.wsConn:Disconnect() end)
+        movement.wsConn = nil
+    end
+
+    local hum = movement.getHum()
+    if not hum then return end
+
+    if cfg.speedWalk then
+        local target = math.clamp(math.floor((tonumber(cfg.walkSpeedVal) or movement.wsDefault) * 10 + 0.5) / 10, movement.wsMin, movement.wsMax)
+        cfg.walkSpeedVal = target
+        if movement.origWalkSpeed == nil then
+            movement.origWalkSpeed = hum.WalkSpeed
+        end
+        pcall(function() hum.WalkSpeed = target end)
+        movement.wsConn = hum:GetPropertyChangedSignal("WalkSpeed"):Connect(function()
+            if cfg.speedWalk and hum.Parent and math.abs(hum.WalkSpeed - cfg.walkSpeedVal) > 0.5 then
+                local now = os.clock()
+                if now - movement.lastWarn > 3 then
+                    movement.lastWarn = now
+                    note("Chay Nhanh", "Server da ghi de WalkSpeed!")
+                end
+            end
+        end)
+    else
+        pcall(function() hum.WalkSpeed = movement.origWalkSpeed or movement.wsDefault end)
+        movement.origWalkSpeed = nil
+    end
+end
+
+function movement.applyHighJump()
+    local hum = movement.getHum()
+    if not hum then return end
+
+    local usePower = hum.UseJumpPower
+    if cfg.highJump then
+        local target = math.clamp(math.floor((tonumber(cfg.jumpVal) or (usePower and movement.jpDefault or movement.jpMin)) * 10 + 0.5) / 10, movement.jpMin, movement.jpMax)
+        cfg.jumpVal = target
+        if movement.origJumpValue == nil then
+            movement.origJumpValue = usePower and hum.JumpPower or hum.JumpHeight
+        end
+        pcall(function()
+            if usePower then
+                hum.JumpPower = target
+            else
+                hum.JumpHeight = target
+            end
+        end)
+    else
+        if movement.origJumpValue ~= nil then
+            pcall(function()
+                if usePower then
+                    hum.JumpPower = movement.origJumpValue
+                else
+                    hum.JumpHeight = movement.origJumpValue
+                end
+            end)
+            movement.origJumpValue = nil
+        end
+    end
+end
+
+function movement.cleanup()
+    if movement.wsConn then
+        pcall(function() movement.wsConn:Disconnect() end)
+        movement.wsConn = nil
+    end
+    if movement.charConn then
+        pcall(function() movement.charConn:Disconnect() end)
+        movement.charConn = nil
+    end
+    local hum = movement.getHum()
+    if hum then
+        if movement.origWalkSpeed ~= nil then
+            pcall(function() hum.WalkSpeed = movement.origWalkSpeed end)
+        end
+        if movement.origJumpValue ~= nil then
+            pcall(function()
+                if hum.UseJumpPower then
+                    hum.JumpPower = movement.origJumpValue
+                else
+                    hum.JumpHeight = movement.origJumpValue
+                end
+            end)
+        end
+    end
+    movement.origWalkSpeed = nil
+    movement.origJumpValue = nil
+end
+
+function movement.bindRespawn()
+    if movement.charConn then
+        pcall(function() movement.charConn:Disconnect() end)
+        movement.charConn = nil
+    end
+    movement.charConn = LP.CharacterAdded:Connect(function()
+        movement.origWalkSpeed = nil
+        movement.origJumpValue = nil
+        if movement.wsConn then
+            pcall(function() movement.wsConn:Disconnect() end)
+            movement.wsConn = nil
+        end
+        task.wait(0.2)
+        if cfg.speedWalk then movement.applyWalkSpeed() end
+        if cfg.highJump then movement.applyHighJump() end
+    end)
+end
+
 -- ================= GIAO DIEN CHILL STORE FROSTED BLUE GLASS (CHUAN ANH) =================
 pcall(function() if type(gethui) == "function" then local h = gethui(); if h and h:FindFirstChild(GUI_NAME) then h[GUI_NAME]:Destroy() end end end)
 pcall(function() local cg = game:GetService("CoreGui"); if cg and cg:FindFirstChild(GUI_NAME) then cg[GUI_NAME]:Destroy() end end)
@@ -5391,6 +6365,15 @@ ui.cHDown, ui.sHDown   = mkMiniSeg(hCard, 1, -124, 0, 28, 12, "-")
 ui.cHeight, ui.sHeight = mkMiniSeg(hCard, 1, -92, 0, 52, 12, "Cao: 7")
 ui.cHUp, ui.sHUp       = mkMiniSeg(hCard, 1, -36, 0, 28, 12, "+")
 
+-- Card Chinh toc do bay (- / 200 / +) de giam giat lui
+do
+    local spCard = mkBaseCard(pgFarm, 50, "toc do bay giam giat lag fly speed")
+    mkCardLabels(spCard, "Toc Do Bay (Giam De Het Giat)", "Giam xuong 120-180 neu bay bi giat lui (mac dinh 200)", 126)
+    ui.cSpdDown, ui.sSpdDown = mkMiniSeg(spCard, 1, -124, 0, 28, 12, "-")
+    ui.cFlySpd, ui.sFlySpd   = mkMiniSeg(spCard, 1, -92, 0, 52, 12, "200")
+    ui.cSpdUp, ui.sSpdUp     = mkMiniSeg(spCard, 1, -36, 0, 28, 12, "+")
+end
+
 ui.actWep = mkActionCard(pgFarm, "Vu Khi Su Dung", "Tu dong cam vu khi & bat Haki Buso", "Melee >")
 
 mkSection(pgFarm, "Boss All Server & Stack Farm")
@@ -5417,6 +6400,15 @@ ui.actFarmRoll = mkActionCard(pgFarm, "Random Fruits (Bay -> Quay Lai)", "Bay de
 mkSection(pgFarm, "Auto Nhat Ruong (Bay Nhat Lien Tuc)")
 ui.tgChest     = mkToggleCard(pgFarm, "Auto Nhat Ruong (Auto Chest)", "Bat len tu dong bay xuyen tuong nhat tat ca ruong tren map")
 ui.tgChestRare = mkToggleCard(pgFarm, "Dung Khi Co Fist / Chalice", "Tu dung nhat ruong & gui Webhook khi nhat duoc Fist / Chalice")
+ui.tgChestHop  = mkToggleCard(pgFarm, "Auto Hop SV Khi Du Ruong", "Nhat du so ruong da dat se tu dong Hop sang server khac")
+do
+    local clCard = mkBaseCard(pgFarm, 50, "so ruong de auto hop server chest limit")
+    mkCardLabels(clCard, "So Ruong De Hop SV", "Dat so ruong nhat du truoc khi tu dong Hop SV (5 - 100)", 126)
+    ui.cCLimDown, ui.sCLimDown = mkMiniSeg(clCard, 1, -124, 0, 28, 12, "-")
+    ui.cChestLim, ui.sChestLim = mkMiniSeg(clCard, 1, -92, 0, 52, 12, "20")
+    ui.cCLimUp, ui.sCLimUp     = mkMiniSeg(clCard, 1, -36, 0, 28, 12, "+")
+end
+ui.actChestHopMode = mkActionCard(pgFarm, "Kieu Hop SV (Ruong)", "Chon Hop SV it nguoi hay Hop SV ngau nhien", "It Ng >")
 
 mkSection(pgFarm, "Auto Raid (Dao 1 - 5)")
 ui.tgRaid     = mkToggleCard(pgFarm, "Auto Raid (Dao 1 -> 5)", "Tu dong danh quai & bay qua Dao 1 -> 5 trong Raid")
@@ -5476,7 +6468,57 @@ local plPad = Instance.new("UIPadding"); plPad.PaddingTop = UDim.new(0, 3); plPa
 mkSection(pgPvP, "Ho tro PVP")
 ui.tgFlyPlr = mkToggleCard(pgPvP, "Bay Den Nguoi Choi", "Bay thang den muc tieu da chon trong danh sach")
 ui.tgFlyFol = mkToggleCard(pgPvP, "Che Do Bam Theo", "Bat = Bam theo lien tuc | Tat = Bay 1 lan roi dung")
-ui.tgAim    = mkToggleCard(pgPvP, "Aim Body Nguoi Choi", "Khoa tam camera muot vao than nguoi choi gan nhat")
+ui.tgAim      = mkToggleCard(pgPvP, "Aim Body Nguoi Choi", "Khoa tam camera muot vao than nguoi choi gan nhat")
+ui.tgSkillFly = mkToggleCard(pgPvP, "Skill Auto Fly", "Dung skill (Z/X/C/V/F) tu bay ve nguoi choi gan nhat")
+ui.tgAutoPvp  = mkToggleCard(pgPvP, "Auto Bat PvP Khi Die", "Tu dong bat lai PvP ngay sau khi chet / hoi sinh")
+ui.tgAutoClick = mkToggleCard(pgPvP, "Auto Click (Melee / Kiem)", "Tu dong danh thuong (M1) khi dang cam Vo (Melee) hoac Kiem (Sword)")
+ui.tgNearHit   = mkToggleCard(pgPvP, "Auto Danh Nguoi Lai Gan", "Co nguoi khac lai gan trong tam (mac dinh 10 studs ~ 2m) tu dong danh ngay")
+do
+    local nhCard = mkBaseCard(pgPvP, 50, "tam danh nguoi lai gan 1m 2m kill aura range")
+    mkCardLabels(nhCard, "Tam Danh Nguoi Gan", "Chinh 2 - 50 studs (8-10 studs ~ 1m-2m thuc te)", 126)
+    ui.cNHDown, ui.sNHDown   = mkMiniSeg(nhCard, 1, -124, 0, 28, 12, "-")
+    ui.cNHRange, ui.sNHRange = mkMiniSeg(nhCard, 1, -92, 0, 52, 12, tostring(cfg.nearPlrRange) .. "m")
+    ui.cNHUp, ui.sNHUp       = mkMiniSeg(nhCard, 1, -36, 0, 28, 12, "+")
+end
+
+mkSection(pgPvP, "Di Chuyen (Chay Nhanh & Nhay Cao)")
+local function mkMiniValBox(parent, xs, xo, ws, wo, y, txt)
+    local bx = Instance.new("TextBox")
+    bx.Size = UDim2.new(ws, wo, 0, 26); bx.Position = UDim2.new(xs, xo, 0, y)
+    bx.BackgroundColor3 = Color3.fromRGB(18, 42, 70); bx.BackgroundTransparency = 0.34
+    bx.Text = txt; bx.TextColor3 = Color3.fromRGB(255, 255, 255)
+    bx.ClearTextOnFocus = false; bx.Font = Enum.Font.GothamBold; bx.TextSize = 10
+    bx.TextXAlignment = Enum.TextXAlignment.Center; bx.Parent = parent
+    cr(bx, 7); table.insert(ui.inputs, bx)
+    return bx, st(bx, Color3.fromRGB(175, 220, 255), 1, 0.55)
+end
+
+ui.tgSpeedWalk = mkToggleCard(pgPvP, "Chay Nhanh (Speed Walk)", "Ap dung toc do chay WalkSpeed tuy chinh (16 - 150)")
+do
+    local wsCard = mkBaseCard(pgPvP, 50, "chay nhanh speed walk walkspeed toc do chay")
+    mkCardLabels(wsCard, "Toc Do Chay (WalkSpeed)", "Chinh 16 - 150 | Go so hoac bam - / +", 126)
+    ui.cWSDown, ui.sWSDown = mkMiniSeg(wsCard, 1, -124, 0, 28, 12, "-")
+    ui.cWSBox, ui.sWSBox   = mkMiniValBox(wsCard, 1, -92, 0, 52, 12, movement.fmtVal(cfg.walkSpeedVal))
+    ui.cWSUp, ui.sWSUp     = mkMiniSeg(wsCard, 1, -36, 0, 28, 12, "+")
+end
+
+ui.tgHighJump = mkToggleCard(pgPvP, "Nhay Cao (High Jump)", "Tu thich ung JumpPower / JumpHeight (7.2 - 150)")
+do
+    local jpCard = mkBaseCard(pgPvP, 50, "nhay cao high jump jumppower jumpheight")
+    mkCardLabels(jpCard, "Do Cao Nhay (Jump)", "Chinh 7.2 - 150 | Go so hoac bam - / +", 126)
+    ui.cJPDown, ui.sJPDown = mkMiniSeg(jpCard, 1, -124, 0, 28, 12, "-")
+    ui.cJPBox, ui.sJPBox   = mkMiniValBox(jpCard, 1, -92, 0, 52, 12, movement.fmtVal(cfg.jumpVal))
+    ui.cJPUp, ui.sJPUp     = mkMiniSeg(jpCard, 1, -36, 0, 28, 12, "+")
+end
+
+ui.tgFreeFly = mkToggleCard(pgPvP, "Bay Tu Do (Fly)", "Bay tu do theo huong camera (WASD/Space/Ctrl & Mobile)")
+do
+    local ffCard = mkBaseCard(pgPvP, 50, "bay tu do fly speed toc do bay")
+    mkCardLabels(ffCard, "Toc Do Bay Tu Do (Fly)", "Chinh 20 - 300 | Go so hoac bam - / +", 126)
+    ui.cFFDown, ui.sFFDown = mkMiniSeg(ffCard, 1, -124, 0, 28, 12, "-")
+    ui.cFFBox, ui.sFFBox   = mkMiniValBox(ffCard, 1, -92, 0, 52, 12, tostring(cfg.freeFlySpeed))
+    ui.cFFUp, ui.sFFUp     = mkMiniSeg(ffCard, 1, -36, 0, 28, 12, "+")
+end
 
 -- === TAB 6: ESP & CAI DAT HE THONG ===
 mkSection(pgEsp, "He thong & Tu dong bat script")
@@ -5522,8 +6564,31 @@ do
     ui.cV4Tiki, ui.sV4Tiki       = mkMiniSeg(v4IslCard, 0.82, -4, 0.18, -8, 32, "Tiki")
 end
 
+mkSection(pgRace, "Bat V3 Theo Nguoi Da Chon (Dong Bo Trial)")
+do
+    local v3PlCard = mkBaseCard(pgRace, 114, "bat v3 theo nguoi da chon dong bo trial acc 1 acc 2")
+    ui.v3PlrLbl = Instance.new("TextLabel")
+    ui.v3PlrLbl.Size = UDim2.new(1, -104, 0, 18); ui.v3PlrLbl.Position = UDim2.new(0, 12, 0, 7); ui.v3PlrLbl.BackgroundTransparency = 1
+    ui.v3PlrLbl.Text = "Chon nguoi theo doi V3:"; ui.v3PlrLbl.TextColor3 = Color3.fromRGB(255, 255, 255)
+    ui.v3PlrLbl.Font = Enum.Font.GothamBold; ui.v3PlrLbl.TextSize = 11; ui.v3PlrLbl.TextXAlignment = Enum.TextXAlignment.Left; ui.v3PlrLbl.TextTruncate = Enum.TextTruncate.AtEnd; ui.v3PlrLbl.Parent = v3PlCard
+
+    ui.v3PlrRefBtn, ui.sV3PlrRef = mkMiniSeg(v3PlCard, 1, -86, 0, 74, 5, "Lam Moi")
+
+    ui.v3PlrList = Instance.new("ScrollingFrame")
+    ui.v3PlrList.Size = UDim2.new(1, -24, 0, 72); ui.v3PlrList.Position = UDim2.new(0, 12, 0, 34)
+    ui.v3PlrList.BackgroundColor3 = Color3.fromRGB(18, 40, 68); ui.v3PlrList.BackgroundTransparency = 0.35
+    ui.v3PlrList.BorderSizePixel = 0; ui.v3PlrList.ScrollBarThickness = 4
+    ui.v3PlrList.CanvasSize = UDim2.new(0, 0, 0, 0); ui.v3PlrList.AutomaticCanvasSize = Enum.AutomaticSize.Y; ui.v3PlrList.Parent = v3PlCard
+    cr(ui.v3PlrList, 8); st(ui.v3PlrList, Color3.fromRGB(175, 220, 255), 1, 0.58)
+    local v3PlLay = Instance.new("UIListLayout"); v3PlLay.Padding = UDim.new(0, 3); v3PlLay.Parent = ui.v3PlrList
+    local v3PlPad = Instance.new("UIPadding"); v3PlPad.PaddingTop = UDim.new(0, 3); v3PlPad.PaddingBottom = UDim.new(0, 3); v3PlPad.PaddingLeft = UDim.new(0, 4); v3PlPad.PaddingRight = UDim.new(0, 6); v3PlPad.Parent = ui.v3PlrList
+end
+ui.tgV3Follow = mkToggleCard(pgRace, "Auto Bat V3 Theo Nguoi Da Chon", "Khi nguoi da chon bat V3 thi acc nay tu dong bat V3 theo")
+ui.actV3Now   = mkActionCard(pgRace, "Bat Toc V3 Ngay", "Kich hoat ky nang Toc V3 thu cong ngay lap tuc", "Bat V3 >")
+
 mkSection(pgRace, "Tu dong V4, Mua Gear & Auto Trial")
 ui.tgAutoV4   = mkToggleCard(pgRace, "Auto Bat Toc V4", "Day thanh RaceEnergy tu dong kich hoat V4")
+ui.tgV4Rage   = mkToggleCard(pgRace, "Auto Train No V4 (Danh Quai -> Bien Hinh)", "Tu qua dao chi dinh danh 2-3 quai cay no 100% va tu bien hinh V4")
 ui.tgBuyV4    = mkToggleCard(pgRace, "Auto Buy Gear V4", "Du train & du F tu dong mua nang cap + gui Webhook")
 ui.tgTrial    = mkToggleCard(pgRace, "Auto Trial (Train 2-3 Quai -> Mua -> Dai Thu)", "Can train tu qua dao chi farm 2-3 quai, bat V4, mua gear -> du trial tu bay len Dai Thu")
 ui.tgV4Train  = mkToggleCard(pgRace, "Tu Qua Dao Train V4 Trong Auto Trial", "Bat: Can train tu qua dao chi farm 2-3 quai, bat V4, mua gear -> du trial tu bay len lai")
@@ -5772,6 +6837,15 @@ local function syncUI()
         ui.tgChest.subLbl.Text = cfg.autoChest and chest.status or "Bat len tu dong bay xuyen tuong nhat tat ca ruong tren map"
     end
     if ui.tgChestRare then ui.tgChestRare:set(cfg.chestStopRare) end
+    if ui.tgChestHop then
+        ui.tgChestHop:set(cfg.chestAutoHop)
+        local hopLimS = math.clamp(math.floor(tonumber(cfg.chestHopLimit) or 20), 5, 100)
+        ui.tgChestHop.subLbl.Text = cfg.chestAutoHop
+            and string.format("Da nhat %d/%d ruong -> Tu Hop SV (%s)", chest.collected, hopLimS, cfg.chestHopMode == "low" and "It nguoi" or "Ngau nhien")
+            or "Nhat du so ruong da dat se tu dong Hop sang server khac"
+    end
+    if ui.cChestLim then ui.cChestLim.Text = tostring(math.clamp(math.floor(tonumber(cfg.chestHopLimit) or 20), 5, 100)) end
+    if ui.actChestHopMode then ui.actChestHopMode.btn.Text = (cfg.chestHopMode == "low") and "It Ng >" or "Random >" end
     if ui.tgRaid then
         ui.tgRaid:set(cfg.autoRaid)
         ui.tgRaid.subLbl.Text = cfg.autoRaid and raid.status or "Tu dong danh quai & bay qua Dao 1 -> 5 trong Raid"
@@ -5779,6 +6853,7 @@ local function syncUI()
     if ui.tgRaidNext then ui.tgRaidNext:set(cfg.raidAutoNext) end
     if ui.tgRaidAwk then ui.tgRaidAwk:set(cfg.raidAutoAwaken) end
     ui.cHeight.Text = "Cao: " .. tostring(cfg.farmHeight)
+    if ui.cFlySpd then ui.cFlySpd.Text = tostring(math.clamp(math.floor(tonumber(cfg.flySpeed) or 200), 60, 350)) end
     local sw = cfg.weaponType == "Blox Fruit" and "Fruit" or tostring(cfg.weaponType or "Melee")
     ui.actWep.btn.Text = sw .. " >"
     local rollBtnTxt = fruit.busy and "Huy" or "Roll >"
@@ -5797,6 +6872,33 @@ local function syncUI()
     ui.tgFlyPlr:set(flyPlr.active)
     ui.tgFlyFol:set(cfg.flyFollow)
     ui.tgAim:set(cfg.aimBody)
+    if ui.tgSkillFly then ui.tgSkillFly:set(cfg.skillAutoFly) end
+    if ui.tgAutoPvp then ui.tgAutoPvp:set(cfg.autoPvp) end
+    if ui.tgAutoClick then ui.tgAutoClick:set(cfg.autoClickM1) end
+    if ui.tgNearHit then
+        ui.tgNearHit:set(cfg.autoHitNear)
+        ui.tgNearHit.subLbl.Text = cfg.autoHitNear
+            and ((nearHit.lastTarget ~= "" and ("Dang danh: " .. nearHit.lastTarget) or "Dang quet nguoi lai gan...") .. " (" .. tostring(cfg.nearPlrRange) .. "m)")
+            or "Co nguoi khac lai gan trong tam (mac dinh 10 studs ~ 2m) tu dong danh ngay"
+    end
+    if ui.cNHRange then ui.cNHRange.Text = tostring(cfg.nearPlrRange) .. "m" end
+    if ui.tgSpeedWalk then
+        ui.tgSpeedWalk:set(cfg.speedWalk)
+        ui.tgSpeedWalk.subLbl.Text = cfg.speedWalk and ("WalkSpeed: " .. movement.fmtVal(cfg.walkSpeedVal)) or "Ap dung toc do chay WalkSpeed tuy chinh (16 - 150)"
+    end
+    if ui.cWSBox and (not ui.cWSBox:IsFocused()) then ui.cWSBox.Text = movement.fmtVal(cfg.walkSpeedVal) end
+    if ui.tgHighJump then
+        local humNow = movement.getHum()
+        local jMode = (humNow and (not humNow.UseJumpPower)) and "JumpHeight" or "JumpPower"
+        ui.tgHighJump:set(cfg.highJump)
+        ui.tgHighJump.subLbl.Text = cfg.highJump and (jMode .. ": " .. movement.fmtVal(cfg.jumpVal)) or "Tu thich ung JumpPower / JumpHeight (7.2 - 150)"
+    end
+    if ui.cJPBox and (not ui.cJPBox:IsFocused()) then ui.cJPBox.Text = movement.fmtVal(cfg.jumpVal) end
+    if ui.tgFreeFly then
+        ui.tgFreeFly:set(cfg.freeFly)
+        ui.tgFreeFly.subLbl.Text = cfg.freeFly and ("Dang bay | Toc do: " .. tostring(cfg.freeFlySpeed)) or "Bay tu do theo huong camera (WASD/Space/Ctrl & Mobile)"
+    end
+    if ui.cFFBox and (not ui.cFFBox:IsFocused()) then ui.cFFBox.Text = tostring(cfg.freeFlySpeed) end
 
     if ui.tgAutoExec then
         ui.tgAutoExec:set(cfg.autoExec)
@@ -5822,8 +6924,19 @@ local function syncUI()
     ui.tgLag:set(cfg.fixLag)
     ui.tg3D:set(not cfg.render3D)
 
+    if ui.v3PlrLbl then
+        ui.v3PlrLbl.Text = (v3Sync.targetName ~= "") and ("Theo doi V3: " .. v3Sync.targetName) or "Chon nguoi theo doi V3 (Bam ten):"
+    end
+    if ui.tgV3Follow then
+        ui.tgV3Follow:set(cfg.autoV3Follow)
+        ui.tgV3Follow.subLbl.Text = cfg.autoV3Follow and v3Sync.status or "Khi nguoi da chon bat V3 thi acc nay tu dong bat V3 theo"
+    end
     ui.tgAutoV4:set(cfg.autoV4)
     ui.tgAutoV4.subLbl.Text = cfg.autoV4 and ("Trang thai: " .. (v4State.transformed and "DANG BAT" or (tostring(v4State.energyPct) .. "%"))) or "Day thanh RaceEnergy tu dong kich hoat V4"
+    if ui.tgV4Rage then
+        ui.tgV4Rage:set(cfg.autoTrainV4Rage)
+        ui.tgV4Rage.subLbl.Text = cfg.autoTrainV4Rage and trial.status or "Tu qua dao chi dinh danh 2-3 quai cay no 100% va tu bien hinh V4"
+    end
     if ui.cV4Farm then
         stSeg(ui.cV4Farm, ui.sV4Farm, cfg.v4TrainIsland == "farm")
         stSeg(ui.cV4Tree, ui.sV4Tree, cfg.v4TrainIsland == "greattree")
@@ -5939,6 +7052,53 @@ local function rebuildPlayerList()
     end
 end
 
+function ui.rebuildV3PlayerList()
+    if not ui.v3PlrList or not ui.v3PlrList.Parent then return end
+    for _, ch in ipairs(ui.v3PlrList:GetChildren()) do
+        if ch:IsA("TextButton") or ch:IsA("TextLabel") then ch:Destroy() end
+    end
+    local myCh = LP.Character; local myRoot = myCh and myCh:FindFirstChild("HumanoidRootPart")
+    local count = 0
+    for _, plr in ipairs(Players:GetPlayers()) do
+        if plr ~= LP then
+            count = count + 1
+            local dt = plr:FindFirstChild("Data")
+            local rObj = dt and dt:FindFirstChild("Race")
+            local raceS = (rObj and tostring(rObj.Value or "") ~= "") and (" [" .. tostring(rObj.Value) .. "]") or ""
+            local oCh = getOtherPlayerChar(plr); local oRoot = oCh and oCh:FindFirstChild("HumanoidRootPart")
+            local distS = (myRoot and oRoot) and (" - " .. tostring(math.floor((myRoot.Position - oRoot.Position).Magnitude)) .. "m") or ""
+            local isSel = (v3Sync.targetId == plr.UserId) or (v3Sync.targetName ~= "" and string.lower(v3Sync.targetName) == string.lower(plr.Name))
+
+            local row = Instance.new("TextButton")
+            row.Size = UDim2.new(1, 0, 0, 22)
+            row.BackgroundColor3 = isSel and Color3.fromRGB(95, 185, 245) or Color3.fromRGB(30, 62, 98)
+            row.BackgroundTransparency = isSel and 0.25 or 0.42
+            row.Text = (isSel and "[CHON] " or "  ") .. plr.Name .. raceS .. distS
+            row.TextColor3 = isSel and Color3.fromRGB(12, 28, 48) or Color3.fromRGB(240, 248, 255)
+            row.Font = Enum.Font.GothamBold; row.TextSize = 11
+            row.TextXAlignment = Enum.TextXAlignment.Left; row.TextTruncate = Enum.TextTruncate.AtEnd; row.Parent = ui.v3PlrList
+            cr(row, 6); st(row, Color3.fromRGB(185, 228, 255), 1, isSel and 0.20 or 0.68)
+            local rp = Instance.new("UIPadding"); rp.PaddingLeft = UDim.new(0, 6); rp.Parent = row
+
+            local capId, capName = plr.UserId, plr.Name
+            row.MouseButton1Click:Connect(function()
+                v3Sync.targetId = capId
+                v3Sync.targetName = capName
+                cfg.v3FollowName = capName
+                if cfg.autoV3Follow then v3Sync.rebind() end
+                syncUI(); ui.rebuildV3PlayerList(); saveAll()
+                note("Theo Doi V3", "Da chon " .. capName .. " (Khi " .. capName .. " bat V3 acc nay se bat theo!)")
+            end)
+        end
+    end
+    if count == 0 then
+        local emptyLbl = Instance.new("TextLabel")
+        emptyLbl.Size = UDim2.new(1, 0, 0, 24); emptyLbl.BackgroundTransparency = 1
+        emptyLbl.Text = "Khong co nguoi choi nao khac trong server"; emptyLbl.TextColor3 = Color3.fromRGB(190, 220, 245)
+        emptyLbl.Font = Enum.Font.Gotham; emptyLbl.TextSize = 11; emptyLbl.Parent = ui.v3PlrList
+    end
+end
+
 function ui.rebuildMeleeList()
     if not ui.meleeList or not ui.meleeList.Parent then return end
     for _, ch in ipairs(ui.meleeList:GetChildren()) do
@@ -5978,7 +7138,7 @@ local fpsConn = RunService.RenderStepped:Connect(function(dt)
 end)
 gui.AncestryChanged:Connect(function(_, p)
     if not p then
-        farm.stopAllFarmModes(); cfg.aimBody = false; setAimBodyLoop(false); stopFlyToPlayer(true); trial.stopAllModes(); setTrialPhysics(false); fruit.busy = false; fruit.cancel = true; fruit.clearPhysics(); melee.busy = false; melee.cancel = true; melee.clearPhysics(); cfg.autoChest = false; chest.setPhysics(false); cfg.autoRaid = false; raid.setPhysics(false)
+        farm.stopAllFarmModes(); cfg.aimBody = false; setAimBodyLoop(false); stopFlyToPlayer(true); trial.stopAllModes(); setTrialPhysics(false); cfg.autoV3Follow = false; v3Sync.disconnectAll(); cfg.skillAutoFly = false; skillFly.cleanup(); freeFly.cleanup(); autoPvp.cleanup(); autoClick.cleanup(); nearHit.cleanup(); cfg.speedWalk = false; cfg.highJump = false; movement.cleanup(); fruit.busy = false; fruit.cancel = true; fruit.clearPhysics(); melee.busy = false; melee.cancel = true; melee.clearPhysics(); cfg.autoChest = false; chest.setPhysics(false); cfg.autoRaid = false; raid.setPhysics(false)
         if not cfg.render3D then pcall(function() RunService:Set3dRenderingEnabled(true) end) end
         if fpsConn then pcall(function() fpsConn:Disconnect() end) end
         if plrLeaveConn then pcall(function() plrLeaveConn:Disconnect() end) end
@@ -6056,7 +7216,14 @@ local function refresh()
     if cfg.autoRaid then table.insert(extraParts, raid.status) end
     if farm.isLoopActive() then table.insert(extraParts, farm.status) end
     if cfg.autoV4 then table.insert(extraParts, v4State.label) end
+    if cfg.autoV3Follow then table.insert(extraParts, v3Sync.status) end
     if cfg.aimBody then table.insert(extraParts, (aim.targetName ~= "") and ("Aim: " .. aim.targetName .. " (" .. tostring(aim.targetDist) .. "m)") or "Aim: Cho dich...") end
+    if cfg.speedWalk then table.insert(extraParts, "Speed:" .. movement.fmtVal(cfg.walkSpeedVal)) end
+    if cfg.highJump then table.insert(extraParts, "Jump:" .. movement.fmtVal(cfg.jumpVal)) end
+    if cfg.freeFly then table.insert(extraParts, "Fly:" .. tostring(cfg.freeFlySpeed)) end
+    if cfg.autoPvp then table.insert(extraParts, "AutoPvP") end
+    if cfg.autoClickM1 then table.insert(extraParts, "AutoClick") end
+    if cfg.autoHitNear then table.insert(extraParts, (nearHit.lastTarget ~= "" and ("Hit:" .. nearHit.lastTarget) or ("NearHit:" .. tostring(cfg.nearPlrRange) .. "m"))) end
     if cfg.mCDK then table.insert(extraParts, buildCdkText()) end
     if cfg.mV4 or cfg.autoBuyV4 or cfg.autoTrial or trial.trainOnlyMode then table.insert(extraParts, buildV4Text()) end
     if cfg.espOn then table.insert(extraParts, "ESP:" .. tostring(esp.count)) end
@@ -6078,6 +7245,8 @@ local function refresh()
             ui.v4MoonSub.Text = "Nguoi choi: " .. si.plrStr .. "  |  SV da mo: " .. si.upStr
         end
         if cfg.killTrialNow and ui.tgKillNow then ui.tgKillNow.subLbl.Text = trial.status end
+        if cfg.autoTrainV4Rage and ui.tgV4Rage then ui.tgV4Rage.subLbl.Text = trial.status end
+        if cfg.autoV3Follow and ui.tgV3Follow then ui.tgV3Follow.subLbl.Text = v3Sync.status end
         if ui.actTrainV4Now then
             ui.actTrainV4Now.btn.Text = trial.trainOnlyMode and "Huy" or "Train >"
             ui.actTrainV4Now.subLbl.Text = trial.trainOnlyMode and trial.status or ("Dao: " .. trial.getTrainIslandLabel(cfg.v4TrainIsland) .. " | Farm 2-3 quai -> Bat V4 -> Mua Gear -> Bay Dai Thu")
@@ -6099,6 +7268,10 @@ local function refresh()
     end
     if pop.Visible and cfg.activeTab == 2 then
         if cfg.autoChest and ui.tgChest then ui.tgChest.subLbl.Text = chest.status end
+        if cfg.chestAutoHop and ui.tgChestHop then
+            local hopLimS = math.clamp(math.floor(tonumber(cfg.chestHopLimit) or 20), 5, 100)
+            ui.tgChestHop.subLbl.Text = string.format("Da nhat %d/%d ruong -> Tu Hop SV (%s)", chest.collected, hopLimS, cfg.chestHopMode == "low" and "It nguoi" or "Ngau nhien")
+        end
         if cfg.autoRaid and ui.tgRaid then ui.tgRaid.subLbl.Text = raid.status end
         if cfg.autoBossAll and ui.tgBossAll then ui.tgBossAll.subLbl.Text = "Boss da ha: " .. tostring(farm.bossKills) .. " | " .. farm.status end
         if cfg.stackFarm and ui.tgStackFarm then ui.tgStackFarm.subLbl.Text = farm.status .. " | Elite: " .. tostring(farm.eliteKills) end
@@ -6152,6 +7325,7 @@ local function selectIsland(key)
     syncUI(); saveAll(); note("Che Do Farm", "Da chon: " .. getModeLabel(key))
 end
 local function setFarmHeight(newH) cfg.farmHeight = math.clamp(math.floor(newH), 2, 30); syncUI(); saveAll(); note("Chieu Cao Bay", "Cach dau quai: " .. tostring(cfg.farmHeight)) end
+local function setFlySpeed(newS) cfg.flySpeed = math.clamp(math.floor(newS), 60, 350); syncUI(); saveAll(); note("Toc Do Bay", tostring(cfg.flySpeed) .. " studs/s" .. (cfg.flySpeed <= 180 and " (Em, it giat)" or "")) end
 local function cycleZoom()
     local scales = { 1.0, 1.15, 1.30, 1.45, 0.85 }; local nextSc = 1.15
     for idx, sc in ipairs(scales) do if math.abs((cfg.uiScale or 1.0) - sc) < 0.03 then nextSc = scales[(idx % #scales) + 1]; break end end
@@ -6207,7 +7381,7 @@ for idx, tb in ipairs(ui.tabBtns) do
         setActiveTab(idx)
         if idx == 4 then ui.rebuildMeleeList() end
         if idx == 5 then rebuildPlayerList() end
-        if idx == 7 then task.spawn(function() scanV4(); syncUI(); refresh() end) end
+        if idx == 7 then ui.rebuildV3PlayerList(); task.spawn(function() scanV4(); syncUI(); refresh() end) end
     end)
 end
 
@@ -6257,6 +7431,9 @@ end)
 ui.cHDown.MouseButton1Click:Connect(function() setFarmHeight((cfg.farmHeight or 7) - 2) end)
 ui.cHUp.MouseButton1Click:Connect(function() setFarmHeight((cfg.farmHeight or 7) + 2) end)
 ui.cHeight.MouseButton1Click:Connect(function() setFarmHeight(7) end)
+ui.cSpdDown.MouseButton1Click:Connect(function() setFlySpeed((cfg.flySpeed or 200) - 20) end)
+ui.cSpdUp.MouseButton1Click:Connect(function() setFlySpeed((cfg.flySpeed or 200) + 20) end)
+ui.cFlySpd.MouseButton1Click:Connect(function() setFlySpeed(200) end)
 ui.actWep.btn.MouseButton1Click:Connect(function()
     local weps = { "Melee", "Sword", "Blox Fruit" }; local nextW = "Melee"
     for idx, w in ipairs(weps) do if cfg.weaponType == w then nextW = weps[(idx % #weps) + 1]; break end end
@@ -6364,7 +7541,8 @@ ui.actFarmRoll.hit.MouseButton1Click:Connect(triggerManualRandomFruit)
 ui.tgChest.hit.MouseButton1Click:Connect(function()
     cfg.autoChest = not cfg.autoChest
     if cfg.autoChest then
-        chest.blacklist = {}; chest.curTarget = nil; chest.reachAt = 0; chest.rareNotified = false
+        chest.blacklist = {}; chest.curTarget = nil; chest.reachAt = 0; chest.rareNotified = false; chest.lastHopTry = 0
+        if cfg.chestAutoHop and chest.collected >= (tonumber(cfg.chestHopLimit) or 20) then chest.collected = 0 end
         if farm.isLoopActive() then farm.stopAllFarmModes() end
         if flyPlr.active then stopFlyToPlayer(true) end
         if trial.isAnyActive() then trial.stopAllModes(); setTrialPhysics(false) end
@@ -6379,6 +7557,33 @@ ui.tgChestRare.hit.MouseButton1Click:Connect(function()
     cfg.chestStopRare = not cfg.chestStopRare; syncUI(); saveAll()
     note("Dung Khi Co Fist/Chalice", cfg.chestStopRare and "ON: Co Fist of Darkness / God's Chalice se tu dung & bao Webhook!" or "OFF: Bay nhat ruong lien tuc khong dung.")
 end)
+ui.tgChestHop.hit.MouseButton1Click:Connect(function()
+    cfg.chestAutoHop = not cfg.chestAutoHop
+    chest.lastHopTry = 0
+    syncUI(); saveAll()
+    note(cfg.chestAutoHop and "Auto Hop Ruong: ON" or "Auto Hop Ruong: OFF",
+        cfg.chestAutoHop and ("Nhat du " .. tostring(cfg.chestHopLimit) .. " ruong se tu dong Hop SV!") or "Da tat Auto Hop khi du ruong.")
+    refresh()
+end)
+ui.cCLimDown.MouseButton1Click:Connect(function()
+    cfg.chestHopLimit = math.clamp((tonumber(cfg.chestHopLimit) or 20) - 5, 5, 100)
+    syncUI(); saveAll(); note("So Ruong Hop SV", "Du " .. tostring(cfg.chestHopLimit) .. " ruong -> Hop SV")
+end)
+ui.cCLimUp.MouseButton1Click:Connect(function()
+    cfg.chestHopLimit = math.clamp((tonumber(cfg.chestHopLimit) or 20) + 5, 5, 100)
+    syncUI(); saveAll(); note("So Ruong Hop SV", "Du " .. tostring(cfg.chestHopLimit) .. " ruong -> Hop SV")
+end)
+ui.cChestLim.MouseButton1Click:Connect(function()
+    cfg.chestHopLimit = 20
+    syncUI(); saveAll(); note("So Ruong Hop SV", "Reset mac dinh: 20 ruong")
+end)
+local function toggleChestHopMode()
+    cfg.chestHopMode = (cfg.chestHopMode == "low") and "random" or "low"
+    syncUI(); saveAll()
+    note("Kieu Hop SV (Ruong)", cfg.chestHopMode == "low" and "Hop SV It Nguoi" or "Hop SV Ngau Nhien")
+end
+ui.actChestHopMode.btn.MouseButton1Click:Connect(toggleChestHopMode)
+ui.actChestHopMode.hit.MouseButton1Click:Connect(toggleChestHopMode)
 ui.tgRaid.hit.MouseButton1Click:Connect(function()
     cfg.autoRaid = not cfg.autoRaid
     if cfg.autoRaid then
@@ -6434,6 +7639,118 @@ ui.tgFlyFol.hit.MouseButton1Click:Connect(function()
     cfg.flyFollow = not cfg.flyFollow; syncUI(); saveAll(); note("Che Do Bay", cfg.flyFollow and "Bam theo lien tuc" or "Bay 1 lan roi dung")
 end)
 ui.tgAim.hit.MouseButton1Click:Connect(toggleAimBody)
+ui.tgSkillFly.hit.MouseButton1Click:Connect(function()
+    cfg.skillAutoFly = not cfg.skillAutoFly
+    if not cfg.skillAutoFly then skillFly.stop() end
+    syncUI(); saveAll()
+    note(cfg.skillAutoFly and "Skill Auto Fly: ON" or "Skill Auto Fly: OFF",
+        cfg.skillAutoFly and "Dung skill Z/X/C/V/F se tu bay ve nguoi choi gan nhat!" or "Da tat Skill Auto Fly.")
+    refresh()
+end)
+ui.tgAutoPvp.hit.MouseButton1Click:Connect(function()
+    cfg.autoPvp = not cfg.autoPvp
+    if cfg.autoPvp then
+        autoPvp.diedPending = true
+        task.spawn(function() autoPvp.tryEnable(true) end)
+    else
+        autoPvp.diedPending = false
+    end
+    syncUI(); saveAll()
+    note(cfg.autoPvp and "Auto Bat PvP: ON" or "Auto Bat PvP: OFF",
+        cfg.autoPvp and "Se tu dong bat lai PvP khi ban chet / hoi sinh!" or "Da tat Auto Bat PvP.")
+    refresh()
+end)
+ui.tgAutoClick.hit.MouseButton1Click:Connect(function()
+    cfg.autoClickM1 = not cfg.autoClickM1
+    syncUI(); saveAll()
+    note(cfg.autoClickM1 and "Auto Click: ON" or "Auto Click: OFF",
+        cfg.autoClickM1 and "Tu dong danh thuong khi cam Melee hoac Kiem!" or "Da tat Auto Click.")
+    refresh()
+end)
+local function setNearHitRange(val)
+    cfg.nearPlrRange = math.clamp(math.floor(tonumber(val) or 10), 2, 50)
+    syncUI(); saveAll(); refresh()
+    note("Tam Danh Nguoi Gan", "Tam phat hien: " .. tostring(cfg.nearPlrRange) .. " studs")
+end
+ui.tgNearHit.hit.MouseButton1Click:Connect(function()
+    cfg.autoHitNear = not cfg.autoHitNear
+    if not cfg.autoHitNear then nearHit.lastTarget = "" end
+    syncUI(); saveAll()
+    note(cfg.autoHitNear and "Danh Nguoi Lai Gan: ON" or "Danh Nguoi Lai Gan: OFF",
+        cfg.autoHitNear and ("Nguoi khac lai gan trong " .. tostring(cfg.nearPlrRange) .. " studs se bi danh ngay!") or "Da tat Auto Danh Nguoi Lai Gan.")
+    refresh()
+end)
+ui.cNHDown.MouseButton1Click:Connect(function() setNearHitRange((tonumber(cfg.nearPlrRange) or 10) - 2) end)
+ui.cNHUp.MouseButton1Click:Connect(function() setNearHitRange((tonumber(cfg.nearPlrRange) or 10) + 2) end)
+ui.cNHRange.MouseButton1Click:Connect(function() setNearHitRange(10) end)
+local function setWalkSpeedVal(raw, fromBox)
+    local num = tonumber(raw)
+    if not num then
+        if fromBox then note("Chay Nhanh", "Vui long nhap so hop le (16 - 150)!") end
+        if ui.cWSBox then ui.cWSBox.Text = movement.fmtVal(cfg.walkSpeedVal) end
+        return
+    end
+    cfg.walkSpeedVal = math.clamp(math.floor(num * 10 + 0.5) / 10, movement.wsMin, movement.wsMax)
+    if cfg.speedWalk then movement.applyWalkSpeed() end
+    syncUI(); saveAll(); refresh()
+end
+local function setJumpVal(raw, fromBox)
+    local num = tonumber(raw)
+    if not num then
+        if fromBox then note("Nhay Cao", "Vui long nhap so hop le (7.2 - 150)!") end
+        if ui.cJPBox then ui.cJPBox.Text = movement.fmtVal(cfg.jumpVal) end
+        return
+    end
+    cfg.jumpVal = math.clamp(math.floor(num * 10 + 0.5) / 10, movement.jpMin, movement.jpMax)
+    if cfg.highJump then movement.applyHighJump() end
+    syncUI(); saveAll(); refresh()
+end
+ui.tgSpeedWalk.hit.MouseButton1Click:Connect(function()
+    cfg.speedWalk = not cfg.speedWalk
+    movement.applyWalkSpeed()
+    syncUI(); saveAll()
+    note(cfg.speedWalk and "Chay Nhanh: ON" or "Chay Nhanh: OFF",
+        cfg.speedWalk and ("WalkSpeed: " .. movement.fmtVal(cfg.walkSpeedVal)) or "Da tra ve WalkSpeed mac dinh.")
+    refresh()
+end)
+ui.cWSDown.MouseButton1Click:Connect(function() setWalkSpeedVal((tonumber(cfg.walkSpeedVal) or 16) - 10, false) end)
+ui.cWSUp.MouseButton1Click:Connect(function() setWalkSpeedVal((tonumber(cfg.walkSpeedVal) or 16) + 10, false) end)
+ui.cWSBox.FocusLost:Connect(function() setWalkSpeedVal(ui.cWSBox.Text, true) end)
+
+ui.tgHighJump.hit.MouseButton1Click:Connect(function()
+    cfg.highJump = not cfg.highJump
+    movement.applyHighJump()
+    syncUI(); saveAll()
+    local humNow = movement.getHum()
+    local jMode = (humNow and (not humNow.UseJumpPower)) and "JumpHeight" or "JumpPower"
+    note(cfg.highJump and "Nhay Cao: ON" or "Nhay Cao: OFF",
+        cfg.highJump and (jMode .. ": " .. movement.fmtVal(cfg.jumpVal)) or "Da tra ve do cao nhay mac dinh.")
+    refresh()
+end)
+ui.cJPDown.MouseButton1Click:Connect(function() setJumpVal((tonumber(cfg.jumpVal) or 50) - 10, false) end)
+ui.cJPUp.MouseButton1Click:Connect(function() setJumpVal((tonumber(cfg.jumpVal) or 50) + 10, false) end)
+ui.cJPBox.FocusLost:Connect(function() setJumpVal(ui.cJPBox.Text, true) end)
+
+local function setFreeFlySpeed(raw, fromBox)
+    local num = tonumber(raw)
+    if not num then
+        if fromBox then note("Bay Tu Do", "Vui long nhap so hop le (20 - 300)!") end
+        if ui.cFFBox then ui.cFFBox.Text = tostring(cfg.freeFlySpeed) end
+        return
+    end
+    cfg.freeFlySpeed = math.clamp(math.floor(num + 0.5), 20, 300)
+    syncUI(); saveAll(); refresh()
+end
+ui.tgFreeFly.hit.MouseButton1Click:Connect(function()
+    freeFly.set(not cfg.freeFly)
+    syncUI(); saveAll()
+    note(cfg.freeFly and "Bay Tu Do (Fly): ON" or "Bay Tu Do (Fly): OFF",
+        cfg.freeFly and ("Toc do bay: " .. tostring(cfg.freeFlySpeed)) or "Da tat Bay Tu Do.")
+    refresh()
+end)
+ui.cFFDown.MouseButton1Click:Connect(function() setFreeFlySpeed((tonumber(cfg.freeFlySpeed) or 80) - 20, false) end)
+ui.cFFUp.MouseButton1Click:Connect(function() setFreeFlySpeed((tonumber(cfg.freeFlySpeed) or 80) + 20, false) end)
+ui.cFFBox.FocusLost:Connect(function() setFreeFlySpeed(ui.cFFBox.Text, true) end)
 
 -- Tab 6 ESP & Cai Dat actions
 ui.tgAutoExec.hit.MouseButton1Click:Connect(function()
@@ -6476,7 +7793,48 @@ ui.btnV4Scan.MouseButton1Click:Connect(function()
     ui.btnV4Scan.Text = "..."
     task.spawn(function() scanV4(); syncUI(); refresh(); ui.btnV4Scan.Text = "Quet Lai"; note("Check V4", buildV4Text()) end)
 end)
+ui.v3PlrRefBtn.MouseButton1Click:Connect(function()
+    ui.rebuildV3PlayerList()
+    note("Danh Sach V3", "Da lam moi danh sach nguoi choi!")
+end)
+ui.tgV3Follow.hit.MouseButton1Click:Connect(function()
+    cfg.autoV3Follow = not cfg.autoV3Follow
+    if cfg.autoV3Follow then
+        if v3Sync.targetName == "" and flyPlr.targetName ~= "" then
+            v3Sync.targetId = flyPlr.targetId
+            v3Sync.targetName = flyPlr.targetName
+            cfg.v3FollowName = flyPlr.targetName
+        end
+        v3Sync.rebind()
+    else
+        v3Sync.disconnectAll()
+        v3Sync.status = "Tat"
+    end
+    syncUI(); ui.rebuildV3PlayerList(); saveAll()
+    note(cfg.autoV3Follow and "Auto Bat V3 Theo Nguoi: ON" or "Auto Bat V3 Theo Nguoi: OFF",
+        cfg.autoV3Follow and (v3Sync.targetName ~= "" and ("Dang theo doi " .. v3Sync.targetName .. " -> Ho bat V3 la acc nay bat theo!") or "Hay chon ten nguoi choi ben tren!") or "Da tat Auto Bat V3 theo nguoi.")
+    refresh()
+end)
+ui.actV3Now.btn.MouseButton1Click:Connect(function() v3Sync.fireLocalV3(true) end)
+ui.actV3Now.hit.MouseButton1Click:Connect(function() v3Sync.fireLocalV3(true) end)
 ui.tgAutoV4.hit.MouseButton1Click:Connect(toggleAutoV4)
+ui.tgV4Rage.hit.MouseButton1Click:Connect(function()
+    cfg.autoTrainV4Rage = not cfg.autoTrainV4Rage
+    if cfg.autoTrainV4Rage then
+        if farm.isLoopActive() then farm.stopAllFarmModes() end
+        if cfg.autoChest then cfg.autoChest = false; chest.setPhysics(false) end
+        if cfg.autoRaid then cfg.autoRaid = false; raid.setPhysics(false) end
+        if flyPlr.active then stopFlyToPlayer(true) end
+        cfg.autoTrial = false; cfg.killTrialNow = false; trial.goingTemple = false; trial.trainOnlyMode = false
+        trial.resetTrainState()
+    elseif not trial.isAnyActive() then
+        setTrialPhysics(false)
+    end
+    syncUI(); saveAll()
+    note(cfg.autoTrainV4Rage and "Train No V4: ON" or "Train No V4: OFF",
+        cfg.autoTrainV4Rage and ("Qua " .. trial.getTrainIslandLabel(cfg.v4TrainIsland) .. " danh quai cay no -> Tu bien hinh V4!") or "Da tat Train No V4.")
+    refresh()
+end)
 ui.tgBuyV4.hit.MouseButton1Click:Connect(function()
     cfg.autoBuyV4 = not cfg.autoBuyV4
     if cfg.autoBuyV4 then cfg.mV4 = true; trial.lastBuyTry = 0 end
@@ -6515,6 +7873,7 @@ end)
 
 ui.tgTrial.hit.MouseButton1Click:Connect(function()
     cfg.autoTrial = not cfg.autoTrial
+    if cfg.autoTrial then cfg.autoTrainV4Rage = false end
     trial.goingTemple = false
     trial.trainOnlyMode = false
     trial.waitingManualTalk = false
@@ -6553,7 +7912,7 @@ local function triggerTrainV4Now()
     if farm.isLoopActive() then farm.stopAllFarmModes() end
     if cfg.autoChest then cfg.autoChest = false; chest.setPhysics(false); cfg.autoRaid = false; raid.setPhysics(false) end
     if flyPlr.active then stopFlyToPlayer(true) end
-    cfg.autoTrial = false; cfg.killTrialNow = false; trial.goingTemple = false
+    cfg.autoTrial = false; cfg.killTrialNow = false; cfg.autoTrainV4Rage = false; trial.goingTemple = false
     cfg.mV4 = true
     trial.trainOnlyMode = true
     trial.waitingManualTalk = false; trial.manualNotified = false
@@ -6572,6 +7931,7 @@ end)
 ui.tgKillNow.hit.MouseButton1Click:Connect(function()
     cfg.killTrialNow = not cfg.killTrialNow
     if cfg.killTrialNow then
+        cfg.autoTrainV4Rage = false
         if farm.isLoopActive() then farm.stopAllFarmModes() end
         if cfg.autoChest then cfg.autoChest = false; chest.setPhysics(false); cfg.autoRaid = false; raid.setPhysics(false) end
         if flyPlr.active then stopFlyToPlayer(true) end
@@ -6691,27 +8051,37 @@ ui.menuBtn.MouseButton1Click:Connect(function()
 end)
 ui.miniBtn.MouseButton1Click:Connect(function() rt.mini = not rt.mini; ui.miniBtn.Text = rt.mini and "+" or "-"; refresh() end)
 ui.pClose.MouseButton1Click:Connect(function()
-    if cfg.ord ~= "" or cfg.dis ~= "" or cfg.tgBeli > 0 or cfg.tgF > 0 or cfg.mCDK or cfg.mV4 or cfg.espOn or farm.isLoopActive() or cfg.autoChest or cfg.aimBody or cfg.autoV4 or cfg.autoBuyV4 or trial.isAnyActive() or flyPlr.active or fruit.busy or melee.busy then
+    if cfg.ord ~= "" or cfg.dis ~= "" or cfg.tgBeli > 0 or cfg.tgF > 0 or cfg.mCDK or cfg.mV4 or cfg.espOn or farm.isLoopActive() or cfg.autoChest or cfg.aimBody or cfg.speedWalk or cfg.highJump or cfg.autoV4 or cfg.autoV3Follow or cfg.autoBuyV4 or trial.isAnyActive() or flyPlr.active or fruit.busy or melee.busy then
         pop.Visible = false; bar.Visible = true; refresh()
     else
-        cfg.closed = true; farm.stopAllFarmModes(); cfg.autoChest = false; chest.setPhysics(false); cfg.autoRaid = false; raid.setPhysics(false); cfg.aimBody = false; setAimBodyLoop(false); stopFlyToPlayer(true); trial.stopAllModes(); setTrialPhysics(false); fruit.busy = false; fruit.cancel = true; fruit.clearPhysics(); melee.busy = false; melee.cancel = true; melee.clearPhysics(); saveAll(); gui:Destroy()
+        cfg.closed = true; farm.stopAllFarmModes(); cfg.autoChest = false; chest.setPhysics(false); cfg.autoRaid = false; raid.setPhysics(false); cfg.aimBody = false; setAimBodyLoop(false); cfg.skillAutoFly = false; skillFly.cleanup(); freeFly.cleanup(); autoPvp.cleanup(); autoClick.cleanup(); nearHit.cleanup(); cfg.speedWalk = false; cfg.highJump = false; movement.cleanup(); stopFlyToPlayer(true); trial.stopAllModes(); setTrialPhysics(false); fruit.busy = false; fruit.cancel = true; fruit.clearPhysics(); melee.busy = false; melee.cancel = true; melee.clearPhysics(); saveAll(); gui:Destroy()
     end
 end)
 ui.xBtn.MouseButton1Click:Connect(function()
-    cfg.closed = true; farm.stopAllFarmModes(); cfg.aimBody = false; setAimBodyLoop(false); stopFlyToPlayer(true); trial.stopAllModes(); setTrialPhysics(false); fruit.busy = false; fruit.cancel = true; fruit.clearPhysics(); melee.busy = false; melee.cancel = true; melee.clearPhysics(); cfg.autoChest = false; chest.setPhysics(false); cfg.autoRaid = false; raid.setPhysics(false)
+    cfg.closed = true; farm.stopAllFarmModes(); cfg.aimBody = false; setAimBodyLoop(false); cfg.skillAutoFly = false; skillFly.cleanup(); freeFly.cleanup(); autoPvp.cleanup(); autoClick.cleanup(); nearHit.cleanup(); cfg.speedWalk = false; cfg.highJump = false; movement.cleanup(); stopFlyToPlayer(true); trial.stopAllModes(); setTrialPhysics(false); fruit.busy = false; fruit.cancel = true; fruit.clearPhysics(); melee.busy = false; melee.cancel = true; melee.clearPhysics(); cfg.autoChest = false; chest.setPhysics(false); cfg.autoRaid = false; raid.setPhysics(false)
     if not cfg.render3D then pcall(function() RunService:Set3dRenderingEnabled(true) end) end
     saveAll(); gui:Destroy()
 end)
 
 -- ================= KHOI TAO & CAC VONG LAP CHAY NEN =================
-local hasSaved = (cfg.ord ~= "" or cfg.dis ~= "" or cfg.tgBeli > 0 or cfg.tgF > 0 or cfg.mCDK or cfg.mV4 or farm.isLoopActive() or cfg.autoChest or cfg.aimBody or cfg.autoV4)
+local hasSaved = (cfg.ord ~= "" or cfg.dis ~= "" or cfg.tgBeli > 0 or cfg.tgF > 0 or cfg.mCDK or cfg.mV4 or farm.isLoopActive() or cfg.autoChest or cfg.aimBody or cfg.speedWalk or cfg.highJump or cfg.autoV4)
 if isHop and hasSaved then pop.Visible = false; bar.Visible = true else pop.Visible = true; bar.Visible = false end
 if cfg.autoTeam == "Pirates" or cfg.autoTeam == "Marines" then srv.applyTeam(cfg.autoTeam, false) end
-melee.armAutoExec(false); setActiveTab(1); applyGlassTheme(); syncUI(); ui.rebuildMeleeList(); rebuildPlayerList(); refresh(); triggerScan()
+melee.armAutoExec(false); setActiveTab(1); applyGlassTheme(); syncUI(); ui.rebuildMeleeList(); rebuildPlayerList(); ui.rebuildV3PlayerList(); if cfg.autoV3Follow then v3Sync.rebind() end; refresh(); triggerScan()
 if cfg.fixLag then applyStrongFixLag(true) end; if cfg.espOn then updateAllESP() end; if cfg.aimBody then setAimBodyLoop(true) end
+movement.bindRespawn()
+skillFly.init()
+freeFly.init()
+autoPvp.init()
+autoClick.init()
+nearHit.init()
+if cfg.speedWalk then movement.applyWalkSpeed() end
+if cfg.highJump then movement.applyHighJump() end
 
 local plrAddConn = Players.PlayerAdded:Connect(function()
     if pop and pop.Visible and cfg.activeTab == 5 then task.delay(0.5, rebuildPlayerList) end
+    if pop and pop.Visible and cfg.activeTab == 7 then task.delay(0.5, ui.rebuildV3PlayerList) end
+    if cfg.autoV3Follow then task.delay(0.8, v3Sync.tick) end
 end)
 gui.AncestryChanged:Connect(function(_, p) if not p and plrAddConn then pcall(function() plrAddConn:Disconnect() end) end end)
 
@@ -6734,6 +8104,11 @@ task.spawn(function()
                         "Acc **" .. tostring(LP.Name) .. "** vua nhat duoc **" .. tostring(rareName) .. "** tu Ruong! (Da tu dung Auto Chest)",
                         "**Vat pham:** `" .. tostring(rareName) .. "` | **Tong ruong da nhat:** `" .. tostring(chest.collected) .. "`", 16766720)
                 end
+            end, function(colCnt, limCnt)
+                if srv.busy then return end
+                syncUI(); saveAll()
+                note("Auto Hop Ruong", string.format("Da nhat du %d/%d ruong -> Dang Hop SV (%s)!", colCnt, limCnt, cfg.chestHopMode == "low" and "It nguoi" or "Ngau nhien"))
+                srv.hop(cfg.chestHopMode or "low", syncUI)
             end)
             task.wait(0.03)
         else
@@ -6745,6 +8120,7 @@ end)
 task.spawn(function() while gui and gui.Parent do if trial.isAnyActive() then pcall(trialTick); task.wait(0.08) else setTrialPhysics(false); task.wait(0.35) end end end)
 task.spawn(function() while gui and gui.Parent do if cfg.autoRaid then pcall(raid.tick); task.wait(0.06) else raid.setPhysics(false); task.wait(0.30) end end end)
 task.spawn(function() while gui and gui.Parent do if cfg.autoV4 then pcall(autoV4Tick); if pop.Visible and cfg.activeTab == 7 then syncUI() end; task.wait(0.45) else task.wait(0.75) end end end)
+task.spawn(function() while gui and gui.Parent do if cfg.autoV3Follow then pcall(v3Sync.tick); task.wait(0.6) else task.wait(1.0) end end end)
 task.spawn(function()
     while gui and gui.Parent do
         if cfg.autoRandomFruit and (not fruit.busy) and (not melee.busy) and (not trial.isAnyActive()) and (not flyPlr.active) then
