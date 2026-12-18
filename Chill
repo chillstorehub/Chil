@@ -100,6 +100,7 @@ local cfg = {
     killTrialPlr = true, killTrialNow = false, killUseSkill = true,
     autoChest = false, chestStopRare = false,
     farmMastery = false, masteryHpPct = 20, masteryTarget = "Blox Fruit", masteryUseF = false,
+    autoRaid = false, raidAutoNext = true, raidAutoAwaken = false,
     autoTeam = "Pirates"
 }
 
@@ -175,6 +176,9 @@ pcall(function()
                     if d.v9 == true and tonumber(d.fh) then cfg.farmHeight = math.clamp(math.floor(tonumber(d.fh)), 2, 30) else cfg.farmHeight = 7 end
                     if tonumber(d.scv) then cfg.uiScale = math.clamp(tonumber(d.scv), 0.80, 1.50) end
                     if type(d.wt) == "string" and (d.wt == "Melee" or d.wt == "Sword" or d.wt == "Blox Fruit") then cfg.weaponType = d.wt end
+                    if d.ar ~= nil then cfg.autoRaid = (d.ar == true) end
+                    if d.ran ~= nil then cfg.raidAutoNext = (d.ran == true) end
+                    if d.raw ~= nil then cfg.raidAutoAwaken = (d.raw == true) end
                     if type(d.atm) == "string" and (d.atm == "Pirates" or d.atm == "Marines" or d.atm == "Off") then cfg.autoTeam = d.atm end
                 end
             end
@@ -197,7 +201,7 @@ local function saveAll()
                 o = cfg.ord, d = cfg.dis, w = cfg.wh, pg = cfg.ping, br = cfg.beliRaw, fr = cfg.fRaw, tb = cfg.tgBeli, tf = cfg.tgF,
                 mb = cfg.mBeli, mf = cfg.mF, mc = cfg.mCDK, mv = cfg.mV4, sb = cfg.sentBeli, sf = cfg.sentF, sc = cfg.sentCDK, sv = cfg.sentV4,
                 ts = cfg.startTs, cl = cfg.closed, fl = cfg.fixLag, esp = cfg.espOn, aim = cfg.aimBody, av4 = cfg.autoV4, abv4 = cfg.autoBuyV4, atr = cfg.autoTrial, v4at = cfg.v4AutoTrain, v4isl = cfg.v4TrainIsland, ff = cfg.flyFollow, sl = cfg.showLogo, arf = cfg.autoRandomFruit, asf = cfg.autoStoreFruit, ae = cfg.autoExec, aeu = cfg.autoExecUrl, mbf = cfg.meleeBackFarm, ktp = cfg.killTrialPlr, kus = cfg.killUseSkill, ach = cfg.autoChest, csr = cfg.chestStopRare, fms = cfg.farmMastery, mhp = cfg.masteryHpPct, mt = cfg.masteryTarget, muf = cfg.masteryUseF, gm = cfg.glassMode,
-                fo = cfg.farmOn, fi = cfg.farmIsland, aq = cfg.autoQuest, gmb = cfg.gatherMobs, aball = cfg.autoBossAll, stf = cfg.stackFarm, sdk = cfg.stackDoughKing, sri = cfg.stackRipIndra, sel = cfg.stackElite, fh = cfg.farmHeight, wt = cfg.weaponType, atm = cfg.autoTeam, scv = cfg.uiScale, v9 = true
+                fo = cfg.farmOn, fi = cfg.farmIsland, aq = cfg.autoQuest, gmb = cfg.gatherMobs, aball = cfg.autoBossAll, stf = cfg.stackFarm, sdk = cfg.stackDoughKing, sri = cfg.stackRipIndra, sel = cfg.stackElite, fh = cfg.farmHeight, wt = cfg.weaponType, ar = cfg.autoRaid, ran = cfg.raidAutoNext, raw = cfg.raidAutoAwaken, atm = cfg.autoTeam, scv = cfg.uiScale, v9 = true
             }))
         end
     end)
@@ -3155,7 +3159,7 @@ local function trialTick()
         end
     end
 
-    -- BUOC 4: DANG O SANH TEMPLE OF TIME -> BAY TOI CUA TOC VA TU BAT V3 CHO MO CUA
+    -- BUOC 4: DANG O SANH TEMPLE OF TIME -> BAY TOI CUA TOC (KHONG TU BAT V3 DE NGUOI CHOI TU BAT)
     local doorPos = RACE_DOORS[rLow] or TEMPLE_POS
     for k, pos in pairs(RACE_DOORS) do
         if string.find(rLow, k, 1, true) then doorPos = pos; break end
@@ -3163,8 +3167,7 @@ local function trialTick()
     local distDoor = (root.Position - doorPos).Magnitude
     trial.desiredPos = doorPos + Vector3.new(0, 3, 0)
     if distDoor <= 28 then
-        trial.status = "Cua " .. (rName ~= "" and rName or "V4") .. " (Tu bat V3)"
-        triggerRaceV3Skill()
+        trial.status = "Cua " .. (rName ~= "" and rName or "V4") .. " (Cho bam V3)"
     else
         trial.status = "Bay cua " .. (rName ~= "" and rName or "V4") .. " (" .. tostring(math.floor(distDoor)) .. "m)"
     end
@@ -3902,7 +3905,7 @@ end
 
 function chest.refreshCache(force)
     local now = os.clock()
-    if (not force) and (now - chest.lastScan < 1.0) and (#chest.cache > 0) then return end
+    if (not force) and (now - chest.lastScan < 2.0) and (#chest.cache > 0) then return end
     chest.lastScan = now
     local list = {}
     local seen = {}
@@ -3912,11 +3915,20 @@ function chest.refreshCache(force)
         local p = chest.getPart(obj)
         if p then
             seen[obj] = true
-            table.insert(list, { obj = obj, part = p })
+            local touchParts = {}
+            if obj:IsA("Model") then
+                for _, d in ipairs(obj:GetDescendants()) do
+                    if d:IsA("TouchTransmitter") and d.Parent and d.Parent:IsA("BasePart") then
+                        table.insert(touchParts, d.Parent)
+                    end
+                end
+            end
+            if #touchParts == 0 then table.insert(touchParts, p) end
+            table.insert(list, { obj = obj, part = p, touchParts = touchParts })
         end
     end
 
-    -- 1. Tag chuan cua Blox Fruits: CollectionService:GetTagged("_ChestTagged")
+    -- 1. Tag _ChestTagged (neu game co gan tag)
     local okCS, cs = pcall(function() return game:GetService("CollectionService") end)
     if okCS and cs then
         local okT, tagged = pcall(function() return cs:GetTagged("_ChestTagged") end)
@@ -3929,29 +3941,29 @@ function chest.refreshCache(force)
         end
     end
 
-    -- 2. Folder ChestModels trong workspace
-    local cm = workspace:FindFirstChild("ChestModels")
-    if cm then
-        for _, obj in ipairs(cm:GetChildren()) do
-            addObj(obj)
+    -- 2. Folder ChestModels / Chests trong workspace
+    for _, fname in ipairs({ "ChestModels", "Chests" }) do
+        local cm = workspace:FindFirstChild(fname)
+        if cm then
+            for _, obj in ipairs(cm:GetChildren()) do
+                addObj(obj)
+            end
         end
     end
 
-    -- 3. Cac ruong nam truc tiep trong workspace (Chest1, Chest2, Chest3, SilverChest...)
+    -- 3. Cac ruong nam truc tiep trong workspace
     for _, obj in ipairs(workspace:GetChildren()) do
         if (obj:IsA("Model") or obj:IsA("BasePart")) and chest.isChestName(obj.Name) then
             addObj(obj)
         end
     end
 
-    -- 4. Du phong quet Map neu chua thay ruong nao
-    if #list == 0 then
-        local mp = workspace:FindFirstChild("Map")
-        if mp then
-            for _, obj in ipairs(mp:GetDescendants()) do
-                if (obj:IsA("Model") or obj:IsA("BasePart")) and chest.isChestName(obj.Name) then
-                    addObj(obj)
-                end
+    -- 4. Quet sau toan bo workspace cho game tu dung (chi quet khi 3 buoc tren chua thay ruong, gian cach 5s tranh giat)
+    if #list == 0 and (force or (now - (chest.lastDeepScan or 0) >= 5.0)) then
+        chest.lastDeepScan = now
+        for _, obj in ipairs(workspace:GetDescendants()) do
+            if (obj:IsA("Model") or obj:IsA("BasePart")) and chest.isChestName(obj.Name) then
+                addObj(obj)
             end
         end
     end
@@ -3997,7 +4009,15 @@ function chest.setPhysics(on)
             local hum = ch and ch:FindFirstChildOfClass("Humanoid")
             if not root or not hum or hum.Health <= 0 then return end
             applyFullCharNoclip(ch)
-            smoothFlyStep(ch, root, hum, tgtPos, dt, "CS_ChestBV", 275)
+            local diff = tgtPos - root.Position
+            local dist = diff.Magnitude
+            if dist <= 26 then
+                root.AssemblyLinearVelocity = Vector3.new(0, 0, 0)
+                root.AssemblyAngularVelocity = Vector3.new(0, 0, 0)
+                root.CFrame = CFrame.new(tgtPos)
+            else
+                smoothFlyStep(ch, root, hum, tgtPos, dt, "CS_ChestBV", 345)
+            end
         end)
     elseif (not on) and chest.holdConn then
         chest.clearPhysics()
@@ -4035,18 +4055,16 @@ end
 function chest.touchChest(root, rec)
     if not root or not rec then return end
     if type(firetouchinterest) == "function" then
-        local fired = false
         pcall(function()
-            if rec.obj:IsA("Model") then
-                for _, d in ipairs(rec.obj:GetDescendants()) do
-                    if d:IsA("TouchTransmitter") and d.Parent and d.Parent:IsA("BasePart") then
-                        firetouchinterest(root, d.Parent, 0)
-                        firetouchinterest(root, d.Parent, 1)
-                        fired = true
+            local list = rec.touchParts
+            if list and #list > 0 then
+                for _, tp in ipairs(list) do
+                    if tp and tp.Parent then
+                        firetouchinterest(root, tp, 0)
+                        firetouchinterest(root, tp, 1)
                     end
                 end
-            end
-            if (not fired) and rec.part and rec.part.Parent then
+            elseif rec.part and rec.part.Parent then
                 firetouchinterest(root, rec.part, 0)
                 firetouchinterest(root, rec.part, 1)
             end
@@ -4102,7 +4120,7 @@ function chest.tick(onRareCb)
         chest.desiredPos = wp
         local wd = (root.Position - wp).Magnitude
         chest.status = string.format("Ruong (%d): Quet dao %d/%d (%dm)", chest.collected, chest.patrolIdx, #wps, math.floor(wd))
-        if wd <= 40 or (now - chest.lastPatrolSwitch > 18) then
+        if wd <= 65 or (now - chest.lastPatrolSwitch > 10) then
             chest.patrolIdx = (chest.patrolIdx % #wps) + 1
             chest.lastPatrolSwitch = now
             chest.refreshCache(true)
@@ -4115,26 +4133,184 @@ function chest.tick(onRareCb)
         chest.reachAt = 0
     end
 
-    -- Bay thang vao tam ruong (khong bay lech tren cao) de cham Touched muot nhat
+    -- Bay thang vao tam ruong va bat nhanh khi <= 26m de an ruong tuc thi
     local cPos = rec.part.Position
     chest.desiredPos = cPos
     chest.status = string.format("Ruong (%d): Bay %dm", chest.collected, math.floor(dist))
 
-    if dist <= 16 then
+    if dist <= 26 then
         if chest.reachAt == 0 then chest.reachAt = now end
+        pcall(function() root.CFrame = CFrame.new(cPos) end)
         chest.touchChest(root, rec)
-        if dist <= 8 then
-            pcall(function() root.CFrame = CFrame.new(cPos) end)
-        end
-        task.wait(0.08)
         if chest.isDisabled(rec.obj) or (not rec.obj.Parent) or (not rec.part.Parent) then
             chest.collected = chest.collected + 1
-            chest.blacklist[rec.obj] = now + 12
+            chest.blacklist[rec.obj] = now + 10
             chest.curTarget = nil; chest.reachAt = 0
             chest.status = "Da nhat " .. tostring(chest.collected) .. " ruong!"
-        elseif now - chest.reachAt >= 1.6 then
-            chest.blacklist[rec.obj] = now + 20
+        elseif now - chest.reachAt >= 0.65 then
+            chest.blacklist[rec.obj] = now + 18
             chest.curTarget = nil; chest.reachAt = 0
+        end
+    end
+end
+
+-- ================= AUTO RAID (DAO 1 -> 5 + AUTO QUA DAO + AUTO AWAKEN) =================
+local raid = {
+    status = "Tat", desiredPos = nil, noclipConn = nil, holdConn = nil,
+    curIsland = 0, lastAwk = 0
+}
+
+function raid.getCurrentIsland()
+    local wo = workspace:FindFirstChild("_WorldOrigin")
+    local locs = wo and wo:FindFirstChild("Locations")
+    if not locs then return 0, nil end
+    for idx = 5, 1, -1 do
+        local isl = locs:FindFirstChild("Island " .. tostring(idx))
+        if isl then
+            local pos = nil
+            if isl:IsA("BasePart") then
+                pos = isl.Position
+            elseif isl:IsA("Model") then
+                local okP, cf = pcall(function() return isl:GetPivot() end)
+                if okP and cf then pos = cf.Position end
+            end
+            if pos then return idx, pos end
+        end
+    end
+    return 0, nil
+end
+
+function raid.clearPhysics()
+    raid.desiredPos = nil
+    raid.curIsland = 0
+    if raid.noclipConn then pcall(function() raid.noclipConn:Disconnect() end); raid.noclipConn = nil end
+    if raid.holdConn then pcall(function() raid.holdConn:Disconnect() end); raid.holdConn = nil end
+    local ch = LP.Character
+    if ch then
+        local root = ch:FindFirstChild("HumanoidRootPart")
+        if root then
+            local oldBv = root:FindFirstChild("CS_RaidBV")
+            if oldBv then pcall(function() oldBv:Destroy() end) end
+        end
+        if (not farm.isLoopActive()) and (not cfg.autoChest) and (not flyPlr.active) and (not trial.isAnyActive()) and (not fruit.busy) and (not melee.busy) then
+            restoreHumanoidStates(ch)
+            restorePassedWalls(true)
+        end
+    end
+end
+
+function raid.setPhysics(on)
+    if on and not raid.noclipConn then
+        raid.noclipConn = RunService.Stepped:Connect(function()
+            if (not cfg.autoRaid) or fruit.busy or melee.busy then return end
+            applyFullCharNoclip(LP.Character)
+        end)
+    elseif (not on) and raid.noclipConn then
+        raid.clearPhysics()
+        return
+    end
+    if on and not raid.holdConn then
+        raid.holdConn = RunService.Heartbeat:Connect(function(dt)
+            if (not cfg.autoRaid) or fruit.busy or melee.busy then return end
+            local tgtPos = raid.desiredPos; if not tgtPos then return end
+            local ch = LP.Character; local root = ch and ch:FindFirstChild("HumanoidRootPart")
+            local hum = ch and ch:FindFirstChildOfClass("Humanoid")
+            if not root or not hum or hum.Health <= 0 then return end
+            applyFullCharNoclip(ch)
+            smoothFlyStep(ch, root, hum, tgtPos, dt, "CS_RaidBV", 300)
+        end)
+    elseif (not on) and raid.holdConn then
+        raid.clearPhysics()
+    end
+end
+
+function raid.findEnemies(myPos, islPos)
+    local enemies = workspace:FindFirstChild("Enemies")
+    if not enemies then return nil, {}, 0 end
+    local bestM, bestDist = nil, math.huge
+    local inRange = {}
+    local total = 0
+    local center = islPos or myPos
+    for _, m in ipairs(enemies:GetChildren()) do
+        if isMobAlive(m) then
+            local hrp = m:FindFirstChild("HumanoidRootPart")
+            if hrp then
+                local dCenter = center and (hrp.Position - center).Magnitude or 0
+                if dCenter <= 2500 then
+                    total = total + 1
+                    local dMe = (hrp.Position - myPos).Magnitude
+                    if dMe < bestDist then bestM = m; bestDist = dMe end
+                    if dMe <= 45 then table.insert(inRange, m) end
+                end
+            end
+        end
+    end
+    return bestM, inRange, total
+end
+
+function raid.tryAwaken()
+    if not cfg.raidAutoAwaken then return end
+    local now = os.clock()
+    if now - raid.lastAwk < 2.0 then return end
+    raid.lastAwk = now
+    local comm = getCommF()
+    if comm then
+        pcall(function() comm:InvokeServer("Awakener", "Check") end)
+        pcall(function() comm:InvokeServer("Awakener", "Awaken") end)
+    end
+end
+
+function raid.tick()
+    if (not cfg.autoRaid) or fruit.busy or melee.busy then
+        if not cfg.autoRaid then raid.setPhysics(false); raid.status = "Tat" end
+        return
+    end
+
+    local ch = LP.Character; local root = ch and ch:FindFirstChild("HumanoidRootPart")
+    local hum = ch and ch:FindFirstChildOfClass("Humanoid")
+    if not ch or not root or not hum or hum.Health <= 0 then
+        raid.desiredPos = nil; raid.status = "Raid: Hoi sinh..."; return
+    end
+
+    local islIdx, islPos = raid.getCurrentIsland()
+    raid.curIsland = islIdx
+    if islIdx == 0 then
+        raid.setPhysics(false)
+        raid.status = "Raid: Cho vao phong Raid (Dao 1-5)..."
+        return
+    end
+
+    raid.setPhysics(true)
+    local hOff = math.max(tonumber(cfg.farmHeight) or 7, 10)
+    local target, inRange, total = raid.findEnemies(root.Position, islPos)
+
+    if target then
+        local tRoot = target:FindFirstChild("HumanoidRootPart")
+        local tHead = target:FindFirstChild("Head") or tRoot
+        if tRoot and tHead then
+            raid.desiredPos = Vector3.new(tRoot.Position.X, tHead.Position.Y + hOff, tRoot.Position.Z)
+            raid.status = string.format("Raid [Dao %d/5]: %s (%d quai)", islIdx, target.Name, total)
+            if (root.Position - tHead.Position).Magnitude <= (hOff + 24) then
+                pcall(function()
+                    if tRoot.CanCollide then tRoot.CanCollide = false end
+                end)
+                if #inRange > 1 then
+                    farm.doMultiTargetAttack(inRange)
+                else
+                    doSingleTargetAttack(target)
+                end
+            end
+        end
+    else
+        if cfg.raidAutoNext and islPos then
+            raid.desiredPos = islPos + Vector3.new(0, 65, 0)
+            raid.status = string.format("Raid [Dao %d/5]: Qua dao / Cho quai...", islIdx)
+        else
+            raid.desiredPos = root.Position
+            raid.status = string.format("Raid [Dao %d/5]: Het quai", islIdx)
+        end
+        if islIdx == 5 then
+            raid.tryAwaken()
         end
     end
 end
@@ -4146,7 +4322,7 @@ local srv = {
     teamApplied = false,
     VISITED_FILE = "ChillStore_VisitedSV.json",
     VISITED_TTL = 900, -- 15 phut khong quay lai SV cu
-    CACHE_TTL = 25,    -- Cache danh sach SV 25s tranh spam 429
+    CACHE_TTL = 10,    -- Cache danh sach SV 10s giam SV cu/dong gay loi 773
     hosts = { "https://games.roblox.com", "https://games.roproxy.com" },
     hostIdx = 1,
     cache = {}
@@ -4298,40 +4474,59 @@ function srv.extractJobId(raw)
 end
 
 function srv.teleportWithCheck(placeId, jobId, timeoutSec)
-    local failed = false
-    local failResult = nil
-    local failMsg = ""
-    local failConn = nil
+    local function waitTeleportResult(waitSec, triggerFn)
+        local failed, failResult, failMsg = false, nil, ""
+        local failConn = srv.tp.TeleportInitFailed:Connect(function(plr, tpResult, errMsg)
+            if plr ~= LP then return end
+            failed = true
+            failResult = tpResult
+            failMsg = tostring(errMsg or tpResult)
+        end)
 
-    failConn = srv.tp.TeleportInitFailed:Connect(function(plr, tpResult, errMsg)
-        if plr ~= LP then return end
-        failed = true
-        failResult = tpResult
-        failMsg = tostring(errMsg or tpResult)
-    end)
+        local okCall, errCall = pcall(triggerFn)
+        if not okCall then
+            if failConn then pcall(function() failConn:Disconnect() end) end
+            return false, nil, tostring(errCall)
+        end
 
-    local okT, errT
-    if jobId and jobId ~= "" then
-        okT, errT = pcall(function() srv.tp:TeleportToPlaceInstance(placeId, jobId, LP) end)
-    else
-        okT, errT = pcall(function() srv.tp:Teleport(placeId, LP) end)
-    end
-
-    if not okT then
+        local deadline = os.clock() + (waitSec or 6.0)
+        while (not failed) and os.clock() < deadline do
+            task.wait(0.15)
+        end
         if failConn then pcall(function() failConn:Disconnect() end) end
-        return false, nil, tostring(errT)
+
+        if failed then
+            return false, failResult, failMsg
+        end
+        return true, nil, ""
     end
 
-    local deadline = os.clock() + (timeoutSec or 6.5)
-    while (not failed) and os.clock() < deadline do
-        task.wait(0.15)
+    -- 1. Uu tien dung Remote __ServerBrowser noi bo cua Blox Fruits (tranh loi 773 o Sea 2 / Sea 3)
+    if jobId and jobId ~= "" then
+        local browser = ReplicatedStorage:FindFirstChild("__ServerBrowser")
+        if browser and browser:IsA("RemoteFunction") then
+            local okB, failResB, failMsgB = waitTeleportResult(timeoutSec or 5.5, function()
+                task.spawn(function()
+                    pcall(function() browser:InvokeServer("teleport", jobId) end)
+                end)
+            end)
+            if okB then
+                return true, nil, ""
+            end
+            if failResB == Enum.TeleportResult.Unauthorized or failResB == Enum.TeleportResult.GameEnded then
+                return false, failResB, failMsgB
+            end
+        end
     end
-    if failConn then pcall(function() failConn:Disconnect() end) end
 
-    if failed then
-        return false, failResult, failMsg
-    end
-    return true, nil, ""
+    -- 2. Du phong: TeleportService chuan
+    return waitTeleportResult(timeoutSec or 6.5, function()
+        if jobId and jobId ~= "" then
+            srv.tp:TeleportToPlaceInstance(placeId, jobId, LP)
+        else
+            srv.tp:Teleport(placeId, LP)
+        end
+    end)
 end
 
 function srv.rejoin(onUpd)
@@ -4575,10 +4770,15 @@ function srv.hop(mode, onUpd)
 
             if idx < maxTries then
                 local backoff = (failRes == Enum.TeleportResult.Flooded) and 2.5 or 0.7
-                srv.status = "SV day/loi -> Thu SV khac..."
+                if failRes == Enum.TeleportResult.Unauthorized then
+                    srv.status = "SV han che (773) -> Thu SV khac..."
+                else
+                    srv.status = "SV day/loi -> Thu SV khac..."
+                end
                 if onUpd then pcall(onUpd) end
                 task.wait(backoff)
             else
+                srv.cache = {}
                 srv.busy = false
                 srv.status = "Loi Hop SV!"
                 note("Hop Server That Bai", "Da thu " .. tostring(maxTries) .. " SV nhung deu loi: " .. tostring(errT))
@@ -5218,6 +5418,11 @@ mkSection(pgFarm, "Auto Nhat Ruong (Bay Nhat Lien Tuc)")
 ui.tgChest     = mkToggleCard(pgFarm, "Auto Nhat Ruong (Auto Chest)", "Bat len tu dong bay xuyen tuong nhat tat ca ruong tren map")
 ui.tgChestRare = mkToggleCard(pgFarm, "Dung Khi Co Fist / Chalice", "Tu dung nhat ruong & gui Webhook khi nhat duoc Fist / Chalice")
 
+mkSection(pgFarm, "Auto Raid (Dao 1 - 5)")
+ui.tgRaid     = mkToggleCard(pgFarm, "Auto Raid (Dao 1 -> 5)", "Tu dong danh quai & bay qua Dao 1 -> 5 trong Raid")
+ui.tgRaidNext = mkToggleCard(pgFarm, "Tu Qua Dao Tiep Theo (1 -> 5)", "Het quai tu dong bay sang dao Raid tiep theo")
+ui.tgRaidAwk  = mkToggleCard(pgFarm, "Auto Thuc Tinh (Awaken)", "Tu dong goi Awaken khi xong Dao 5 (neu du F)")
+
 -- === TAB 3: FRUITS (RANDOM FRUITS + AUTO RANDOM + STORE FRUITS) ===
 mkSection(pgFruits, "Random Fruits (Bay den NPC -> Roll -> Quay lai Farm)")
 ui.actRollFruit = mkActionCard(pgFruits, "Random Fruits", "Bay den Blox Fruit Gacha, mua ngau nhien roi quay lai farm", "Roll >")
@@ -5567,6 +5772,12 @@ local function syncUI()
         ui.tgChest.subLbl.Text = cfg.autoChest and chest.status or "Bat len tu dong bay xuyen tuong nhat tat ca ruong tren map"
     end
     if ui.tgChestRare then ui.tgChestRare:set(cfg.chestStopRare) end
+    if ui.tgRaid then
+        ui.tgRaid:set(cfg.autoRaid)
+        ui.tgRaid.subLbl.Text = cfg.autoRaid and raid.status or "Tu dong danh quai & bay qua Dao 1 -> 5 trong Raid"
+    end
+    if ui.tgRaidNext then ui.tgRaidNext:set(cfg.raidAutoNext) end
+    if ui.tgRaidAwk then ui.tgRaidAwk:set(cfg.raidAutoAwaken) end
     ui.cHeight.Text = "Cao: " .. tostring(cfg.farmHeight)
     local sw = cfg.weaponType == "Blox Fruit" and "Fruit" or tostring(cfg.weaponType or "Melee")
     ui.actWep.btn.Text = sw .. " >"
@@ -5767,7 +5978,7 @@ local fpsConn = RunService.RenderStepped:Connect(function(dt)
 end)
 gui.AncestryChanged:Connect(function(_, p)
     if not p then
-        farm.stopAllFarmModes(); cfg.aimBody = false; setAimBodyLoop(false); stopFlyToPlayer(true); trial.stopAllModes(); setTrialPhysics(false); fruit.busy = false; fruit.cancel = true; fruit.clearPhysics(); melee.busy = false; melee.cancel = true; melee.clearPhysics(); cfg.autoChest = false; chest.setPhysics(false)
+        farm.stopAllFarmModes(); cfg.aimBody = false; setAimBodyLoop(false); stopFlyToPlayer(true); trial.stopAllModes(); setTrialPhysics(false); fruit.busy = false; fruit.cancel = true; fruit.clearPhysics(); melee.busy = false; melee.cancel = true; melee.clearPhysics(); cfg.autoChest = false; chest.setPhysics(false); cfg.autoRaid = false; raid.setPhysics(false)
         if not cfg.render3D then pcall(function() RunService:Set3dRenderingEnabled(true) end) end
         if fpsConn then pcall(function() fpsConn:Disconnect() end) end
         if plrLeaveConn then pcall(function() plrLeaveConn:Disconnect() end) end
@@ -5793,7 +6004,7 @@ local function checkAllGoals(lvN, bN, fN)
     if cfg.mBeli and (not cfg.sentBeli) and cfg.tgBeli > 0 and type(bN) == "number" and bN >= cfg.tgBeli then
         cfg.sentBeli = true
         if farm.isLoopActive() then farm.stopAllFarmModes() end
-        if cfg.autoChest then cfg.autoChest = false; chest.setPhysics(false) end
+        if cfg.autoChest then cfg.autoChest = false; chest.setPhysics(false); cfg.autoRaid = false; raid.setPhysics(false) end
         syncUI(); saveAll()
         fireGoalWebhook("beli", "DA DU BELI - HOAN THANH DON!", "Acc **" .. tostring(LP.Name) .. "** da dat du **" .. fmtNum(cfg.tgBeli) .. " Beli**! (Da tu dung Farm)", "**Beli:** `" .. fmtDot(bN) .. "` (" .. fmtNum(bN) .. ") / `" .. fmtDot(cfg.tgBeli) .. "`", 65380)
     end
@@ -5842,6 +6053,7 @@ local function refresh()
     if trial.isAnyActive() then table.insert(extraParts, trial.status) end
     if flyPlr.active then table.insert(extraParts, flyPlr.status) end
     if cfg.autoChest then table.insert(extraParts, chest.status) end
+    if cfg.autoRaid then table.insert(extraParts, raid.status) end
     if farm.isLoopActive() then table.insert(extraParts, farm.status) end
     if cfg.autoV4 then table.insert(extraParts, v4State.label) end
     if cfg.aimBody then table.insert(extraParts, (aim.targetName ~= "") and ("Aim: " .. aim.targetName .. " (" .. tostring(aim.targetDist) .. "m)") or "Aim: Cho dich...") end
@@ -5887,6 +6099,7 @@ local function refresh()
     end
     if pop.Visible and cfg.activeTab == 2 then
         if cfg.autoChest and ui.tgChest then ui.tgChest.subLbl.Text = chest.status end
+        if cfg.autoRaid and ui.tgRaid then ui.tgRaid.subLbl.Text = raid.status end
         if cfg.autoBossAll and ui.tgBossAll then ui.tgBossAll.subLbl.Text = "Boss da ha: " .. tostring(farm.bossKills) .. " | " .. farm.status end
         if cfg.stackFarm and ui.tgStackFarm then ui.tgStackFarm.subLbl.Text = farm.status .. " | Elite: " .. tostring(farm.eliteKills) end
     end
@@ -5946,7 +6159,8 @@ local function cycleZoom()
 end
 local function stopConflictsForFarm()
     if flyPlr.active then stopFlyToPlayer(true) end
-    if cfg.autoChest then cfg.autoChest = false; chest.setPhysics(false) end
+    if cfg.autoChest then cfg.autoChest = false; chest.setPhysics(false); cfg.autoRaid = false; raid.setPhysics(false) end
+    if cfg.autoRaid then cfg.autoRaid = false; raid.setPhysics(false) end
     if trial.isAnyActive() then trial.stopAllModes(); setTrialPhysics(false) end
 end
 local function toggleFarm()
@@ -5961,7 +6175,7 @@ end
 local function toggleFlyToPlayer()
     if flyPlr.active then stopFlyToPlayer(false, "Da dung bay den nguoi choi.")
     else
-        if cfg.autoChest then cfg.autoChest = false; chest.setPhysics(false) end
+        if cfg.autoChest then cfg.autoChest = false; chest.setPhysics(false); cfg.autoRaid = false; raid.setPhysics(false) end
         if trial.isAnyActive() then trial.stopAllModes(); setTrialPhysics(false) end
         local okF = startFlyToPlayer(function() syncUI(); refresh() end)
         if okF then note("Bay Nguoi Choi: ON", (cfg.flyFollow and "Dang bam theo: " or "Dang bay den: ") .. flyPlr.targetName); rebuildPlayerList() end
@@ -6108,7 +6322,7 @@ ui.tgFarmMas.hit.MouseButton1Click:Connect(function()
     if cfg.farmMastery and (not cfg.farmOn) then
         cfg.farmOn = true; farm.questFails = 0; farm.questPauseUntil = 0
         if flyPlr.active then stopFlyToPlayer(true) end
-        if cfg.autoChest then cfg.autoChest = false; chest.setPhysics(false) end
+        if cfg.autoChest then cfg.autoChest = false; chest.setPhysics(false); cfg.autoRaid = false; raid.setPhysics(false) end
         if trial.isAnyActive() then trial.stopAllModes(); setTrialPhysics(false) end
     end
     syncUI(); saveAll()
@@ -6164,6 +6378,28 @@ end)
 ui.tgChestRare.hit.MouseButton1Click:Connect(function()
     cfg.chestStopRare = not cfg.chestStopRare; syncUI(); saveAll()
     note("Dung Khi Co Fist/Chalice", cfg.chestStopRare and "ON: Co Fist of Darkness / God's Chalice se tu dung & bao Webhook!" or "OFF: Bay nhat ruong lien tuc khong dung.")
+end)
+ui.tgRaid.hit.MouseButton1Click:Connect(function()
+    cfg.autoRaid = not cfg.autoRaid
+    if cfg.autoRaid then
+        if farm.isLoopActive() then farm.stopAllFarmModes() end
+        if cfg.autoChest then cfg.autoChest = false; chest.setPhysics(false); cfg.autoRaid = false; raid.setPhysics(false) end
+        if flyPlr.active then stopFlyToPlayer(true) end
+        if trial.isAnyActive() then trial.stopAllModes(); setTrialPhysics(false) end
+    else
+        raid.setPhysics(false)
+    end
+    syncUI(); saveAll()
+    note(cfg.autoRaid and "Auto Raid 1-5: ON" or "Auto Raid 1-5: OFF", cfg.autoRaid and "Dang bat Auto Raid (Dao 1 -> 5)!" or "Da tat Auto Raid.")
+    refresh()
+end)
+ui.tgRaidNext.hit.MouseButton1Click:Connect(function()
+    cfg.raidAutoNext = not cfg.raidAutoNext; syncUI(); saveAll()
+    note("Qua Dao Raid", cfg.raidAutoNext and "ON: Het quai tu bay sang dao tiep theo (1 -> 5)" or "OFF: Dung yen tai dao hien tai")
+end)
+ui.tgRaidAwk.hit.MouseButton1Click:Connect(function()
+    cfg.raidAutoAwaken = not cfg.raidAutoAwaken; syncUI(); saveAll()
+    note("Auto Awaken", cfg.raidAutoAwaken and "ON: Xong Dao 5 tu dong goi Awaken" or "OFF")
 end)
 ui.actRollFruit.btn.MouseButton1Click:Connect(triggerManualRandomFruit)
 ui.actRollFruit.hit.MouseButton1Click:Connect(triggerManualRandomFruit)
@@ -6290,7 +6526,7 @@ ui.tgTrial.hit.MouseButton1Click:Connect(function()
         cfg.mV4 = true; trial.didTrialObj = false
         trial.lastV4ScanAt = 0
         if farm.isLoopActive() then farm.stopAllFarmModes() end
-        if cfg.autoChest then cfg.autoChest = false; chest.setPhysics(false) end
+        if cfg.autoChest then cfg.autoChest = false; chest.setPhysics(false); cfg.autoRaid = false; raid.setPhysics(false) end
         if flyPlr.active then stopFlyToPlayer(true) end
         trial.asyncScanV4(true)
     elseif not cfg.killTrialNow then
@@ -6315,7 +6551,7 @@ local function triggerTrainV4Now()
         note("Train V4", "Ban can o Sea 3 de Train V4 & bay len Dinh Cay Dai Thu!"); return
     end
     if farm.isLoopActive() then farm.stopAllFarmModes() end
-    if cfg.autoChest then cfg.autoChest = false; chest.setPhysics(false) end
+    if cfg.autoChest then cfg.autoChest = false; chest.setPhysics(false); cfg.autoRaid = false; raid.setPhysics(false) end
     if flyPlr.active then stopFlyToPlayer(true) end
     cfg.autoTrial = false; cfg.killTrialNow = false; trial.goingTemple = false
     cfg.mV4 = true
@@ -6337,7 +6573,7 @@ ui.tgKillNow.hit.MouseButton1Click:Connect(function()
     cfg.killTrialNow = not cfg.killTrialNow
     if cfg.killTrialNow then
         if farm.isLoopActive() then farm.stopAllFarmModes() end
-        if cfg.autoChest then cfg.autoChest = false; chest.setPhysics(false) end
+        if cfg.autoChest then cfg.autoChest = false; chest.setPhysics(false); cfg.autoRaid = false; raid.setPhysics(false) end
         if flyPlr.active then stopFlyToPlayer(true) end
     elseif not trial.isAnyActive() then
         setTrialPhysics(false)
@@ -6362,7 +6598,7 @@ local function triggerFlyGreatTree()
         note("Cay Dai Thu", "Ban can o Sea 3 de bay len dinh Cay Dai Thu!"); return
     end
     if farm.isLoopActive() then farm.stopAllFarmModes() end
-    if cfg.autoChest then cfg.autoChest = false; chest.setPhysics(false) end
+    if cfg.autoChest then cfg.autoChest = false; chest.setPhysics(false); cfg.autoRaid = false; raid.setPhysics(false) end
     if flyPlr.active then stopFlyToPlayer(true) end
     trial.stopAllModes()
     trial.goingTemple = true; trial.waitingManualTalk = false; trial.manualNotified = false
@@ -6458,11 +6694,11 @@ ui.pClose.MouseButton1Click:Connect(function()
     if cfg.ord ~= "" or cfg.dis ~= "" or cfg.tgBeli > 0 or cfg.tgF > 0 or cfg.mCDK or cfg.mV4 or cfg.espOn or farm.isLoopActive() or cfg.autoChest or cfg.aimBody or cfg.autoV4 or cfg.autoBuyV4 or trial.isAnyActive() or flyPlr.active or fruit.busy or melee.busy then
         pop.Visible = false; bar.Visible = true; refresh()
     else
-        cfg.closed = true; farm.stopAllFarmModes(); cfg.autoChest = false; chest.setPhysics(false); cfg.aimBody = false; setAimBodyLoop(false); stopFlyToPlayer(true); trial.stopAllModes(); setTrialPhysics(false); fruit.busy = false; fruit.cancel = true; fruit.clearPhysics(); melee.busy = false; melee.cancel = true; melee.clearPhysics(); saveAll(); gui:Destroy()
+        cfg.closed = true; farm.stopAllFarmModes(); cfg.autoChest = false; chest.setPhysics(false); cfg.autoRaid = false; raid.setPhysics(false); cfg.aimBody = false; setAimBodyLoop(false); stopFlyToPlayer(true); trial.stopAllModes(); setTrialPhysics(false); fruit.busy = false; fruit.cancel = true; fruit.clearPhysics(); melee.busy = false; melee.cancel = true; melee.clearPhysics(); saveAll(); gui:Destroy()
     end
 end)
 ui.xBtn.MouseButton1Click:Connect(function()
-    cfg.closed = true; farm.stopAllFarmModes(); cfg.aimBody = false; setAimBodyLoop(false); stopFlyToPlayer(true); trial.stopAllModes(); setTrialPhysics(false); fruit.busy = false; fruit.cancel = true; fruit.clearPhysics(); melee.busy = false; melee.cancel = true; melee.clearPhysics(); cfg.autoChest = false; chest.setPhysics(false)
+    cfg.closed = true; farm.stopAllFarmModes(); cfg.aimBody = false; setAimBodyLoop(false); stopFlyToPlayer(true); trial.stopAllModes(); setTrialPhysics(false); fruit.busy = false; fruit.cancel = true; fruit.clearPhysics(); melee.busy = false; melee.cancel = true; melee.clearPhysics(); cfg.autoChest = false; chest.setPhysics(false); cfg.autoRaid = false; raid.setPhysics(false)
     if not cfg.render3D then pcall(function() RunService:Set3dRenderingEnabled(true) end) end
     saveAll(); gui:Destroy()
 end)
@@ -6499,7 +6735,7 @@ task.spawn(function()
                         "**Vat pham:** `" .. tostring(rareName) .. "` | **Tong ruong da nhat:** `" .. tostring(chest.collected) .. "`", 16766720)
                 end
             end)
-            task.wait(0.08)
+            task.wait(0.03)
         else
             chest.setPhysics(false)
             task.wait(0.30)
@@ -6507,6 +6743,7 @@ task.spawn(function()
     end
 end)
 task.spawn(function() while gui and gui.Parent do if trial.isAnyActive() then pcall(trialTick); task.wait(0.08) else setTrialPhysics(false); task.wait(0.35) end end end)
+task.spawn(function() while gui and gui.Parent do if cfg.autoRaid then pcall(raid.tick); task.wait(0.06) else raid.setPhysics(false); task.wait(0.30) end end end)
 task.spawn(function() while gui and gui.Parent do if cfg.autoV4 then pcall(autoV4Tick); if pop.Visible and cfg.activeTab == 7 then syncUI() end; task.wait(0.45) else task.wait(0.75) end end end)
 task.spawn(function()
     while gui and gui.Parent do
