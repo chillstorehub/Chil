@@ -98,7 +98,8 @@ local cfg = {
     autoExec = true, autoExecUrl = "", meleeBackFarm = true,
     killTrialPlr = true, killTrialNow = false, killUseSkill = true,
     autoChest = false, chestStopRare = false,
-    farmMastery = false, masteryHpPct = 20, masteryTarget = "Blox Fruit", masteryUseF = false
+    farmMastery = false, masteryHpPct = 20, masteryTarget = "Blox Fruit", masteryUseF = false,
+    autoTeam = "Pirates"
 }
 
 pcall(function()
@@ -112,6 +113,10 @@ pcall(function()
         if isfile(V4BUY_FILE) and trim(readfile(V4BUY_FILE)) == "1" then cfg.autoBuyV4 = true end
         if isfile(AUTOEX_FILE) and trim(readfile(AUTOEX_FILE)) == "0" then cfg.autoExec = false end
         if isfile(AUTOURL_FILE) then cfg.autoExecUrl = trim(readfile(AUTOURL_FILE)) end
+        if isfile("ChillStore_AutoTeam.txt") then
+            local tm = trim(readfile("ChillStore_AutoTeam.txt"))
+            if tm == "Pirates" or tm == "Marines" or tm == "Off" then cfg.autoTeam = tm end
+        end
         if isfile(SAVE_FILE) then
             local raw = readfile(SAVE_FILE)
             if type(raw) == "string" and #raw > 2 then
@@ -160,6 +165,7 @@ pcall(function()
                     if d.v9 == true and tonumber(d.fh) then cfg.farmHeight = math.clamp(math.floor(tonumber(d.fh)), 2, 30) else cfg.farmHeight = 7 end
                     if tonumber(d.scv) then cfg.uiScale = math.clamp(tonumber(d.scv), 0.80, 1.50) end
                     if type(d.wt) == "string" and (d.wt == "Melee" or d.wt == "Sword" or d.wt == "Blox Fruit") then cfg.weaponType = d.wt end
+                    if type(d.atm) == "string" and (d.atm == "Pirates" or d.atm == "Marines" or d.atm == "Off") then cfg.autoTeam = d.atm end
                 end
             end
         end
@@ -176,11 +182,12 @@ local function saveAll()
             writefile(V4_FILE, cfg.autoV4 and "1" or "0"); writefile(V4BUY_FILE, cfg.autoBuyV4 and "1" or "0")
             writefile(AUTOEX_FILE, cfg.autoExec and "1" or "0")
             if cfg.autoExecUrl ~= "" then writefile(AUTOURL_FILE, cfg.autoExecUrl) end
+            writefile("ChillStore_AutoTeam.txt", tostring(cfg.autoTeam or "Pirates"))
             writefile(SAVE_FILE, HttpService:JSONEncode({
                 o = cfg.ord, d = cfg.dis, w = cfg.wh, pg = cfg.ping, br = cfg.beliRaw, fr = cfg.fRaw, tb = cfg.tgBeli, tf = cfg.tgF,
                 mb = cfg.mBeli, mf = cfg.mF, mc = cfg.mCDK, mv = cfg.mV4, sb = cfg.sentBeli, sf = cfg.sentF, sc = cfg.sentCDK, sv = cfg.sentV4,
                 ts = cfg.startTs, cl = cfg.closed, fl = cfg.fixLag, esp = cfg.espOn, aim = cfg.aimBody, av4 = cfg.autoV4, abv4 = cfg.autoBuyV4, atr = cfg.autoTrial, ff = cfg.flyFollow, sl = cfg.showLogo, arf = cfg.autoRandomFruit, asf = cfg.autoStoreFruit, ae = cfg.autoExec, aeu = cfg.autoExecUrl, mbf = cfg.meleeBackFarm, ktp = cfg.killTrialPlr, kus = cfg.killUseSkill, ach = cfg.autoChest, csr = cfg.chestStopRare, fms = cfg.farmMastery, mhp = cfg.masteryHpPct, mt = cfg.masteryTarget, muf = cfg.masteryUseF, gm = cfg.glassMode,
-                fo = cfg.farmOn, fi = cfg.farmIsland, aq = cfg.autoQuest, gmb = cfg.gatherMobs, fh = cfg.farmHeight, wt = cfg.weaponType, scv = cfg.uiScale, v9 = true
+                fo = cfg.farmOn, fi = cfg.farmIsland, aq = cfg.autoQuest, gmb = cfg.gatherMobs, fh = cfg.farmHeight, wt = cfg.weaponType, atm = cfg.autoTeam, scv = cfg.uiScale, v9 = true
             }))
         end
     end)
@@ -2855,7 +2862,7 @@ end
 
 function melee.findAutoExecFile()
     if type(isfile) ~= "function" then return "" end
-    for _, fname in ipairs({ AUTO_FILE, "chillstore_hud_v25_obf.lua", "chillstore_hud_v25.lua", "chillstore_hud_v24_obf.lua", "chillstore_hud_v24.lua", "chillstore_hud_v23_obf.lua", "chillstore_hud_v23.lua", "chillstore_hud_obf.lua", "chillstore_hud_v22_obf.lua", "chillstore_hud_v22.lua", "chillstore_hud_v21_obf.lua", "chillstore_hud_v21.lua" }) do
+    for _, fname in ipairs({ AUTO_FILE, "chillstore_hud_v26_obf.lua", "chillstore_hud_v26.lua", "chillstore_hud_v25_obf.lua", "chillstore_hud_v25.lua", "chillstore_hud_v24_obf.lua", "chillstore_hud_v24.lua", "chillstore_hud_v23_obf.lua", "chillstore_hud_v23.lua", "chillstore_hud_obf.lua", "chillstore_hud_v22_obf.lua", "chillstore_hud_v22.lua", "chillstore_hud_v21_obf.lua", "chillstore_hud_v21.lua" }) do
         local okF, ex = pcall(isfile, fname)
         if okF and ex then return fname end
     end
@@ -3209,6 +3216,288 @@ function chest.tick(onRareCb)
     end
 end
 
+-- ================= HOP SERVER + REJOIN + JOB ID + AUTO CHON PHE (HAI TAC / HAI QUAN) =================
+local srv = {
+    tp = game:GetService("TeleportService"),
+    busy = false, status = "San sang", visited = {}, lastHopAt = 0,
+    teamApplied = false
+}
+
+function srv.httpGet(url)
+    local req = (type(http_request) == "function" and http_request) or (type(request) == "function" and request)
+        or (type(syn) == "table" and type(syn.request) == "function" and syn.request)
+        or (type(fluxus) == "table" and type(fluxus.request) == "function" and fluxus.request)
+        or (type(http) == "table" and type(http.request) == "function" and http.request)
+    if req then
+        local okR, res = pcall(req, { Url = url, Method = "GET", Headers = { ["Accept"] = "application/json" } })
+        if okR and type(res) == "table" and type(res.Body) == "string" and #res.Body > 2 then
+            return true, res.Body
+        end
+    end
+    local okG, body = pcall(function() return game:HttpGet(url) end)
+    if okG and type(body) == "string" and #body > 2 then
+        return true, body
+    end
+    return false, "Khong lay duoc danh sach server tu Roblox API!"
+end
+
+function srv.prepareTeleport()
+    saveAll()
+    if cfg.autoExec then
+        pcall(function() melee.armAutoExec(false, true) end)
+    end
+end
+
+function srv.copyJobId(fallbackBox)
+    local jid = tostring(game.JobId or "")
+    if jid == "" then
+        note("Copy ID SV", "Khong lay duoc JobId server hien tai!")
+        return false
+    end
+    local clipFn = (type(setclipboard) == "function" and setclipboard)
+        or (type(toclipboard) == "function" and toclipboard)
+        or (type(Clipboard) == "table" and type(Clipboard.set) == "function" and Clipboard.set)
+    if clipFn then
+        local okC = pcall(clipFn, jid)
+        if okC then
+            note("Copy ID SV OK!", "Da copy JobId: " .. jid)
+            return true
+        end
+    end
+    if fallbackBox then fallbackBox.Text = jid end
+    note("ID SV Hien Tai", "Executor khong co setclipboard -> Da dien san JobId vao o ben duoi!")
+    return false
+end
+
+function srv.extractJobId(raw)
+    local s = trim(raw or "")
+    if s == "" then return "" end
+    local uuid = string.match(s, "[%da-fA-F]+%-[%da-fA-F]+%-[%da-fA-F]+%-[%da-fA-F]+%-[%da-fA-F]+")
+    if uuid and #uuid >= 32 then return uuid end
+    s = string.gsub(s, '["\'`%s]', "")
+    return s
+end
+
+function srv.rejoin(onUpd)
+    if srv.busy then note("Hop Server", "Dang thuc hien chuyen server..."); return end
+    srv.busy = true
+    srv.status = "Dang Rejoin SV hien tai..."
+    if onUpd then pcall(onUpd) end
+    note("Rejoin Server", "Dang vao lai dung server hien tai...")
+    task.spawn(function()
+        srv.prepareTeleport()
+        local jid = tostring(game.JobId or "")
+        local okT, errT
+        if jid ~= "" then
+            okT, errT = pcall(function() srv.tp:TeleportToPlaceInstance(game.PlaceId, jid, LP) end)
+        else
+            okT, errT = pcall(function() srv.tp:Teleport(game.PlaceId, LP) end)
+        end
+        if not okT then
+            srv.busy = false
+            srv.status = "Loi Rejoin: " .. tostring(errT)
+            note("Loi Rejoin", tostring(errT))
+            if onUpd then pcall(onUpd) end
+        else
+            task.delay(8, function()
+                srv.busy = false
+                if srv.status == "Dang Rejoin SV hien tai..." then srv.status = "San sang" end
+                if onUpd then pcall(onUpd) end
+            end)
+        end
+    end)
+end
+
+function srv.joinById(rawId, onUpd)
+    if srv.busy then note("Hop Server", "Dang thuc hien chuyen server..."); return end
+    local jid = srv.extractJobId(rawId)
+    if jid == "" or #jid < 10 then
+        note("Join ID SV", "Hay nhap dung JobId server can vao!")
+        return
+    end
+    srv.busy = true
+    srv.status = "Dang Join ID: " .. string.sub(jid, 1, 14) .. "..."
+    if onUpd then pcall(onUpd) end
+    note("Join Server ID", "Dang chuyen toi server: " .. jid)
+    task.spawn(function()
+        srv.prepareTeleport()
+        local okT, errT = pcall(function() srv.tp:TeleportToPlaceInstance(game.PlaceId, jid, LP) end)
+        if not okT then
+            srv.busy = false
+            srv.status = "Loi Join ID!"
+            note("Loi Join ID SV", tostring(errT))
+            if onUpd then pcall(onUpd) end
+        else
+            task.delay(8, function()
+                srv.busy = false
+                if string.find(srv.status, "Dang Join ID", 1, true) then srv.status = "San sang" end
+                if onUpd then pcall(onUpd) end
+            end)
+        end
+    end)
+end
+
+function srv.fetchServerList(sortOrder, maxPages)
+    local results = {}
+    local cursor = ""
+    local pages = maxPages or 3
+    for _ = 1, pages do
+        local url = "https://games.roblox.com/v1/games/" .. tostring(game.PlaceId)
+            .. "/servers/Public?sortOrder=" .. tostring(sortOrder or "Desc") .. "&limit=100"
+        if cursor ~= "" then url = url .. "&cursor=" .. HttpService:UrlEncode(cursor) end
+        local okH, body = srv.httpGet(url)
+        if not okH then
+            if #results > 0 then break end
+            return nil, body
+        end
+        local okJ, data = pcall(function() return HttpService:JSONDecode(body) end)
+        if not okJ or type(data) ~= "table" or type(data.data) ~= "table" then
+            if #results > 0 then break end
+            return nil, "Du lieu API server khong hop le!"
+        end
+        for _, item in ipairs(data.data) do
+            if type(item) == "table" and type(item.id) == "string" and item.id ~= "" and item.id ~= game.JobId then
+                local pl = tonumber(item.playing) or 0
+                local mx = tonumber(item.maxPlayers) or 12
+                if pl < mx and (not srv.visited[item.id]) then
+                    table.insert(results, { id = item.id, playing = pl, maxPlayers = mx, ping = tonumber(item.ping) or 999 })
+                end
+            end
+        end
+        if type(data.nextPageCursor) == "string" and data.nextPageCursor ~= "" then
+            cursor = data.nextPageCursor
+        else
+            break
+        end
+        if sortOrder == "Asc" and #results >= 25 then break end
+        if sortOrder == "Desc" and #results >= 40 then break end
+        task.wait(0.12)
+    end
+    return results, nil
+end
+
+function srv.hop(mode, onUpd)
+    if srv.busy then note("Hop Server", "Dang tim server, vui long cho..."); return end
+    srv.busy = true
+    local isLow = (mode == "low")
+    srv.status = isLow and "Dang tim SV it nguoi..." or "Dang tim SV ngau nhien..."
+    if onUpd then pcall(onUpd) end
+    note("Hop Server", isLow and "Dang quet server it nguoi nhat..." or "Dang quet server ngau nhien...")
+
+    task.spawn(function()
+        local list, errM = srv.fetchServerList(isLow and "Asc" or "Desc", isLow and 4 or 2)
+        if not list or #list == 0 then
+            srv.visited = {}
+            list, errM = srv.fetchServerList(isLow and "Asc" or "Desc", 2)
+        end
+        if not list or #list == 0 then
+            srv.busy = false
+            srv.status = "Khong tim thay SV phu hop!"
+            note("Hop Server", tostring(errM or "Khong co server trong phu hop!"))
+            if onUpd then pcall(onUpd) end
+            return
+        end
+
+        local chosen = nil
+        if isLow then
+            table.sort(list, function(a, b)
+                local pa = a.playing <= 0 and 999 or a.playing
+                local pb = b.playing <= 0 and 999 or b.playing
+                if pa ~= pb then return pa < pb end
+                return a.ping < b.ping
+            end)
+            local topK = math.min(#list, 3)
+            chosen = list[math.random(1, topK)]
+        else
+            chosen = list[math.random(1, #list)]
+        end
+
+        if not chosen then
+            srv.busy = false; srv.status = "San sang"
+            if onUpd then pcall(onUpd) end
+            return
+        end
+
+        srv.visited[chosen.id] = true
+        srv.status = string.format("Dang Hop (%d/%d nguoi)...", chosen.playing, chosen.maxPlayers)
+        if onUpd then pcall(onUpd) end
+        note("Hop Server OK!", string.format("Dang chuyen sang SV (%d/%d nguoi)...", chosen.playing, chosen.maxPlayers))
+
+        srv.prepareTeleport()
+        local okT, errT = pcall(function() srv.tp:TeleportToPlaceInstance(game.PlaceId, chosen.id, LP) end)
+        if not okT then
+            srv.busy = false
+            srv.status = "Loi Hop SV!"
+            note("Loi Hop SV", tostring(errT))
+            if onUpd then pcall(onUpd) end
+        else
+            task.delay(8, function()
+                srv.busy = false
+                if string.find(srv.status, "Dang Hop", 1, true) then srv.status = "San sang" end
+                if onUpd then pcall(onUpd) end
+            end)
+        end
+    end)
+end
+
+-- Chon phe Hai Tac (Pirates) hoac Hai Quan (Marines) khi bat script hoac bam doi phe
+function srv.getTeamLabel(t)
+    if t == "Pirates" then return "Hai Tac (Pirates)" end
+    if t == "Marines" then return "Hai Quan (Marines)" end
+    return "Tat (Khong tu chon)"
+end
+
+function srv.applyTeam(teamName, manual)
+    if teamName ~= "Pirates" and teamName ~= "Marines" then return false end
+    task.spawn(function()
+        local deadline = os.clock() + (manual and 4 or 14)
+        while os.clock() < deadline do
+            local curTeam = LP.Team and tostring(LP.Team.Name) or ""
+            local pg = LP:FindFirstChild("PlayerGui")
+            local main = pg and pg:FindFirstChild("Main")
+            local ctGui = main and main:FindFirstChild("ChooseTeam")
+            local ctVisible = (ctGui ~= nil and ctGui.Visible == true)
+
+            if curTeam == teamName and (not ctVisible) and LP.Character then
+                srv.teamApplied = true
+                if manual then note("Chon Phe", "Ban dang o phe " .. srv.getTeamLabel(teamName) .. "!") end
+                return
+            end
+
+            local comm = getCommF()
+            if comm then
+                pcall(function() comm:InvokeServer("SetTeam", teamName) end)
+            end
+
+            if ctVisible then
+                pcall(function()
+                    local cont = ctGui:FindFirstChild("Container")
+                    local teamFrm = cont and cont:FindFirstChild(teamName)
+                    local btn = teamFrm and teamFrm:FindFirstChildWhichIsA("TextButton", true)
+                    if btn then
+                        if type(firesignal) == "function" then
+                            pcall(firesignal, btn.Activated)
+                            pcall(firesignal, btn.MouseButton1Click)
+                        elseif type(getconnections) == "function" then
+                            for _, conn in ipairs(getconnections(btn.Activated)) do pcall(function() conn:Fire() end) end
+                            for _, conn in ipairs(getconnections(btn.MouseButton1Click)) do pcall(function() conn:Fire() end) end
+                        end
+                    end
+                end)
+            end
+
+            task.wait(0.6)
+            local afterTeam = LP.Team and tostring(LP.Team.Name) or ""
+            if afterTeam == teamName then
+                srv.teamApplied = true
+                note("Auto Chon Phe", "Da vao phe: " .. srv.getTeamLabel(teamName) .. "!")
+                return
+            end
+        end
+    end)
+    return true
+end
+
 -- ================= AIM BODY NGUOI CHOI =================
 local aim = { targetName = "", targetDist = 0, conn = nil }
 local function isEnemyPlayer(plr)
@@ -3477,7 +3766,7 @@ local function mkSidebarTab(idx, iconTxt, nameTxt)
     return pg
 end
 
--- 8 Tab giong bo cuc anh tham khao, day du tinh nang Chill Store
+-- 9 Tab giong bo cuc anh tham khao, day du tinh nang Chill Store
 local pgOrder   = mkSidebarTab(1, "DH", "Don Hang")
 local pgFarm    = mkSidebarTab(2, "FM", "Farm / Quest")
 local pgFruits  = mkSidebarTab(3, "FR", "Fruits")
@@ -3486,6 +3775,7 @@ local pgPvP     = mkSidebarTab(5, "PP", "PVP")
 local pgEsp     = mkSidebarTab(6, "ES", "Esp & Cai Dat")
 local pgRace    = mkSidebarTab(7, "V4", "Upgrade Race")
 local pgWebhook = mkSidebarTab(8, "WH", "Webhook")
+ui.pgHop        = mkSidebarTab(9, "SV", "Hop Server")
 
 -- ================= HELPER TAO SECTION, CARD, TOGGLE PILL & INPUT CHUAN ANH =================
 local cardOrder = 0
@@ -3765,11 +4055,35 @@ ui.actV4Now    = mkActionCard(pgRace, "Bat Toc V4 Ngay", "Gui lenh kich hoat Awa
 ui.actBuyNow   = mkActionCard(pgRace, "Mua Gear V4 Ngay", "Goi UpgradeRace -> Buy ngay lap tuc", "Mua >")
 ui.actV4Wh     = mkActionCard(pgRace, "Gui Bao Cao V4 -> Webhook", "Gui so Gear thieu & so Trial con lai len Discord", "Gui >")
 
--- === TAB 6: WEBHOOK & PING ===
+-- === TAB 8: WEBHOOK & PING ===
 mkSection(pgWebhook, "Cau hinh Discord Webhook")
 ui.wBox = mkInputCard(pgWebhook, "Link Webhook Discord (Tu dong luu dung chung)", "https://discord.com/api/webhooks/...", cfg.wh)
 ui.pBox = mkInputCard(pgWebhook, "ID Nguoi Ping (Trong = @everyone | 0 = Tat)", "VD: 1335462749009875004", cfg.ping)
 ui.actTestWh = mkActionCard(pgWebhook, "Test Webhook & Ping", "Gui tin nhan thu kem chi so & tien do V4", "Test >")
+
+-- === TAB 9: HOP SERVER + REJOIN + JOB ID + AUTO CHON PHE ===
+mkSection(ui.pgHop, "Chon phe tu dong khi bat script (Hai Tac / Hai Quan)")
+do
+    local tmCard = mkBaseCard(ui.pgHop, 70, "chon phe hai tac hai quan pirates marines auto team")
+    ui.teamTitle = Instance.new("TextLabel")
+    ui.teamTitle.Size = UDim2.new(1, -24, 0, 16); ui.teamTitle.Position = UDim2.new(0, 12, 0, 7); ui.teamTitle.BackgroundTransparency = 1
+    ui.teamTitle.Text = "Tu chon phe khi bat script: Hai Tac"; ui.teamTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
+    ui.teamTitle.Font = Enum.Font.GothamBold; ui.teamTitle.TextSize = 11; ui.teamTitle.TextXAlignment = Enum.TextXAlignment.Left; ui.teamTitle.TextTruncate = Enum.TextTruncate.AtEnd; ui.teamTitle.Parent = tmCard
+
+    ui.cTeamPir, ui.sTeamPir = mkMiniSeg(tmCard, 0, 12, 0.34, -8, 33, "Hai Tac")
+    ui.cTeamMar, ui.sTeamMar = mkMiniSeg(tmCard, 0.34, 6, 0.34, -8, 33, "Hai Quan")
+    ui.cTeamOff, ui.sTeamOff = mkMiniSeg(tmCard, 0.68, 0, 0.32, -12, 33, "Tat")
+end
+
+mkSection(ui.pgHop, "Hop Server & Rejoin")
+ui.actRejoin   = mkActionCard(ui.pgHop, "Rejoin Server Dang O", "Vao lai dung server hien tai (" .. string.sub(tostring(game.JobId or ""), 1, 14) .. "...)", "Rejoin >")
+ui.actHopRand  = mkActionCard(ui.pgHop, "Hop Server Ngau Nhien", "Chuyen ngau nhien sang server khac con cho trong", "Hop >")
+ui.actHopLow   = mkActionCard(ui.pgHop, "Hop Server It Nguoi", "Quet va chuyen sang server it nguoi choi nhat", "It Ng >")
+
+mkSection(ui.pgHop, "ID Server (JobId) - Copy & Join")
+ui.actCopyJob  = mkActionCard(ui.pgHop, "Copy ID Server (JobId)", "ID hien tai: " .. tostring(game.JobId or "..."), "Copy >")
+ui.jobIdBox    = mkInputCard(ui.pgHop, "Nhap ID Server (JobId) de Join", "Dan JobId server vao day...", "")
+ui.actJoinJob  = mkActionCard(ui.pgHop, "Join Theo ID Server", "Bay thang vao server theo JobId ban vua nhap", "Join >")
 
 -- ================= 2. THANH HUD GHIM TREN CUNG (DONG BO KINH XANH CHILL STORE) =================
 local bar = Instance.new("Frame")
@@ -4013,6 +4327,28 @@ local function syncUI()
     end
     ui.v4InfoTitle.Text = scanCache.v4Scanned and (scanCache.v4Race .. "  |  Gear " .. tostring(scanCache.v4Gear) .. "/5" .. (scanCache.v4Full and " [FULL]" or (" (Con " .. tostring(scanCache.v4MissingGears) .. " Gear)"))) or "Dang quet Toc V4..."
     ui.v4InfoSub.Text = buildV4Text()
+
+    if ui.cTeamPir and ui.cTeamMar and ui.cTeamOff then
+        stSeg(ui.cTeamPir, ui.sTeamPir, cfg.autoTeam == "Pirates")
+        stSeg(ui.cTeamMar, ui.sTeamMar, cfg.autoTeam == "Marines")
+        stSeg(ui.cTeamOff, ui.sTeamOff, cfg.autoTeam == "Off")
+    end
+    if ui.teamTitle then
+        local curT = LP.Team and tostring(LP.Team.Name) or "Chua chon"
+        ui.teamTitle.Text = "Auto Phe: " .. srv.getTeamLabel(cfg.autoTeam) .. "  |  Hien tai: " .. curT
+    end
+    if ui.actRejoin then
+        ui.actRejoin.subLbl.Text = srv.busy and srv.status or ("Vao lai dung server hien tai (" .. string.sub(tostring(game.JobId or ""), 1, 14) .. "...)")
+    end
+    if ui.actHopRand then
+        ui.actHopRand.subLbl.Text = srv.busy and srv.status or "Chuyen ngau nhien sang server khac con cho trong"
+    end
+    if ui.actHopLow then
+        ui.actHopLow.subLbl.Text = srv.busy and srv.status or "Quet va chuyen sang server it nguoi choi nhat"
+    end
+    if ui.actCopyJob then
+        ui.actCopyJob.subLbl.Text = "ID hien tai: " .. tostring(game.JobId or "...")
+    end
 
     ui.v4BarBtn.Text = cfg.autoV4 and "V4+" or "V4"; ui.v4BarBtn.BackgroundColor3 = cfg.autoV4 and Color3.fromRGB(235, 175, 45) or Color3.fromRGB(38, 76, 118)
     ui.flyBarBtn.Text = flyPlr.active and "Bay+" or "Bay"; ui.flyBarBtn.BackgroundColor3 = flyPlr.active and Color3.fromRGB(0, 195, 225) or Color3.fromRGB(38, 76, 118)
@@ -4594,6 +4930,33 @@ ui.actTestWh.btn.MouseButton1Click:Connect(function()
     end)
 end)
 
+-- Tab 9 Hop Server & Auto Chon Phe actions
+ui.cTeamPir.MouseButton1Click:Connect(function()
+    cfg.autoTeam = "Pirates"; saveAll(); syncUI()
+    note("Auto Chon Phe", "Da chon: Hai Tac (Pirates) -> Tu dong chon khi bat script!")
+    srv.applyTeam("Pirates", true)
+end)
+ui.cTeamMar.MouseButton1Click:Connect(function()
+    cfg.autoTeam = "Marines"; saveAll(); syncUI()
+    note("Auto Chon Phe", "Da chon: Hai Quan (Marines) -> Tu dong chon khi bat script!")
+    srv.applyTeam("Marines", true)
+end)
+ui.cTeamOff.MouseButton1Click:Connect(function()
+    cfg.autoTeam = "Off"; saveAll(); syncUI()
+    note("Auto Chon Phe", "Da TAT tu dong chon phe khi bat script.")
+end)
+
+ui.actRejoin.btn.MouseButton1Click:Connect(function() srv.rejoin(syncUI) end)
+ui.actRejoin.hit.MouseButton1Click:Connect(function() srv.rejoin(syncUI) end)
+ui.actHopRand.btn.MouseButton1Click:Connect(function() srv.hop("random", syncUI) end)
+ui.actHopRand.hit.MouseButton1Click:Connect(function() srv.hop("random", syncUI) end)
+ui.actHopLow.btn.MouseButton1Click:Connect(function() srv.hop("low", syncUI) end)
+ui.actHopLow.hit.MouseButton1Click:Connect(function() srv.hop("low", syncUI) end)
+ui.actCopyJob.btn.MouseButton1Click:Connect(function() srv.copyJobId(ui.jobIdBox) end)
+ui.actCopyJob.hit.MouseButton1Click:Connect(function() srv.copyJobId(ui.jobIdBox) end)
+ui.actJoinJob.btn.MouseButton1Click:Connect(function() srv.joinById(ui.jobIdBox and ui.jobIdBox.Text or "", syncUI) end)
+ui.actJoinJob.hit.MouseButton1Click:Connect(function() srv.joinById(ui.jobIdBox and ui.jobIdBox.Text or "", syncUI) end)
+
 -- Pinned HUD Bar buttons
 ui.farmBarBtn.MouseButton1Click:Connect(toggleFarm)
 ui.flyBarBtn.MouseButton1Click:Connect(toggleFlyToPlayer)
@@ -4621,6 +4984,7 @@ end)
 -- ================= KHOI TAO & CAC VONG LAP CHAY NEN =================
 local hasSaved = (cfg.ord ~= "" or cfg.dis ~= "" or cfg.tgBeli > 0 or cfg.tgF > 0 or cfg.mCDK or cfg.mV4 or cfg.farmOn or cfg.autoChest or cfg.aimBody or cfg.autoV4)
 if isHop and hasSaved then pop.Visible = false; bar.Visible = true else pop.Visible = true; bar.Visible = false end
+if cfg.autoTeam == "Pirates" or cfg.autoTeam == "Marines" then srv.applyTeam(cfg.autoTeam, false) end
 melee.armAutoExec(false); setActiveTab(1); applyGlassTheme(); syncUI(); ui.rebuildMeleeList(); rebuildPlayerList(); refresh(); triggerScan()
 if cfg.fixLag then applyStrongFixLag(true) end; if cfg.espOn then updateAllESP() end; if cfg.aimBody then setAimBodyLoop(true) end
 
