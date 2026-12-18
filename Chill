@@ -4143,8 +4143,77 @@ end
 local srv = {
     tp = game:GetService("TeleportService"),
     busy = false, status = "San sang", visited = {}, lastHopAt = 0,
-    teamApplied = false
+    teamApplied = false,
+    VISITED_FILE = "ChillStore_VisitedSV.json",
+    VISITED_TTL = 900, -- 15 phut khong quay lai SV cu
+    CACHE_TTL = 25,    -- Cache danh sach SV 25s tranh spam 429
+    hosts = { "https://games.roblox.com", "https://games.roproxy.com" },
+    hostIdx = 1,
+    cache = {}
 }
+
+function srv.loadVisited()
+    local now = os.time()
+    local cleaned = {}
+    if type(isfile) == "function" and type(readfile) == "function" then
+        pcall(function()
+            if isfile(srv.VISITED_FILE) then
+                local raw = readfile(srv.VISITED_FILE)
+                if type(raw) == "string" and #raw > 2 then
+                    local dec = HttpService:JSONDecode(raw)
+                    if type(dec) == "table" then
+                        for jid, expAt in pairs(dec) do
+                            if type(jid) == "string" and tonumber(expAt) and tonumber(expAt) > now then
+                                cleaned[jid] = tonumber(expAt)
+                            end
+                        end
+                    end
+                end
+            end
+        end)
+    end
+    for jid, expAt in pairs(srv.visited) do
+        if type(jid) == "string" and tonumber(expAt) and tonumber(expAt) > now then
+            cleaned[jid] = tonumber(expAt)
+        end
+    end
+    if type(game.JobId) == "string" and game.JobId ~= "" then
+        cleaned[game.JobId] = now + srv.VISITED_TTL
+    end
+    srv.visited = cleaned
+end
+
+function srv.saveVisited()
+    if type(writefile) ~= "function" then return end
+    pcall(function()
+        writefile(srv.VISITED_FILE, HttpService:JSONEncode(srv.visited))
+    end)
+end
+
+function srv.markVisited(jid)
+    if type(jid) ~= "string" or jid == "" then return end
+    srv.visited[jid] = os.time() + srv.VISITED_TTL
+    srv.saveVisited()
+end
+
+function srv.isVisited(jid)
+    if type(jid) ~= "string" or jid == "" then return true end
+    if jid == game.JobId then return true end
+    local expAt = tonumber(srv.visited[jid])
+    if expAt and expAt > os.time() then return true end
+    srv.visited[jid] = nil
+    return false
+end
+
+function srv.clearVisitedKeepCurrent()
+    srv.visited = {}
+    if type(game.JobId) == "string" and game.JobId ~= "" then
+        srv.visited[game.JobId] = os.time() + srv.VISITED_TTL
+    end
+    srv.saveVisited()
+end
+
+srv.loadVisited()
 
 function srv.httpGet(url)
     local req = (type(http_request) == "function" and http_request) or (type(request) == "function" and request)
@@ -4152,19 +4221,46 @@ function srv.httpGet(url)
         or (type(fluxus) == "table" and type(fluxus.request) == "function" and fluxus.request)
         or (type(http) == "table" and type(http.request) == "function" and http.request)
     if req then
-        local okR, res = pcall(req, { Url = url, Method = "GET", Headers = { ["Accept"] = "application/json" } })
-        if okR and type(res) == "table" and type(res.Body) == "string" and #res.Body > 2 then
-            return true, res.Body
+        local okR, res = pcall(req, {
+            Url = url,
+            Method = "GET",
+            Headers = {
+                ["Accept"] = "application/json",
+                ["User-Agent"] = "Roblox/WinInet"
+            }
+        })
+        if okR and type(res) == "table" then
+            local code = tonumber(res.StatusCode) or tonumber(res.Status) or 0
+            local body = type(res.Body) == "string" and res.Body or ""
+            if code == 429 then
+                return false, "HTTP 429 (Gioi han tan suat)", 429
+            elseif code >= 200 and code < 300 and #body > 2 then
+                return true, body, code
+            elseif code == 0 and #body > 2 and (not string.find(string.lower(body), "too many requests", 1, true)) then
+                return true, body, 200
+            else
+                return false, "HTTP " .. tostring(code), code
+            end
         end
     end
     local okG, body = pcall(function() return game:HttpGet(url) end)
     if okG and type(body) == "string" and #body > 2 then
-        return true, body
+        if string.find(string.lower(body), "too many requests", 1, true) then
+            return false, "HTTP 429 (Gioi han tan suat)", 429
+        end
+        return true, body, 200
     end
-    return false, "Khong lay duoc danh sach server tu Roblox API!"
+    local errStr = tostring(body or "")
+    if string.find(errStr, "429", 1, true) then
+        return false, "HTTP 429 (Gioi han tan suat)", 429
+    end
+    return false, "Khong lay duoc danh sach server tu API!", 0
 end
 
 function srv.prepareTeleport()
+    if type(game.JobId) == "string" and game.JobId ~= "" then
+        srv.markVisited(game.JobId)
+    end
     saveAll()
     if cfg.autoExec then
         pcall(function() melee.armAutoExec(false, true) end)
@@ -4201,6 +4297,43 @@ function srv.extractJobId(raw)
     return s
 end
 
+function srv.teleportWithCheck(placeId, jobId, timeoutSec)
+    local failed = false
+    local failResult = nil
+    local failMsg = ""
+    local failConn = nil
+
+    failConn = srv.tp.TeleportInitFailed:Connect(function(plr, tpResult, errMsg)
+        if plr ~= LP then return end
+        failed = true
+        failResult = tpResult
+        failMsg = tostring(errMsg or tpResult)
+    end)
+
+    local okT, errT
+    if jobId and jobId ~= "" then
+        okT, errT = pcall(function() srv.tp:TeleportToPlaceInstance(placeId, jobId, LP) end)
+    else
+        okT, errT = pcall(function() srv.tp:Teleport(placeId, LP) end)
+    end
+
+    if not okT then
+        if failConn then pcall(function() failConn:Disconnect() end) end
+        return false, nil, tostring(errT)
+    end
+
+    local deadline = os.clock() + (timeoutSec or 6.5)
+    while (not failed) and os.clock() < deadline do
+        task.wait(0.15)
+    end
+    if failConn then pcall(function() failConn:Disconnect() end) end
+
+    if failed then
+        return false, failResult, failMsg
+    end
+    return true, nil, ""
+end
+
 function srv.rejoin(onUpd)
     if srv.busy then note("Hop Server", "Dang thuc hien chuyen server..."); return end
     srv.busy = true
@@ -4210,24 +4343,32 @@ function srv.rejoin(onUpd)
     task.spawn(function()
         srv.prepareTeleport()
         local jid = tostring(game.JobId or "")
-        local okT, errT
-        if jid ~= "" then
-            okT, errT = pcall(function() srv.tp:TeleportToPlaceInstance(game.PlaceId, jid, LP) end)
-        else
-            okT, errT = pcall(function() srv.tp:Teleport(game.PlaceId, LP) end)
-        end
+        local okT, failRes, errT = srv.teleportWithCheck(game.PlaceId, jid, 7.0)
         if not okT then
-            srv.busy = false
-            srv.status = "Loi Rejoin: " .. tostring(errT)
-            note("Loi Rejoin", tostring(errT))
-            if onUpd then pcall(onUpd) end
-        else
-            task.delay(8, function()
-                srv.busy = false
-                if srv.status == "Dang Rejoin SV hien tai..." then srv.status = "San sang" end
+            if jid ~= "" and (failRes == Enum.TeleportResult.GameEnded or failRes == Enum.TeleportResult.GameFull) then
+                srv.status = "SV cu da dong/day -> Vao SV moi..."
                 if onUpd then pcall(onUpd) end
-            end)
+                local ok2, _, err2 = srv.teleportWithCheck(game.PlaceId, nil, 6.0)
+                if not ok2 then
+                    srv.busy = false
+                    srv.status = "Loi Rejoin!"
+                    note("Loi Rejoin", tostring(err2))
+                    if onUpd then pcall(onUpd) end
+                    return
+                end
+            else
+                srv.busy = false
+                srv.status = "Loi Rejoin!"
+                note("Loi Rejoin", tostring(errT))
+                if onUpd then pcall(onUpd) end
+                return
+            end
         end
+        task.delay(4, function()
+            srv.busy = false
+            if string.find(srv.status, "Rejoin", 1, true) then srv.status = "San sang" end
+            if onUpd then pcall(onUpd) end
+        end)
     end)
 end
 
@@ -4244,46 +4385,102 @@ function srv.joinById(rawId, onUpd)
     note("Join Server ID", "Dang chuyen toi server: " .. jid)
     task.spawn(function()
         srv.prepareTeleport()
-        local okT, errT = pcall(function() srv.tp:TeleportToPlaceInstance(game.PlaceId, jid, LP) end)
+        local okT, _, errT = srv.teleportWithCheck(game.PlaceId, jid, 7.0)
         if not okT then
             srv.busy = false
             srv.status = "Loi Join ID!"
             note("Loi Join ID SV", tostring(errT))
             if onUpd then pcall(onUpd) end
-        else
-            task.delay(8, function()
-                srv.busy = false
-                if string.find(srv.status, "Dang Join ID", 1, true) then srv.status = "San sang" end
-                if onUpd then pcall(onUpd) end
-            end)
+            return
         end
+        task.delay(4, function()
+            srv.busy = false
+            if string.find(srv.status, "Dang Join ID", 1, true) then srv.status = "San sang" end
+            if onUpd then pcall(onUpd) end
+        end)
     end)
 end
 
-function srv.fetchServerList(sortOrder, maxPages)
-    local results = {}
+function srv.fetchPageWithFallback(sortOrder, cursor)
+    local lastErr = "Khong ket noi duoc API"
+    for offset = 0, #srv.hosts - 1 do
+        local idx = ((srv.hostIdx - 1 + offset) % #srv.hosts) + 1
+        local host = srv.hosts[idx]
+        local url = host .. "/v1/games/" .. tostring(game.PlaceId)
+            .. "/servers/Public?sortOrder=" .. tostring(sortOrder or "Asc")
+            .. "&excludeFullGames=true&limit=100"
+        if cursor and cursor ~= "" then
+            url = url .. "&cursor=" .. HttpService:UrlEncode(cursor)
+        end
+
+        local okH, body, code = srv.httpGet(url)
+        if okH then
+            local okJ, data = pcall(function() return HttpService:JSONDecode(body) end)
+            if okJ and type(data) == "table" and type(data.data) == "table" then
+                srv.hostIdx = idx
+                return data, nil
+            end
+            lastErr = "Du lieu API khong hop le"
+        else
+            lastErr = tostring(body)
+            if code == 429 then
+                task.wait(1.0)
+            else
+                task.wait(0.25)
+            end
+        end
+    end
+    return nil, lastErr
+end
+
+function srv.filterServerPool(rawList, ignoreVisited)
+    local out = {}
+    for _, item in ipairs(rawList) do
+        if item.id ~= game.JobId and item.playing < item.maxPlayers then
+            if ignoreVisited or (not srv.isVisited(item.id)) then
+                table.insert(out, item)
+            end
+        end
+    end
+    return out
+end
+
+function srv.fetchServerList(sortOrder, maxPages, forceRefresh)
+    local order = (sortOrder == "Desc") and "Desc" or "Asc"
+    local now = os.clock()
+    local cached = srv.cache[order]
+
+    if (not forceRefresh) and cached and (now - cached.ts <= srv.CACHE_TTL) and #cached.raw > 0 then
+        local filtered = srv.filterServerPool(cached.raw, false)
+        if #filtered > 0 then
+            return filtered, nil
+        end
+    end
+
+    local rawPool = {}
+    local seen = {}
     local cursor = ""
     local pages = maxPages or 3
-    for _ = 1, pages do
-        local url = "https://games.roblox.com/v1/games/" .. tostring(game.PlaceId)
-            .. "/servers/Public?sortOrder=" .. tostring(sortOrder or "Desc") .. "&limit=100"
-        if cursor ~= "" then url = url .. "&cursor=" .. HttpService:UrlEncode(cursor) end
-        local okH, body = srv.httpGet(url)
-        if not okH then
-            if #results > 0 then break end
-            return nil, body
-        end
-        local okJ, data = pcall(function() return HttpService:JSONDecode(body) end)
-        if not okJ or type(data) ~= "table" or type(data.data) ~= "table" then
-            if #results > 0 then break end
-            return nil, "Du lieu API server khong hop le!"
+    local lastErr = nil
+
+    for page = 1, pages do
+        local data, errM = srv.fetchPageWithFallback(order, cursor)
+        if not data then
+            lastErr = errM
+            break
         end
         for _, item in ipairs(data.data) do
-            if type(item) == "table" and type(item.id) == "string" and item.id ~= "" and item.id ~= game.JobId then
+            if type(item) == "table" and type(item.id) == "string" and item.id ~= "" and (not seen[item.id]) then
                 local pl = tonumber(item.playing) or 0
                 local mx = tonumber(item.maxPlayers) or 12
-                if pl < mx and (not srv.visited[item.id]) then
-                    table.insert(results, { id = item.id, playing = pl, maxPlayers = mx, ping = tonumber(item.ping) or 999 })
+                if pl > 0 and pl < mx then
+                    seen[item.id] = true
+                    table.insert(rawPool, {
+                        id = item.id,
+                        playing = pl,
+                        maxPlayers = mx,
+                        ping = tonumber(item.ping) or 999
+                    })
                 end
             end
         end
@@ -4292,11 +4489,21 @@ function srv.fetchServerList(sortOrder, maxPages)
         else
             break
         end
-        if sortOrder == "Asc" and #results >= 25 then break end
-        if sortOrder == "Desc" and #results >= 40 then break end
-        task.wait(0.12)
+        if order == "Asc" and #rawPool >= 30 then break end
+        if order == "Desc" and #rawPool >= 40 then break end
+        if page < pages then task.wait(0.35) end
     end
-    return results, nil
+
+    if #rawPool > 0 then
+        srv.cache[order] = { ts = os.clock(), raw = rawPool }
+        local filtered = srv.filterServerPool(rawPool, false)
+        if #filtered == 0 then
+            srv.clearVisitedKeepCurrent()
+            filtered = srv.filterServerPool(rawPool, true)
+        end
+        return filtered, nil
+    end
+    return nil, lastErr or "Khong co server trong phu hop!"
 end
 
 function srv.hop(mode, onUpd)
@@ -4308,59 +4515,178 @@ function srv.hop(mode, onUpd)
     note("Hop Server", isLow and "Dang quet server it nguoi nhat..." or "Dang quet server ngau nhien...")
 
     task.spawn(function()
-        local list, errM = srv.fetchServerList(isLow and "Asc" or "Desc", isLow and 4 or 2)
-        if not list or #list == 0 then
-            srv.visited = {}
-            list, errM = srv.fetchServerList(isLow and "Asc" or "Desc", 2)
+        srv.loadVisited()
+        local list, errM = srv.fetchServerList(isLow and "Asc" or "Desc", isLow and 3 or 2, false)
+
+        -- Neu che do Ngau Nhien (Desc) toan SV day/loi -> tu dong thu sang Asc
+        if (not list or #list == 0) and (not isLow) then
+            task.wait(0.5)
+            list, errM = srv.fetchServerList("Asc", 2, true)
         end
+
         if not list or #list == 0 then
             srv.busy = false
-            srv.status = "Khong tim thay SV phu hop!"
-            note("Hop Server", tostring(errM or "Khong co server trong phu hop!"))
+            srv.status = "Loi lay DS SV!"
+            note("Hop Server", tostring(errM or "Khong tim thay server phu hop (thu lai sau vai giay)!"))
             if onUpd then pcall(onUpd) end
             return
         end
 
-        local chosen = nil
+        local candidates = {}
         if isLow then
             table.sort(list, function(a, b)
-                local pa = a.playing <= 0 and 999 or a.playing
-                local pb = b.playing <= 0 and 999 or b.playing
-                if pa ~= pb then return pa < pb end
+                if a.playing ~= b.playing then return a.playing < b.playing end
                 return a.ping < b.ping
             end)
-            local topK = math.min(#list, 3)
-            chosen = list[math.random(1, topK)]
+            for i = 1, math.min(#list, 6) do
+                table.insert(candidates, list[i])
+            end
         else
-            chosen = list[math.random(1, #list)]
+            -- Xao tron ngau nhien danh sach (Fisher-Yates) de thu lan luot neu SV dau bi day
+            local copy = {}
+            for i = 1, #list do copy[i] = list[i] end
+            for i = #copy, 2, -1 do
+                local j = math.random(1, i)
+                copy[i], copy[j] = copy[j], copy[i]
+            end
+            for i = 1, math.min(#copy, 6) do
+                table.insert(candidates, copy[i])
+            end
         end
 
-        if not chosen then
-            srv.busy = false; srv.status = "San sang"
+        local maxTries = math.min(#candidates, 5)
+        for idx = 1, maxTries do
+            local chosen = candidates[idx]
+            srv.markVisited(chosen.id)
+            srv.status = string.format("Hop [%d/%d] (%d/%d ng)...", idx, maxTries, chosen.playing, chosen.maxPlayers)
             if onUpd then pcall(onUpd) end
-            return
-        end
+            note("Hop Server", string.format("Thu SV %d/%d (%d/%d nguoi)...", idx, maxTries, chosen.playing, chosen.maxPlayers))
 
-        srv.visited[chosen.id] = true
-        srv.status = string.format("Dang Hop (%d/%d nguoi)...", chosen.playing, chosen.maxPlayers)
-        if onUpd then pcall(onUpd) end
-        note("Hop Server OK!", string.format("Dang chuyen sang SV (%d/%d nguoi)...", chosen.playing, chosen.maxPlayers))
+            srv.prepareTeleport()
+            local okT, failRes, errT = srv.teleportWithCheck(game.PlaceId, chosen.id, 6.5)
+            if okT then
+                task.delay(4, function()
+                    srv.busy = false
+                    if string.find(srv.status, "Hop", 1, true) then srv.status = "San sang" end
+                    if onUpd then pcall(onUpd) end
+                end)
+                return
+            end
 
-        srv.prepareTeleport()
-        local okT, errT = pcall(function() srv.tp:TeleportToPlaceInstance(game.PlaceId, chosen.id, LP) end)
-        if not okT then
-            srv.busy = false
-            srv.status = "Loi Hop SV!"
-            note("Loi Hop SV", tostring(errT))
-            if onUpd then pcall(onUpd) end
-        else
-            task.delay(8, function()
-                srv.busy = false
-                if string.find(srv.status, "Dang Hop", 1, true) then srv.status = "San sang" end
+            if idx < maxTries then
+                local backoff = (failRes == Enum.TeleportResult.Flooded) and 2.5 or 0.7
+                srv.status = "SV day/loi -> Thu SV khac..."
                 if onUpd then pcall(onUpd) end
-            end)
+                task.wait(backoff)
+            else
+                srv.busy = false
+                srv.status = "Loi Hop SV!"
+                note("Hop Server That Bai", "Da thu " .. tostring(maxTries) .. " SV nhung deu loi: " .. tostring(errT))
+                if onUpd then pcall(onUpd) end
+            end
         end
     end)
+end
+
+-- ================= THONG TIN SERVER: NGUOI CHOI + FULL MOON + THOI GIAN MO SV =================
+srv.moonPhases = {
+    ["9709149431"] = { nights = 0, pct = 100, label = "Full Moon" },
+    ["9709149052"] = { nights = 1, pct = 75,  label = "3/4 (1 dem nua)" },
+    ["9709143733"] = { nights = 2, pct = 50,  label = "1/2 (2 dem nua)" },
+    ["9709139597"] = { nights = 3, pct = 25,  label = "1/4 (3 dem nua)" },
+    ["9709135895"] = { nights = 4, pct = 0,   label = "Trang Non (4 dem)" },
+    ["9709150401"] = { nights = 5, pct = 25,  label = "Khuyet 1/4 (5 dem)" },
+    ["9709150086"] = { nights = 6, pct = 50,  label = "Khuyet 1/2 (6 dem)" },
+    ["9709149680"] = { nights = 7, pct = 75,  label = "Vua het FM (7 dem)" }
+}
+
+function srv.fmtUptime(sec)
+    sec = math.max(0, math.floor(tonumber(sec) or 0))
+    local days = math.floor(sec / 86400)
+    local rem = sec % 86400
+    if days > 0 then
+        return string.format("%dd %02d:%02d:%02d", days, math.floor(rem / 3600), math.floor((rem % 3600) / 60), rem % 60)
+    end
+    return fmtTime(sec)
+end
+
+function srv.fmtDurShort(sec)
+    sec = math.max(0, math.floor(tonumber(sec) or 0))
+    if sec >= 3600 then
+        return string.format("%dh%02dm", math.floor(sec / 3600), math.floor((sec % 3600) / 60))
+    end
+    return string.format("%02dm%02ds", math.floor(sec / 60), sec % 60)
+end
+
+function srv.getServerInfo()
+    local plrs = Players:GetPlayers()
+    local curPlr = #plrs
+    local maxPlr = tonumber(Players.MaxPlayers) or 12
+    if maxPlr < curPlr then maxPlr = curPlr end
+
+    local upSec = math.max(0, math.floor(tonumber(workspace.DistributedGameTime) or 0))
+    local upStr = srv.fmtUptime(upSec)
+
+    local ct = tonumber(Lighting.ClockTime) or 12
+    local isNight = (ct >= 18 or ct < 5)
+    local sky = Lighting:FindFirstChildOfClass("Sky")
+    local rawTex = sky and tostring(sky.MoonTextureId or "") or ""
+    local moonId = string.match(rawTex, "%d+") or ""
+    local phase = srv.moonPhases[moonId]
+
+    local fmState = "unknown"
+    local fmShort = "FM: Chua ro"
+    local fmDetail = string.format("Chua doc duoc pha trang (Gio game: %02d:%02d)", math.floor(ct), math.floor((ct % 1) * 60))
+
+    if phase then
+        if phase.nights == 0 then
+            if isNight then
+                local hrsLeft = (ct >= 18) and (29 - ct) or (5 - ct)
+                local secLeft = math.max(0, math.floor(hrsLeft * 25))
+                fmState = "active"
+                fmShort = "FULL MOON (" .. srv.fmtDurShort(secLeft) .. ")"
+                fmDetail = "DANG FULL MOON! (Con lai ~" .. srv.fmtDurShort(secLeft) .. ")"
+            else
+                local secTo = math.max(0, math.floor((18 - ct) * 50))
+                fmState = "soon"
+                fmShort = "Sap FM (~" .. srv.fmtDurShort(secTo) .. ")"
+                fmDetail = "Toi nay FULL MOON! Con ~" .. srv.fmtDurShort(secTo) .. " (100%)"
+            end
+        else
+            local secTotal = 0
+            if ct >= 5 and ct < 18 then
+                secTotal = ((18 - ct) * 50) + (phase.nights * 900)
+            else
+                local nightRem = (ct >= 18) and (30 - ct) or (6 - ct)
+                secTotal = (nightRem * 25) + 600 + ((phase.nights - 1) * 900)
+            end
+            secTotal = math.max(0, math.floor(secTotal))
+            fmState = (phase.nights == 1) and "soon" or "wait"
+            fmShort = "FM ~" .. srv.fmtDurShort(secTotal) .. " (" .. tostring(phase.pct) .. "%)"
+            fmDetail = "Con ~" .. srv.fmtDurShort(secTotal) .. " | " .. phase.label .. " (" .. tostring(phase.pct) .. "%)"
+        end
+    end
+
+    local fmColor = Color3.fromRGB(190, 232, 255)
+    if fmState == "active" then
+        fmColor = Color3.fromRGB(255, 230, 105)
+    elseif fmState == "soon" then
+        fmColor = Color3.fromRGB(130, 255, 195)
+    end
+
+    return {
+        curPlr = curPlr,
+        maxPlr = maxPlr,
+        plrStr = tostring(curPlr) .. "/" .. tostring(maxPlr),
+        upSec = upSec,
+        upStr = upStr,
+        fmState = fmState,
+        fmShort = fmShort,
+        fmDetail = fmDetail,
+        fmColor = fmColor,
+        hudLine = string.format("SV: %d/%d ng  |  %s  |  Mo: %s", curPlr, maxPlr, fmShort, upStr),
+        headLine = string.format("SV %d/%d | %s | Mo %s", curPlr, maxPlr, fmShort, upStr)
+    }
 end
 
 -- Chon phe Hai Tac (Pirates) hoac Hai Quan (Marines) khi bat script hoac bam doi phe
@@ -4594,7 +4920,7 @@ pTitle.TextStrokeColor3 = Color3.fromRGB(14, 30, 52); pTitle.TextStrokeTranspare
 pTitle.Font = Enum.Font.GothamBold; pTitle.TextSize = 14; pTitle.TextXAlignment = Enum.TextXAlignment.Left; pTitle.Parent = pHead
 
 ui.pSub = Instance.new("TextLabel")
-ui.pSub.Size = UDim2.new(0, 220, 0, 14); ui.pSub.Position = UDim2.new(0, 48, 0, 24); ui.pSub.BackgroundTransparency = 1
+ui.pSub.Size = UDim2.new(0, 286, 0, 14); ui.pSub.Position = UDim2.new(0, 48, 0, 24); ui.pSub.BackgroundTransparency = 1
 ui.pSub.Text = "Blox Fruits  |  " .. tostring(LP.Name)
 ui.pSub.TextColor3 = Color3.fromRGB(205, 232, 255); ui.pSub.TextStrokeColor3 = Color3.fromRGB(14, 30, 52); ui.pSub.TextStrokeTransparency = 0.65
 ui.pSub.Font = Enum.Font.Gotham; ui.pSub.TextSize = 10; ui.pSub.TextXAlignment = Enum.TextXAlignment.Left; ui.pSub.TextTruncate = Enum.TextTruncate.AtEnd; ui.pSub.Parent = pHead
@@ -4971,6 +5297,11 @@ ui.btnV4Scan.Text = "Quet Lai"; ui.btnV4Scan.TextColor3 = Color3.fromRGB(255, 25
 ui.btnV4Scan.Font = Enum.Font.GothamBold; ui.btnV4Scan.TextSize = 11; ui.btnV4Scan.Parent = v4StatCard
 cr(ui.btnV4Scan, 8); st(ui.btnV4Scan, Color3.fromRGB(190, 232, 255), 1, 0.40)
 
+do
+    local v4MoonCard = mkBaseCard(pgRace, 50, "full moon nguoi choi server da mo uptime thoi gian")
+    ui.v4MoonTitle, ui.v4MoonSub = mkCardLabels(v4MoonCard, "Full Moon: Dang quet...", "Nguoi choi: ... | SV da mo: 00:00:00", 12)
+end
+
 mkSection(pgRace, "Dao Train V4 (Farm 2-3 Quai -> Tu Bat -> Mua Gear)")
 do
     local v4IslCard = mkBaseCard(pgRace, 68, "chon dao train v4 farm 2 3 quai tu bat tu mua gear dai thu bong toi dao banh tiki")
@@ -5009,6 +5340,12 @@ ui.pBox = mkInputCard(pgWebhook, "ID Nguoi Ping (Trong = @everyone | 0 = Tat)", 
 ui.actTestWh = mkActionCard(pgWebhook, "Test Webhook & Ping", "Gui tin nhan thu kem chi so & tien do V4", "Test >")
 
 -- === TAB 9: HOP SERVER + REJOIN + JOB ID + AUTO CHON PHE ===
+mkSection(ui.pgHop, "Thong tin server hien tai (Nguoi choi / Full Moon / Uptime)")
+do
+    local srvInfoCard = mkBaseCard(ui.pgHop, 54, "thong tin server nguoi choi full moon thoi gian mo sv uptime")
+    ui.srvInfoTitle, ui.srvInfoSub = mkCardLabels(srvInfoCard, "Nguoi choi: ...  |  SV da mo: 00:00:00", "Full Moon: Dang tinh...", 12)
+end
+
 mkSection(ui.pgHop, "Chon phe tu dong khi bat script (Hai Tac / Hai Quan)")
 do
     local tmCard = mkBaseCard(ui.pgHop, 70, "chon phe hai tac hai quan pirates marines auto team")
@@ -5051,7 +5388,7 @@ end)
 local function mkLn(y, col, sz)
     local l = Instance.new("TextLabel"); l.Size = UDim2.new(1, -252, 0, 19); l.Position = UDim2.new(0, 70, 0, y); l.BackgroundTransparency = 1; l.Text = ""; l.TextColor3 = col; l.TextStrokeColor3 = Color3.fromRGB(10, 24, 42); l.TextStrokeTransparency = 0.42; l.Font = Enum.Font.GothamBold; l.TextSize = sz; l.TextXAlignment = Enum.TextXAlignment.Left; l.TextTruncate = Enum.TextTruncate.AtEnd; l.Parent = bar; return l
 end
-ui.l1 = mkLn(6, Color3.fromRGB(255, 255, 255), 12); ui.l2 = mkLn(26, Color3.fromRGB(255, 244, 175), 11); ui.l3 = mkLn(46, Color3.fromRGB(200, 236, 255), 11); ui.l4 = mkLn(66, Color3.fromRGB(215, 248, 255), 10)
+ui.l1 = mkLn(6, Color3.fromRGB(255, 255, 255), 12); ui.l2 = mkLn(26, Color3.fromRGB(255, 244, 175), 11); ui.l3 = mkLn(46, Color3.fromRGB(200, 236, 255), 11); ui.lSrv = mkLn(66, Color3.fromRGB(190, 232, 255), 10); ui.l4 = mkLn(84, Color3.fromRGB(215, 248, 255), 10)
 
 local function mkBarBtn(x, y, w, h, t, bg, bdCol)
     local b = Instance.new("TextButton"); b.Size = UDim2.new(0, w, 0, h); b.Position = UDim2.new(1, x, 0, y); b.BackgroundColor3 = bg; b.BackgroundTransparency = 0.28; b.Text = t; b.TextColor3 = Color3.fromRGB(255, 255, 255); b.TextStrokeColor3 = Color3.fromRGB(10, 24, 42); b.TextStrokeTransparency = 0.60; b.Font = Enum.Font.GothamBold; b.TextSize = 10; b.Parent = bar; cr(b, 8); return b, st(b, bdCol or Color3.fromRGB(190, 228, 255), 1, 0.45)
@@ -5324,6 +5661,19 @@ local function syncUI()
     if ui.actCopyJob then
         ui.actCopyJob.subLbl.Text = "ID hien tai: " .. tostring(game.JobId or "...")
     end
+    do
+        local si = srv.getServerInfo()
+        if ui.srvInfoTitle and ui.srvInfoSub then
+            ui.srvInfoTitle.Text = "Nguoi choi: " .. si.plrStr .. "  |  SV da mo: " .. si.upStr
+            ui.srvInfoSub.Text = "Full Moon: " .. si.fmDetail
+            ui.srvInfoSub.TextColor3 = si.fmColor
+        end
+        if ui.v4MoonTitle and ui.v4MoonSub then
+            ui.v4MoonTitle.Text = "Full Moon: " .. si.fmDetail
+            ui.v4MoonTitle.TextColor3 = si.fmColor
+            ui.v4MoonSub.Text = "Nguoi choi: " .. si.plrStr .. "  |  SV da mo: " .. si.upStr
+        end
+    end
 
     ui.v4BarBtn.Text = cfg.autoV4 and "V4+" or "V4"; ui.v4BarBtn.BackgroundColor3 = cfg.autoV4 and Color3.fromRGB(235, 175, 45) or Color3.fromRGB(38, 76, 118)
     ui.flyBarBtn.Text = flyPlr.active and "Bay+" or "Bay"; ui.flyBarBtn.BackgroundColor3 = flyPlr.active and Color3.fromRGB(0, 195, 225) or Color3.fromRGB(38, 76, 118)
@@ -5500,11 +5850,21 @@ local function refresh()
     if cfg.espOn then table.insert(extraParts, "ESP:" .. tostring(esp.count)) end
     local extraLine = table.concat(extraParts, "  |  "); local hasExtra = (#extraParts > 0)
 
+    local si = srv.getServerInfo()
     local fpsCol = rt.fps >= 50 and Color3.fromRGB(130, 255, 190) or (rt.fps >= 30 and Color3.fromRGB(255, 232, 125) or Color3.fromRGB(255, 125, 135))
     ui.fpsLbl.Text = tostring(rt.fps) .. " FPS"; ui.fpsLbl.TextColor3 = fpsCol
     ui.pFpsMini.Text = tostring(rt.fps) .. " FPS"; ui.pFpsMini.TextColor3 = fpsCol
+    if ui.pSub then
+        ui.pSub.Text = si.headLine
+        ui.pSub.TextColor3 = si.fmColor
+    end
     if pop.Visible and cfg.activeTab == 7 then
         ui.v4InfoSub.Text = buildV4Text()
+        if ui.v4MoonTitle and ui.v4MoonSub then
+            ui.v4MoonTitle.Text = "Full Moon: " .. si.fmDetail
+            ui.v4MoonTitle.TextColor3 = si.fmColor
+            ui.v4MoonSub.Text = "Nguoi choi: " .. si.plrStr .. "  |  SV da mo: " .. si.upStr
+        end
         if cfg.killTrialNow and ui.tgKillNow then ui.tgKillNow.subLbl.Text = trial.status end
         if ui.actTrainV4Now then
             ui.actTrainV4Now.btn.Text = trial.trainOnlyMode and "Huy" or "Train >"
@@ -5513,6 +5873,13 @@ local function refresh()
         if ui.actGoTemple then
             ui.actGoTemple.btn.Text = trial.goingTemple and "Huy" or "Bay >"
             ui.actGoTemple.subLbl.Text = trial.goingTemple and trial.status or "Bay len dinh Cay Dai Thu roi dung lai de ban tu noi chuyen NPC"
+        end
+    end
+    if pop.Visible and cfg.activeTab == 9 then
+        if ui.srvInfoTitle and ui.srvInfoSub then
+            ui.srvInfoTitle.Text = "Nguoi choi: " .. si.plrStr .. "  |  SV da mo: " .. si.upStr
+            ui.srvInfoSub.Text = "Full Moon: " .. si.fmDetail
+            ui.srvInfoSub.TextColor3 = si.fmColor
         end
     end
     if pop.Visible and cfg.activeTab == 4 and melee.busy then
@@ -5531,18 +5898,19 @@ local function refresh()
     if rt.mini then
         bar.Size = UDim2.new(0, 356, 0, 36); ui.avBox.Size = UDim2.new(0, 24, 0, 24); ui.avBox.Position = UDim2.new(0, 7, 0.5, -12)
         ui.avBoxCr.CornerRadius = UDim.new(0, 12); ui.avImgCr.CornerRadius = UDim.new(0, 12); ui.avDot.Visible = false
-        ui.l1.Position = UDim2.new(0, 38, 0, 9); ui.l1.Size = UDim2.new(1, -218, 0, 18); ui.l1.Text = string.format("%s | %s | %dFPS", dS, bPart, rt.fps)
-        ui.l2.Visible = false; ui.l3.Visible = false; ui.l4.Visible = false
+        ui.l1.Position = UDim2.new(0, 38, 0, 9); ui.l1.Size = UDim2.new(1, -218, 0, 18); ui.l1.Text = string.format("%s | %s | %s | %dFPS", dS, bPart, si.plrStr, rt.fps)
+        ui.l2.Visible = false; ui.l3.Visible = false; ui.lSrv.Visible = false; ui.l4.Visible = false
         ui.v4BarBtn.Visible = true; ui.flyBarBtn.Visible = false; ui.farmBarBtn.Visible = false; ui.aimBarBtn.Visible = false; ui.fpsLbl.Visible = false
         ui.v4BarBtn.Position = UDim2.new(1, -176, 0.5, -12); ui.zoomBarBtn.Position = UDim2.new(1, -142, 0.5, -12)
         ui.menuBtn.Position = UDim2.new(1, -106, 0.5, -12); ui.miniBtn.Position = UDim2.new(1, -56, 0.5, -12); ui.xBtn.Position = UDim2.new(1, -30, 0.5, -12)
     else
-        bar.Size = UDim2.new(0, 470, 0, hasExtra and 90 or 72); ui.avBox.Size = UDim2.new(0, 50, 0, 50); ui.avBox.Position = UDim2.new(0, 10, 0.5, -25)
+        bar.Size = UDim2.new(0, 470, 0, hasExtra and 108 or 90); ui.avBox.Size = UDim2.new(0, 50, 0, 50); ui.avBox.Position = UDim2.new(0, 10, 0.5, -25)
         ui.avBoxCr.CornerRadius = UDim.new(0, 25); ui.avImgCr.CornerRadius = UDim.new(0, 25); ui.avDot.Visible = true
         ui.l1.Position = UDim2.new(0, 70, 0, 6); ui.l1.Size = UDim2.new(1, -252, 0, 19); ui.l1.Text = tostring(LP.Name) .. "  |  " .. dS
         ui.l2.Size = UDim2.new(1, -252, 0, 19); ui.l3.Size = UDim2.new(1, -252, 0, 19)
         ui.l2.Text = oS .. "  (" .. fmtTime(os.time() - cfg.startTs) .. ")"; ui.l3.Text = string.format("Lv %s  |  B %s  |  F %s", lv, bPart, fPart)
-        ui.l4.Text = extraLine; ui.l4.Size = UDim2.new(1, -80, 0, 18); ui.l2.Visible = true; ui.l3.Visible = true; ui.l4.Visible = hasExtra
+        ui.lSrv.Position = UDim2.new(0, 70, 0, 66); ui.lSrv.Size = UDim2.new(1, -80, 0, 17); ui.lSrv.Text = si.hudLine; ui.lSrv.TextColor3 = si.fmColor; ui.lSrv.Visible = true
+        ui.l4.Position = UDim2.new(0, 70, 0, 84); ui.l4.Text = extraLine; ui.l4.Size = UDim2.new(1, -80, 0, 18); ui.l2.Visible = true; ui.l3.Visible = true; ui.l4.Visible = hasExtra
         ui.v4BarBtn.Visible = true; ui.flyBarBtn.Visible = true; ui.farmBarBtn.Visible = true; ui.aimBarBtn.Visible = true; ui.fpsLbl.Visible = true
         ui.v4BarBtn.Position = UDim2.new(1, -176, 0, 8); ui.zoomBarBtn.Position = UDim2.new(1, -142, 0, 8)
         ui.menuBtn.Position = UDim2.new(1, -106, 0, 8); ui.miniBtn.Position = UDim2.new(1, -56, 0, 8); ui.xBtn.Position = UDim2.new(1, -30, 0, 8)
