@@ -91,7 +91,7 @@ local cfg = {
     ord = "", dis = "", wh = "", ping = "", beliRaw = "", fRaw = "", tgBeli = 0, tgF = 0,
     mBeli = true, mF = false, mCDK = false, mV4 = false,
     sentBeli = false, sentF = false, sentCDK = false, sentV4 = false,
-    startTs = os.time(), closed = false, fixLag = true, espOn = false, aimBody = false, skillAutoFly = false, autoPvp = false, autoClickM1 = false, autoHitNear = false, nearPlrRange = 10, freeFly = false, freeFlySpeed = 80, speedWalk = false, walkSpeedVal = 16, highJump = false, jumpVal = 50, glassMode = 1,
+    startTs = os.time(), closed = false, fixLag = true, espOn = false, aimBody = false, skillAutoFly = false, autoPvp = false, autoClickM1 = false, autoHitNear = false, nearPlrRange = 10, autoKen = false, autoBuso = false, autoRaceV2V3 = false, freeFly = false, freeFlySpeed = 80, speedWalk = false, walkSpeedVal = 16, highJump = false, jumpVal = 50, glassMode = 1,
     -- Skill Auto Fly
     SkillKeys = {
         [Enum.KeyCode.Z] = true,
@@ -156,6 +156,9 @@ pcall(function()
                     if d.aclk ~= nil then cfg.autoClickM1 = (d.aclk == true) end
                     if d.ahn ~= nil then cfg.autoHitNear = (d.ahn == true) end
                     if tonumber(d.nhr) then cfg.nearPlrRange = math.clamp(math.floor(tonumber(d.nhr)), 2, 50) end
+                    if d.aken ~= nil then cfg.autoKen = (d.aken == true) end
+                    if d.abuso ~= nil then cfg.autoBuso = (d.abuso == true) end
+                    if d.ar23 ~= nil then cfg.autoRaceV2V3 = (d.ar23 == true) end
                     if d.ffly ~= nil then cfg.freeFly = (d.ffly == true) end
                     if tonumber(d.ffsp) then cfg.freeFlySpeed = math.clamp(math.floor(tonumber(d.ffsp)), 20, 300) end
                     if d.swk ~= nil then cfg.speedWalk = (d.swk == true) end
@@ -230,7 +233,7 @@ local function saveAll()
             writefile(SAVE_FILE, HttpService:JSONEncode({
                 o = cfg.ord, d = cfg.dis, w = cfg.wh, pg = cfg.ping, br = cfg.beliRaw, fr = cfg.fRaw, tb = cfg.tgBeli, tf = cfg.tgF,
                 mb = cfg.mBeli, mf = cfg.mF, mc = cfg.mCDK, mv = cfg.mV4, sb = cfg.sentBeli, sf = cfg.sentF, sc = cfg.sentCDK, sv = cfg.sentV4,
-                ts = cfg.startTs, cl = cfg.closed, fl = cfg.fixLag, esp = cfg.espOn, aim = cfg.aimBody, saf = cfg.skillAutoFly, apvp = cfg.autoPvp, aclk = cfg.autoClickM1, ahn = cfg.autoHitNear, nhr = cfg.nearPlrRange, ffly = cfg.freeFly, ffsp = cfg.freeFlySpeed, swk = cfg.speedWalk, wsv = cfg.walkSpeedVal, hjp = cfg.highJump, jvv = cfg.jumpVal, av4 = cfg.autoV4, abv4 = cfg.autoBuyV4, atr = cfg.autoTrial, atvr = cfg.autoTrainV4Rage, av3f = cfg.autoV3Follow, v3fn = cfg.v3FollowName, v4at = cfg.v4AutoTrain, v4isl = cfg.v4TrainIsland, ff = cfg.flyFollow, sl = cfg.showLogo, arf = cfg.autoRandomFruit, asf = cfg.autoStoreFruit, ae = cfg.autoExec, aeu = cfg.autoExecUrl, mbf = cfg.meleeBackFarm, ktp = cfg.killTrialPlr, kus = cfg.killUseSkill, ach = cfg.autoChest, csr = cfg.chestStopRare, chh = cfg.chestAutoHop, chl = cfg.chestHopLimit, chm = cfg.chestHopMode, fsp = cfg.flySpeed, fms = cfg.farmMastery, mhp = cfg.masteryHpPct, mt = cfg.masteryTarget, muf = cfg.masteryUseF, gm = cfg.glassMode,
+                ts = cfg.startTs, cl = cfg.closed, fl = cfg.fixLag, esp = cfg.espOn, aim = cfg.aimBody, saf = cfg.skillAutoFly, apvp = cfg.autoPvp, aclk = cfg.autoClickM1, ahn = cfg.autoHitNear, nhr = cfg.nearPlrRange, aken = cfg.autoKen, abuso = cfg.autoBuso, ar23 = cfg.autoRaceV2V3, ffly = cfg.freeFly, ffsp = cfg.freeFlySpeed, swk = cfg.speedWalk, wsv = cfg.walkSpeedVal, hjp = cfg.highJump, jvv = cfg.jumpVal, av4 = cfg.autoV4, abv4 = cfg.autoBuyV4, atr = cfg.autoTrial, atvr = cfg.autoTrainV4Rage, av3f = cfg.autoV3Follow, v3fn = cfg.v3FollowName, v4at = cfg.v4AutoTrain, v4isl = cfg.v4TrainIsland, ff = cfg.flyFollow, sl = cfg.showLogo, arf = cfg.autoRandomFruit, asf = cfg.autoStoreFruit, ae = cfg.autoExec, aeu = cfg.autoExecUrl, mbf = cfg.meleeBackFarm, ktp = cfg.killTrialPlr, kus = cfg.killUseSkill, ach = cfg.autoChest, csr = cfg.chestStopRare, chh = cfg.chestAutoHop, chl = cfg.chestHopLimit, chm = cfg.chestHopMode, fsp = cfg.flySpeed, fms = cfg.farmMastery, mhp = cfg.masteryHpPct, mt = cfg.masteryTarget, muf = cfg.masteryUseF, gm = cfg.glassMode,
                 fo = cfg.farmOn, fi = cfg.farmIsland, aq = cfg.autoQuest, gmb = cfg.gatherMobs, aball = cfg.autoBossAll, stf = cfg.stackFarm, sdk = cfg.stackDoughKing, sri = cfg.stackRipIndra, sel = cfg.stackElite, fh = cfg.farmHeight, wt = cfg.weaponType, ar = cfg.autoRaid, ran = cfg.raidAutoNext, raw = cfg.raidAutoAwaken, atm = cfg.autoTeam, scv = cfg.uiScale, v9 = true
             }))
         end
@@ -5714,6 +5717,287 @@ function nearHit.cleanup()
     end
 end
 
+-- ================= AUTO BAT HAKI QUAN SAT (KEN) & HAKI VU TRANG (BUSO) =================
+local autoHaki = {
+    loopThread = nil,
+    charConn = nil,
+    lastKen = 0,
+    lastBuso = 0
+}
+
+function autoHaki.enableKen(force)
+    if not cfg.autoKen then return end
+    local now = os.clock()
+    if (not force) and (now - autoHaki.lastKen < 1.8) then return end
+
+    local ch = LP.Character
+    local hum = ch and ch:FindFirstChildOfClass("Humanoid")
+    if not ch or not hum or hum.Health <= 0 then return end
+
+    autoHaki.lastKen = now
+    pcall(function()
+        local rem = ReplicatedStorage:FindFirstChild("Remotes")
+        local commE = rem and rem:FindFirstChild("CommE")
+        if commE then
+            commE:FireServer("Ken", true)
+        end
+    end)
+end
+
+function autoHaki.enableBuso(force)
+    if not cfg.autoBuso then return end
+    local now = os.clock()
+    if (not force) and (now - autoHaki.lastBuso < 1.8) then return end
+
+    local ch = LP.Character
+    local hum = ch and ch:FindFirstChildOfClass("Humanoid")
+    if not ch or not hum or hum.Health <= 0 then return end
+    if ch:FindFirstChild("HasBuso") then return end
+
+    autoHaki.lastBuso = now
+    local comm = getCommF()
+    if comm then
+        pcall(function() comm:InvokeServer("Buso") end)
+    end
+end
+
+function autoHaki.init()
+    if autoHaki.charConn then
+        pcall(function() autoHaki.charConn:Disconnect() end)
+        autoHaki.charConn = nil
+    end
+    autoHaki.charConn = LP.CharacterAdded:Connect(function()
+        task.delay(1.0, function()
+            if cfg.autoBuso then autoHaki.enableBuso(true) end
+            if cfg.autoKen then autoHaki.enableKen(true) end
+        end)
+    end)
+
+    if autoHaki.loopThread then return end
+    autoHaki.loopThread = task.spawn(function()
+        while gui and gui.Parent do
+            if cfg.autoBuso then autoHaki.enableBuso(false) end
+            if cfg.autoKen then autoHaki.enableKen(false) end
+            task.wait((cfg.autoBuso or cfg.autoKen) and 1.2 or 0.8)
+        end
+    end)
+end
+
+function autoHaki.cleanup()
+    cfg.autoKen = false
+    cfg.autoBuso = false
+    if autoHaki.loopThread then
+        pcall(task.cancel, autoHaki.loopThread)
+        autoHaki.loopThread = nil
+    end
+    if autoHaki.charConn then
+        pcall(function() autoHaki.charConn:Disconnect() end)
+        autoHaki.charConn = nil
+    end
+end
+
+-- ================= AUTO UP TOC V2 -> V3 =================
+local upRace = {
+    busy = false,
+    cancel = false,
+    status = "San sang",
+    lastAutoTry = 0,
+    loopThread = nil,
+    noclipConn = nil,
+    holdConn = nil,
+    desiredPos = nil,
+    npcPos = {
+        [2] = Vector3.new(1816, 37, 862),      -- Sea 2: Alchemist (Kingdom of Rose)
+        [3] = Vector3.new(-11682, 332, -8856)  -- Sea 3: Arowe / Alchemist area
+    }
+}
+
+function upRace.getNpcPos()
+    for _, parent in ipairs({ workspace:FindFirstChild("NPCs"), ReplicatedStorage:FindFirstChild("NPCs") }) do
+        if parent then
+            for _, npc in ipairs(parent:GetChildren()) do
+                local low = string.lower(npc.Name)
+                if string.find(low, "alchemist", 1, true) then
+                    local hrp = npc:FindFirstChild("HumanoidRootPart") or npc:FindFirstChild("Head")
+                    if hrp then return hrp.Position + Vector3.new(0, 3, 0), true end
+                    local okP, cf = pcall(function() return npc:GetPivot() end)
+                    if okP and cf then return cf.Position + Vector3.new(0, 3, 0), true end
+                end
+            end
+        end
+    end
+    local sea = getCurrentSea()
+    if upRace.npcPos[sea] then
+        return upRace.npcPos[sea] + Vector3.new(0, 3, 0), false
+    end
+    return nil, false
+end
+
+function upRace.clearPhysics()
+    upRace.desiredPos = nil
+    if upRace.noclipConn then pcall(function() upRace.noclipConn:Disconnect() end); upRace.noclipConn = nil end
+    if upRace.holdConn then pcall(function() upRace.holdConn:Disconnect() end); upRace.holdConn = nil end
+    local ch = LP.Character
+    if ch then
+        local root = ch:FindFirstChild("HumanoidRootPart")
+        if root then
+            local oldBv = root:FindFirstChild("CS_RaceBV")
+            if oldBv then pcall(function() oldBv:Destroy() end) end
+        end
+        if (not farm.isLoopActive()) and (not cfg.autoChest) and (not flyPlr.active) and (not trial.isAnyActive()) and (not fruit.busy) and (not melee.busy) then
+            restoreHumanoidStates(ch)
+            restorePassedWalls(true)
+        end
+    end
+end
+
+function upRace.setPhysics(on)
+    if on and not upRace.noclipConn then
+        upRace.noclipConn = RunService.Stepped:Connect(function()
+            if not upRace.busy then return end
+            applyFullCharNoclip(LP.Character)
+        end)
+    elseif (not on) and upRace.noclipConn then
+        upRace.clearPhysics()
+        return
+    end
+    if on and not upRace.holdConn then
+        upRace.holdConn = RunService.Heartbeat:Connect(function(dt)
+            if not upRace.busy then return end
+            local tgtPos = upRace.desiredPos; if not tgtPos then return end
+            local ch = LP.Character; local root = ch and ch:FindFirstChild("HumanoidRootPart")
+            local hum = ch and ch:FindFirstChildOfClass("Humanoid")
+            if not root or not hum or hum.Health <= 0 then return end
+            applyFullCharNoclip(ch)
+            smoothFlyStep(ch, root, hum, tgtPos, dt, "CS_RaceBV", 275)
+        end)
+    elseif (not on) and upRace.holdConn then
+        upRace.clearPhysics()
+    end
+end
+
+function upRace.runStep(manual, onUpd)
+    if upRace.busy then
+        if manual then
+            upRace.cancel = true
+            upRace.status = "Dang huy..."
+            if onUpd then pcall(onUpd) end
+        end
+        return false
+    end
+
+    local sea = getCurrentSea()
+    if sea == 1 then
+        if manual then note("Up V2-V3", "Can qua Sea 2 hoac Sea 3 de Up Toc V2 / V3!") end
+        return false
+    end
+
+    local comm = getCommF()
+    if not comm then
+        if manual then note("Up V2-V3", "Khong tim thay Remote game!") end
+        return false
+    end
+
+    upRace.busy = true
+    upRace.cancel = false
+    upRace.status = "Dang kiem tra V2/V3..."
+    if onUpd then pcall(onUpd) end
+
+    task.spawn(function()
+        pcall(function()
+            -- Thu V2 (Alchemist: Check -> Buy)
+            local ok2, res2 = pcall(function() return comm:InvokeServer("Alchemist", "1") end)
+            if ok2 then
+                pcall(function() comm:InvokeServer("Alchemist", "2") end)
+                task.wait(0.25)
+                pcall(function() comm:InvokeServer("Alchemist", "3") end)
+            end
+
+            -- Neu chua du gan NPC Alchemist hoac can bay toi NPC
+            local pos, isLive = upRace.getNpcPos()
+            local ch = LP.Character
+            local root = ch and ch:FindFirstChild("HumanoidRootPart")
+            if pos and root and (root.Position - pos).Magnitude > 22 then
+                upRace.setPhysics(true)
+                local t0 = os.clock()
+                while (not gui or gui.Parent) and upRace.busy and (not upRace.cancel) and (os.clock() - t0 < 45) do
+                    local c2 = LP.Character
+                    local r2 = c2 and c2:FindFirstChild("HumanoidRootPart")
+                    local h2 = c2 and c2:FindFirstChildOfClass("Humanoid")
+                    if c2 and r2 and h2 and h2.Health > 0 then
+                        local p2 = upRace.getNpcPos() or pos
+                        upRace.desiredPos = p2
+                        local d = (r2.Position - p2).Magnitude
+                        upRace.status = "Bay Alchemist (" .. tostring(math.floor(d)) .. "m)"
+                        if d <= 14 then break end
+                    end
+                    task.wait(0.1)
+                end
+                upRace.clearPhysics()
+            end
+
+            if not upRace.cancel then
+                -- Thu nang V2
+                pcall(function() comm:InvokeServer("Alchemist", "1") end)
+                task.wait(0.15)
+                pcall(function() comm:InvokeServer("Alchemist", "2") end)
+                task.wait(0.15)
+                pcall(function() comm:InvokeServer("Alchemist", "3") end)
+                task.wait(0.2)
+
+                -- Thu nang V3 (Check -> Buy)
+                local ok3, res3 = pcall(function() return comm:InvokeServer("Wenlocktoad", "Check") end)
+                task.wait(0.15)
+                local ok3b, res3b = pcall(function() return comm:InvokeServer("Wenlocktoad", "Buy") end)
+
+                local msg = ""
+                if type(res3b) == "string" and res3b ~= "" then
+                    msg = res3b
+                elseif type(res3) == "string" and res3 ~= "" then
+                    msg = res3
+                elseif type(res2) == "string" and res2 ~= "" then
+                    msg = res2
+                else
+                    msg = "Da gui yeu cau Up V2 / V3!"
+                end
+                upRace.status = "V2-V3: " .. string.sub(msg, 1, 26)
+                if manual then note("Up Toc V2-V3", msg) end
+            else
+                upRace.status = "Da huy"
+            end
+        end)
+
+        upRace.clearPhysics()
+        upRace.busy = false
+        upRace.cancel = false
+        if onUpd then pcall(onUpd) end
+    end)
+    return true
+end
+
+function upRace.init()
+    if upRace.loopThread then return end
+    upRace.loopThread = task.spawn(function()
+        while gui and gui.Parent do
+            if cfg.autoRaceV2V3 and (not upRace.busy) and (os.clock() - upRace.lastAutoTry >= 18) then
+                upRace.lastAutoTry = os.clock()
+                upRace.runStep(false, nil)
+            end
+            task.wait(1.5)
+        end
+    end)
+end
+
+function upRace.cleanup()
+    cfg.autoRaceV2V3 = false
+    upRace.cancel = true
+    upRace.clearPhysics()
+    if upRace.loopThread then
+        pcall(task.cancel, upRace.loopThread)
+        upRace.loopThread = nil
+    end
+end
+
 -- ================= BAY TU DO (FREE FLY - HO TRO PC & MOBILE) =================
 local freeFly = {
     conn = nil,
@@ -6480,6 +6764,8 @@ do
     ui.cNHRange, ui.sNHRange = mkMiniSeg(nhCard, 1, -92, 0, 52, 12, tostring(cfg.nearPlrRange) .. "m")
     ui.cNHUp, ui.sNHUp       = mkMiniSeg(nhCard, 1, -36, 0, 28, 12, "+")
 end
+ui.tgAutoKen  = mkToggleCard(pgPvP, "Auto Bat Haki Quan Sat (Ken)", "Tu dong bat & duy tri Haki Quan Sat lien tuc (ke ca sau khi hoi sinh)")
+ui.tgAutoBuso = mkToggleCard(pgPvP, "Auto Bat Haki Vu Trang (Buso)", "Tu dong bat Haki Vu Trang khi chua bat hoac sau khi hoi sinh")
 
 mkSection(pgPvP, "Di Chuyen (Chay Nhanh & Nhay Cao)")
 local function mkMiniValBox(parent, xs, xo, ws, wo, y, txt)
@@ -6602,6 +6888,9 @@ ui.actGoTemple   = mkActionCard(pgRace, "Bay Dinh Cay Dai Thu (Tu Noi)", "Bay le
 ui.actV4Now      = mkActionCard(pgRace, "Bat Toc V4 Ngay", "Gui lenh kich hoat Awakening / phim Y thu cong", "Bat >")
 ui.actBuyNow   = mkActionCard(pgRace, "Mua Gear V4 Ngay", "Goi UpgradeRace -> Buy ngay lap tuc", "Mua >")
 ui.actV4Wh     = mkActionCard(pgRace, "Gui Bao Cao V4 -> Webhook", "Gui so Gear thieu & so Trial con lai len Discord", "Gui >")
+mkSection(pgRace, "Up Toc V2 -> V3 (Sea 2 / Sea 3)")
+ui.tgUpV2V3    = mkToggleCard(pgRace, "Auto Up Toc V2 -> V3", "Tu dong kiem tra & nang cap Toc V2 / V3 theo chu ky")
+ui.actUpV2V3   = mkActionCard(pgRace, "Up Toc V2 -> V3 Ngay", "Bay Alchemist (neu can) & goi nang cap V2 / V3 ngay lap tuc", "Up >")
 
 -- === TAB 8: WEBHOOK & PING ===
 mkSection(pgWebhook, "Cau hinh Discord Webhook")
@@ -6882,6 +7171,16 @@ local function syncUI()
             or "Co nguoi khac lai gan trong tam (mac dinh 10 studs ~ 2m) tu dong danh ngay"
     end
     if ui.cNHRange then ui.cNHRange.Text = tostring(cfg.nearPlrRange) .. "m" end
+    if ui.tgAutoKen then ui.tgAutoKen:set(cfg.autoKen) end
+    if ui.tgAutoBuso then ui.tgAutoBuso:set(cfg.autoBuso) end
+    if ui.tgUpV2V3 then
+        ui.tgUpV2V3:set(cfg.autoRaceV2V3)
+        ui.tgUpV2V3.subLbl.Text = cfg.autoRaceV2V3 and upRace.status or "Tu dong kiem tra & nang cap Toc V2 / V3 theo chu ky"
+    end
+    if ui.actUpV2V3 then
+        ui.actUpV2V3.btn.Text = upRace.busy and "Huy" or "Up >"
+        ui.actUpV2V3.subLbl.Text = upRace.busy and upRace.status or "Bay Alchemist (neu can) & goi nang cap V2 / V3 ngay lap tuc"
+    end
     if ui.tgSpeedWalk then
         ui.tgSpeedWalk:set(cfg.speedWalk)
         ui.tgSpeedWalk.subLbl.Text = cfg.speedWalk and ("WalkSpeed: " .. movement.fmtVal(cfg.walkSpeedVal)) or "Ap dung toc do chay WalkSpeed tuy chinh (16 - 150)"
@@ -7138,7 +7437,7 @@ local fpsConn = RunService.RenderStepped:Connect(function(dt)
 end)
 gui.AncestryChanged:Connect(function(_, p)
     if not p then
-        farm.stopAllFarmModes(); cfg.aimBody = false; setAimBodyLoop(false); stopFlyToPlayer(true); trial.stopAllModes(); setTrialPhysics(false); cfg.autoV3Follow = false; v3Sync.disconnectAll(); cfg.skillAutoFly = false; skillFly.cleanup(); freeFly.cleanup(); autoPvp.cleanup(); autoClick.cleanup(); nearHit.cleanup(); cfg.speedWalk = false; cfg.highJump = false; movement.cleanup(); fruit.busy = false; fruit.cancel = true; fruit.clearPhysics(); melee.busy = false; melee.cancel = true; melee.clearPhysics(); cfg.autoChest = false; chest.setPhysics(false); cfg.autoRaid = false; raid.setPhysics(false)
+        farm.stopAllFarmModes(); cfg.aimBody = false; setAimBodyLoop(false); stopFlyToPlayer(true); trial.stopAllModes(); setTrialPhysics(false); cfg.autoV3Follow = false; v3Sync.disconnectAll(); cfg.skillAutoFly = false; skillFly.cleanup(); freeFly.cleanup(); autoPvp.cleanup(); autoClick.cleanup(); nearHit.cleanup(); autoHaki.cleanup(); upRace.cleanup(); cfg.speedWalk = false; cfg.highJump = false; movement.cleanup(); fruit.busy = false; fruit.cancel = true; fruit.clearPhysics(); melee.busy = false; melee.cancel = true; melee.clearPhysics(); cfg.autoChest = false; chest.setPhysics(false); cfg.autoRaid = false; raid.setPhysics(false)
         if not cfg.render3D then pcall(function() RunService:Set3dRenderingEnabled(true) end) end
         if fpsConn then pcall(function() fpsConn:Disconnect() end) end
         if plrLeaveConn then pcall(function() plrLeaveConn:Disconnect() end) end
@@ -7224,6 +7523,9 @@ local function refresh()
     if cfg.autoPvp then table.insert(extraParts, "AutoPvP") end
     if cfg.autoClickM1 then table.insert(extraParts, "AutoClick") end
     if cfg.autoHitNear then table.insert(extraParts, (nearHit.lastTarget ~= "" and ("Hit:" .. nearHit.lastTarget) or ("NearHit:" .. tostring(cfg.nearPlrRange) .. "m"))) end
+    if cfg.autoKen then table.insert(extraParts, "Ken") end
+    if cfg.autoBuso then table.insert(extraParts, "Buso") end
+    if cfg.autoRaceV2V3 or upRace.busy then table.insert(extraParts, "V2-V3") end
     if cfg.mCDK then table.insert(extraParts, buildCdkText()) end
     if cfg.mV4 or cfg.autoBuyV4 or cfg.autoTrial or trial.trainOnlyMode then table.insert(extraParts, buildV4Text()) end
     if cfg.espOn then table.insert(extraParts, "ESP:" .. tostring(esp.count)) end
@@ -7683,6 +7985,22 @@ end)
 ui.cNHDown.MouseButton1Click:Connect(function() setNearHitRange((tonumber(cfg.nearPlrRange) or 10) - 2) end)
 ui.cNHUp.MouseButton1Click:Connect(function() setNearHitRange((tonumber(cfg.nearPlrRange) or 10) + 2) end)
 ui.cNHRange.MouseButton1Click:Connect(function() setNearHitRange(10) end)
+ui.tgAutoKen.hit.MouseButton1Click:Connect(function()
+    cfg.autoKen = not cfg.autoKen
+    if cfg.autoKen then task.spawn(function() autoHaki.enableKen(true) end) end
+    syncUI(); saveAll()
+    note(cfg.autoKen and "Auto Haki Quan Sat: ON" or "Auto Haki Quan Sat: OFF",
+        cfg.autoKen and "Se tu dong bat & duy tri Haki Quan Sat!" or "Da tat Auto Haki Quan Sat.")
+    refresh()
+end)
+ui.tgAutoBuso.hit.MouseButton1Click:Connect(function()
+    cfg.autoBuso = not cfg.autoBuso
+    if cfg.autoBuso then task.spawn(function() autoHaki.enableBuso(true) end) end
+    syncUI(); saveAll()
+    note(cfg.autoBuso and "Auto Haki Vu Trang: ON" or "Auto Haki Vu Trang: OFF",
+        cfg.autoBuso and "Se tu dong bat Haki Vu Trang!" or "Da tat Auto Haki Vu Trang.")
+    refresh()
+end)
 local function setWalkSpeedVal(raw, fromBox)
     local num = tonumber(raw)
     if not num then
@@ -7979,6 +8297,20 @@ ui.actBuyNow.btn.MouseButton1Click:Connect(function()
         syncUI(); refresh(); ui.actBuyNow.btn.Text = "Mua >"; note(okB and "Mua Gear OK" or "Mua Gear", msgB)
     end)
 end)
+ui.tgUpV2V3.hit.MouseButton1Click:Connect(function()
+    cfg.autoRaceV2V3 = not cfg.autoRaceV2V3
+    upRace.lastAutoTry = 0
+    if cfg.autoRaceV2V3 then upRace.runStep(false, function() syncUI(); refresh() end) end
+    syncUI(); saveAll()
+    note(cfg.autoRaceV2V3 and "Auto Up V2-V3: ON" or "Auto Up V2-V3: OFF",
+        cfg.autoRaceV2V3 and "Se tu dong thu Up Toc V2 / V3!" or "Da tat Auto Up V2-V3.")
+    refresh()
+end)
+local function triggerUpV2V3Now()
+    upRace.runStep(true, function() syncUI(); refresh() end)
+end
+ui.actUpV2V3.btn.MouseButton1Click:Connect(triggerUpV2V3Now)
+ui.actUpV2V3.hit.MouseButton1Click:Connect(triggerUpV2V3Now)
 ui.actV4Wh.btn.MouseButton1Click:Connect(function()
     local w = trim(ui.wBox.Text ~= "" and ui.wBox.Text or cfg.wh); local pg = trim(ui.pBox.Text ~= "" and ui.pBox.Text or cfg.ping)
     ui.actV4Wh.btn.Text = "..."
@@ -8054,11 +8386,11 @@ ui.pClose.MouseButton1Click:Connect(function()
     if cfg.ord ~= "" or cfg.dis ~= "" or cfg.tgBeli > 0 or cfg.tgF > 0 or cfg.mCDK or cfg.mV4 or cfg.espOn or farm.isLoopActive() or cfg.autoChest or cfg.aimBody or cfg.speedWalk or cfg.highJump or cfg.autoV4 or cfg.autoV3Follow or cfg.autoBuyV4 or trial.isAnyActive() or flyPlr.active or fruit.busy or melee.busy then
         pop.Visible = false; bar.Visible = true; refresh()
     else
-        cfg.closed = true; farm.stopAllFarmModes(); cfg.autoChest = false; chest.setPhysics(false); cfg.autoRaid = false; raid.setPhysics(false); cfg.aimBody = false; setAimBodyLoop(false); cfg.skillAutoFly = false; skillFly.cleanup(); freeFly.cleanup(); autoPvp.cleanup(); autoClick.cleanup(); nearHit.cleanup(); cfg.speedWalk = false; cfg.highJump = false; movement.cleanup(); stopFlyToPlayer(true); trial.stopAllModes(); setTrialPhysics(false); fruit.busy = false; fruit.cancel = true; fruit.clearPhysics(); melee.busy = false; melee.cancel = true; melee.clearPhysics(); saveAll(); gui:Destroy()
+        cfg.closed = true; farm.stopAllFarmModes(); cfg.autoChest = false; chest.setPhysics(false); cfg.autoRaid = false; raid.setPhysics(false); cfg.aimBody = false; setAimBodyLoop(false); cfg.skillAutoFly = false; skillFly.cleanup(); freeFly.cleanup(); autoPvp.cleanup(); autoClick.cleanup(); nearHit.cleanup(); autoHaki.cleanup(); upRace.cleanup(); cfg.speedWalk = false; cfg.highJump = false; movement.cleanup(); stopFlyToPlayer(true); trial.stopAllModes(); setTrialPhysics(false); fruit.busy = false; fruit.cancel = true; fruit.clearPhysics(); melee.busy = false; melee.cancel = true; melee.clearPhysics(); saveAll(); gui:Destroy()
     end
 end)
 ui.xBtn.MouseButton1Click:Connect(function()
-    cfg.closed = true; farm.stopAllFarmModes(); cfg.aimBody = false; setAimBodyLoop(false); cfg.skillAutoFly = false; skillFly.cleanup(); freeFly.cleanup(); autoPvp.cleanup(); autoClick.cleanup(); nearHit.cleanup(); cfg.speedWalk = false; cfg.highJump = false; movement.cleanup(); stopFlyToPlayer(true); trial.stopAllModes(); setTrialPhysics(false); fruit.busy = false; fruit.cancel = true; fruit.clearPhysics(); melee.busy = false; melee.cancel = true; melee.clearPhysics(); cfg.autoChest = false; chest.setPhysics(false); cfg.autoRaid = false; raid.setPhysics(false)
+    cfg.closed = true; farm.stopAllFarmModes(); cfg.aimBody = false; setAimBodyLoop(false); cfg.skillAutoFly = false; skillFly.cleanup(); freeFly.cleanup(); autoPvp.cleanup(); autoClick.cleanup(); nearHit.cleanup(); autoHaki.cleanup(); upRace.cleanup(); cfg.speedWalk = false; cfg.highJump = false; movement.cleanup(); stopFlyToPlayer(true); trial.stopAllModes(); setTrialPhysics(false); fruit.busy = false; fruit.cancel = true; fruit.clearPhysics(); melee.busy = false; melee.cancel = true; melee.clearPhysics(); cfg.autoChest = false; chest.setPhysics(false); cfg.autoRaid = false; raid.setPhysics(false)
     if not cfg.render3D then pcall(function() RunService:Set3dRenderingEnabled(true) end) end
     saveAll(); gui:Destroy()
 end)
@@ -8075,6 +8407,8 @@ freeFly.init()
 autoPvp.init()
 autoClick.init()
 nearHit.init()
+autoHaki.init()
+upRace.init()
 if cfg.speedWalk then movement.applyWalkSpeed() end
 if cfg.highJump then movement.applyHighJump() end
 
