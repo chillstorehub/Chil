@@ -92,7 +92,7 @@ local cfg = {
     ord = "", dis = "", wh = "", ping = "", beliRaw = "", fRaw = "", tgBeli = 0, tgF = 0,
     mBeli = true, mF = false, mCDK = false, mV4 = false,
     sentBeli = false, sentF = false, sentCDK = false, sentV4 = false,
-    startTs = os.time(), closed = false, fixLag = true, espOn = false, espBox = false, espHp = false, lang = "vi", aimBody = false, aimFovOn = true, aimFovRadius = 180, aimTeamCheck = true, aimWallCheck = false, aimTargetLock = false, aimMode = "center", skillAutoFly = false, autoPvp = false, autoClickM1 = false, macroSkill = false, macroFruit = true, macroSword = true, macroMelee = true, macroUseF = false, macroDelayMs = 220, weaponSwitchBar = false, skillCooldownHud = false, autoHitNear = false, nearPlrRange = 10, autoKen = false, autoBuso = false, autoRaceV2V3 = false, autoFlowerV2 = false, autoQuestV3 = false, autoTushita = false, autoYama = false, autoCDK = false, autoCyborg = false, cyborgFarmLaw = false, autoSeaBeast = false, sbUseF = false, boatName = "Guardian", autoSail = false, sailSpeed = 160, autoMaterial = false, matIdx = 1, autoGod = false, autoDragonTalon = false, autoEClaw = false, autoTyrant = false, autoTerrorShark = false, autoPrehistoric = false, autoFarm39Q = false, farm39QDone = 0, freeFly = false, freeFlySpeed = 80, speedWalk = false, walkSpeedVal = 16, highJump = false, jumpVal = 50, moveCtrlOn = false, jumpCtrlOn = false, dashCtrlOn = false, dashPower = 85, moveSpeedBoost = false, dodgeAssistOn = false, dodgeRange = 24, glassMode = 1,
+    startTs = os.time(), closed = false, fixLag = true, espOn = false, espBox = false, espHp = false, lang = "vi", aimBody = false, aimFovOn = true, aimFovRadius = 180, aimTeamCheck = true, aimWallCheck = false, aimTargetLock = false, aimMode = "center", skillAutoFly = false, autoPvp = false, autoClickM1 = false, macroSkill = false, macroFruit = true, macroSword = true, macroMelee = true, macroUseF = false, macroDelayMs = 220, weaponSwitchBar = false, skillCooldownHud = false, autoHitNear = false, nearPlrRange = 10, autoKen = false, autoBuso = false, autoRaceV2V3 = false, autoFlowerV2 = false, autoQuestV3 = false, autoTushita = false, autoYama = false, autoCDK = false, autoCyborg = false, cyborgFarmLaw = false, autoSeaBeast = false, sbUseF = false, boatName = "Guardian", autoSail = false, sailSpeed = 160, autoMaterial = false, matIdx = 1, autoGod = false, autoDragonTalon = false, autoEClaw = false, autoTyrant = false, autoTerrorShark = false, autoPrehistoric = false, autoDracoV4 = false, autoDracoV13 = false, autoFarm39Q = false, farm39QDone = 0, freeFly = false, freeFlySpeed = 80, speedWalk = false, walkSpeedVal = 16, highJump = false, jumpVal = 50, moveCtrlOn = false, jumpCtrlOn = false, dashCtrlOn = false, dashPower = 85, moveSpeedBoost = false, dodgeAssistOn = false, dodgeRange = 24, glassMode = 1,
     -- Skill Auto Fly
     SkillKeys = {
         [Enum.KeyCode.Z] = true,
@@ -199,6 +199,8 @@ pcall(function()
                     if d.atyr ~= nil then cfg.autoTyrant = (d.atyr == true) end
                     if d.ats ~= nil then cfg.autoTerrorShark = (d.ats == true) end
                     if d.apre ~= nil then cfg.autoPrehistoric = (d.apre == true) end
+                    if d.adv4 ~= nil then cfg.autoDracoV4 = (d.adv4 == true) end
+                    if d.adv13 ~= nil then cfg.autoDracoV13 = (d.adv13 == true) end
                     if d.af39q ~= nil then cfg.autoFarm39Q = (d.af39q == true) end
                     if tonumber(d.f39qd) then cfg.farm39QDone = math.clamp(math.floor(tonumber(d.f39qd)), 0, 39) end
                     if d.ffly ~= nil then cfg.freeFly = (d.ffly == true) end
@@ -287,7 +289,7 @@ local function saveAll()
             writefile(SAVE_FILE, HttpService:JSONEncode({
                 o = cfg.ord, d = cfg.dis, w = cfg.wh, pg = cfg.ping, br = cfg.beliRaw, fr = cfg.fRaw, tb = cfg.tgBeli, tf = cfg.tgF,
                 mb = cfg.mBeli, mf = cfg.mF, mc = cfg.mCDK, mv = cfg.mV4, sb = cfg.sentBeli, sf = cfg.sentF, sc = cfg.sentCDK, sv = cfg.sentV4,
-                ts = cfg.startTs, cl = cfg.closed, fl = cfg.fixLag, esp = cfg.espOn, espb = cfg.espBox, esph = cfg.espHp, lng = cfg.lang, aim = cfg.aimBody, afov = cfg.aimFovOn, afovr = cfg.aimFovRadius, atc = cfg.aimTeamCheck, awc = cfg.aimWallCheck, atlk = cfg.aimTargetLock, amod = cfg.aimMode, saf = cfg.skillAutoFly, apvp = cfg.autoPvp, aclk = cfg.autoClickM1, macOn = cfg.macroSkill, macFr = cfg.macroFruit, macSw = cfg.macroSword, macMl = cfg.macroMelee, macF = cfg.macroUseF, macDl = cfg.macroDelayMs, wsb = cfg.weaponSwitchBar, scdh = cfg.skillCooldownHud, ahn = cfg.autoHitNear, nhr = cfg.nearPlrRange, aken = cfg.autoKen, abuso = cfg.autoBuso, ar23 = cfg.autoRaceV2V3, afv2 = cfg.autoFlowerV2, aqv3 = cfg.autoQuestV3, atush = cfg.autoTushita, ayama = cfg.autoYama, acdk = cfg.autoCDK, acyb = cfg.autoCyborg, cyblaw = cfg.cyborgFarmLaw, asb = cfg.autoSeaBeast, sbf = cfg.sbUseF, bnm = cfg.boatName, asail = cfg.autoSail, sspd = cfg.sailSpeed, amat = cfg.autoMaterial, midx = cfg.matIdx, agod = cfg.autoGod, adt = cfg.autoDragonTalon, aecl = cfg.autoEClaw, atyr = cfg.autoTyrant, ats = cfg.autoTerrorShark, apre = cfg.autoPrehistoric, af39q = cfg.autoFarm39Q, f39qd = cfg.farm39QDone, ffly = cfg.freeFly, ffsp = cfg.freeFlySpeed, swk = cfg.speedWalk, wsv = cfg.walkSpeedVal, hjp = cfg.highJump, jvv = cfg.jumpVal, mcon = cfg.moveCtrlOn, jcon = cfg.jumpCtrlOn, dcon = cfg.dashCtrlOn, dpwr = cfg.dashPower, msbst = cfg.moveSpeedBoost, dgst = cfg.dodgeAssistOn, dgrng = cfg.dodgeRange, av4 = cfg.autoV4, abv4 = cfg.autoBuyV4, atr = cfg.autoTrial, atvr = cfg.autoTrainV4Rage, av3f = cfg.autoV3Follow, v3fn = cfg.v3FollowName, v4at = cfg.v4AutoTrain, v4isl = cfg.v4TrainIsland, ff = cfg.flyFollow, sl = cfg.showLogo, arf = cfg.autoRandomFruit, asf = cfg.autoStoreFruit, ae = cfg.autoExec, aeu = cfg.autoExecUrl, mbf = cfg.meleeBackFarm, ktp = cfg.killTrialPlr, kus = cfg.killUseSkill, artr = cfg.autoResetTrial, ach = cfg.autoChest, csr = cfg.chestStopRare, chh = cfg.chestAutoHop, chl = cfg.chestHopLimit, chm = cfg.chestHopMode, fsp = cfg.flySpeed, fms = cfg.farmMastery, mhp = cfg.masteryHpPct, mt = cfg.masteryTarget, muf = cfg.masteryUseF, gm = cfg.glassMode,
+                ts = cfg.startTs, cl = cfg.closed, fl = cfg.fixLag, esp = cfg.espOn, espb = cfg.espBox, esph = cfg.espHp, lng = cfg.lang, aim = cfg.aimBody, afov = cfg.aimFovOn, afovr = cfg.aimFovRadius, atc = cfg.aimTeamCheck, awc = cfg.aimWallCheck, atlk = cfg.aimTargetLock, amod = cfg.aimMode, saf = cfg.skillAutoFly, apvp = cfg.autoPvp, aclk = cfg.autoClickM1, macOn = cfg.macroSkill, macFr = cfg.macroFruit, macSw = cfg.macroSword, macMl = cfg.macroMelee, macF = cfg.macroUseF, macDl = cfg.macroDelayMs, wsb = cfg.weaponSwitchBar, scdh = cfg.skillCooldownHud, ahn = cfg.autoHitNear, nhr = cfg.nearPlrRange, aken = cfg.autoKen, abuso = cfg.autoBuso, ar23 = cfg.autoRaceV2V3, afv2 = cfg.autoFlowerV2, aqv3 = cfg.autoQuestV3, atush = cfg.autoTushita, ayama = cfg.autoYama, acdk = cfg.autoCDK, acyb = cfg.autoCyborg, cyblaw = cfg.cyborgFarmLaw, asb = cfg.autoSeaBeast, sbf = cfg.sbUseF, bnm = cfg.boatName, asail = cfg.autoSail, sspd = cfg.sailSpeed, amat = cfg.autoMaterial, midx = cfg.matIdx, agod = cfg.autoGod, adt = cfg.autoDragonTalon, aecl = cfg.autoEClaw, atyr = cfg.autoTyrant, ats = cfg.autoTerrorShark, apre = cfg.autoPrehistoric, adv4 = cfg.autoDracoV4, adv13 = cfg.autoDracoV13, af39q = cfg.autoFarm39Q, f39qd = cfg.farm39QDone, ffly = cfg.freeFly, ffsp = cfg.freeFlySpeed, swk = cfg.speedWalk, wsv = cfg.walkSpeedVal, hjp = cfg.highJump, jvv = cfg.jumpVal, mcon = cfg.moveCtrlOn, jcon = cfg.jumpCtrlOn, dcon = cfg.dashCtrlOn, dpwr = cfg.dashPower, msbst = cfg.moveSpeedBoost, dgst = cfg.dodgeAssistOn, dgrng = cfg.dodgeRange, av4 = cfg.autoV4, abv4 = cfg.autoBuyV4, atr = cfg.autoTrial, atvr = cfg.autoTrainV4Rage, av3f = cfg.autoV3Follow, v3fn = cfg.v3FollowName, v4at = cfg.v4AutoTrain, v4isl = cfg.v4TrainIsland, ff = cfg.flyFollow, sl = cfg.showLogo, arf = cfg.autoRandomFruit, asf = cfg.autoStoreFruit, ae = cfg.autoExec, aeu = cfg.autoExecUrl, mbf = cfg.meleeBackFarm, ktp = cfg.killTrialPlr, kus = cfg.killUseSkill, artr = cfg.autoResetTrial, ach = cfg.autoChest, csr = cfg.chestStopRare, chh = cfg.chestAutoHop, chl = cfg.chestHopLimit, chm = cfg.chestHopMode, fsp = cfg.flySpeed, fms = cfg.farmMastery, mhp = cfg.masteryHpPct, mt = cfg.masteryTarget, muf = cfg.masteryUseF, gm = cfg.glassMode,
                 fo = cfg.farmOn, fi = cfg.farmIsland, aq = cfg.autoQuest, gmb = cfg.gatherMobs, aball = cfg.autoBossAll, stf = cfg.stackFarm, sdk = cfg.stackDoughKing, sri = cfg.stackRipIndra, sel = cfg.stackElite, fh = cfg.farmHeight, wt = cfg.weaponType, ar = cfg.autoRaid, ran = cfg.raidAutoNext, raw = cfg.raidAutoAwaken, rchip = cfg.raidChip, rabchip = cfg.autoBuyRaidChip, atm = cfg.autoTeam, ahfm = cfg.autoHopFM, hnfm = cfg.hopNearFM, scv = cfg.uiScale, v9 = true
             }))
         end
@@ -826,7 +828,7 @@ local function applyFullCharNoclip(ch)
 end
 
 -- Ham di chuyen muot AN TOAN (giu dang dung thang, KHONG bat PlatformStand gay loi/vi pham, toc do an toan)
-local function smoothFlyStep(ch, root, hum, tgtPos, dt, bvName, maxSpeed)
+local function smoothFlyStep(ch, root, hum, tgtPos, dt, bvName, maxSpeed, strictCap)
     local now = os.clock()
     if now - farm.lastHumSet > 0.5 then
         farm.lastHumSet = now
@@ -860,15 +862,17 @@ local function smoothFlyStep(ch, root, hum, tgtPos, dt, bvName, maxSpeed)
     end
 
     local dir = diff.Unit
-    if dist > 14 then
+    if dist > 14 and (not (strictCap and dist <= 50)) then
         passThroughWalls(ch, curPos, dir, dist)
     end
 
     -- Dung toc do bay tuy chinh (cfg.flySpeed) + giam toc muot khi gan dich (chong giat lui)
     local userSpd = math.clamp(tonumber(cfg.flySpeed) or 200, 60, 350)
-    local spd = userSpd
+    local spd = (strictCap and maxSpeed) and math.min(userSpd, maxSpeed) or userSpd
     if dist < 26 then
         spd = math.min(spd, math.clamp(dist * 4.2, 18, 110))
+    elseif strictCap and dist < 55 then
+        spd = math.min(spd, math.clamp(dist * 3.0, 50, 140))
     end
     local step = math.min(dist, spd * safeDt)
     local nextPos = curPos + dir * step
@@ -2229,6 +2233,7 @@ local trial = {
     lastTpTry = 0, tpWaitingUntil = 0, tpInProgress = false, tpAttempts = 0,
     didTrialObj = false, lastObjAt = 0,
     goingTemple = false, waitingManualTalk = false, manualNotified = false,
+    waitingAtDoor = false, skyInTrial = false, skyLastTouch = 0, skyFinishPos = nil,
     trainOnlyMode = false, allowLeaveTemple = false, lastLeaveTry = 0, leaveAttempts = 0,
     lastV4ScanAt = 0, v4ScanRunning = false, buyInProgress = false,
     trainPhase = "idle", trainList = {}, trainIdx = 1,
@@ -2264,6 +2269,10 @@ function trial.stopAllModes()
     trial.trainOnlyMode = false
     trial.waitingManualTalk = false
     trial.manualNotified = false
+    trial.waitingAtDoor = false
+    trial.skyInTrial = false
+    trial.skyLastTouch = 0
+    trial.skyFinishPos = nil
     trial.allowLeaveTemple = false
     trial.trainStartedInCycle = false
     trial.resetTrainState()
@@ -2311,6 +2320,9 @@ end
 
 local function clearTrialPhysics()
     trial.desiredPos = nil
+    trial.waitingAtDoor = false
+    trial.skyInTrial = false
+    trial.skyFinishPos = nil
     if trial.bv then pcall(function() trial.bv:Destroy() end); trial.bv = nil end
     local ch = LP.Character
     if ch then
@@ -2326,7 +2338,8 @@ local function setTrialPhysics(on)
         trial.noclipConn = RunService.Stepped:Connect(function()
             if not trial.isAnyActive() then return end
             -- Khi dang dung tren dinh Cay Dai Thu tu noi chuyen NPC -> KHONG noclip de khong roi xuyen tan cay!
-            if trial.waitingManualTalk or trial.tpInProgress or (os.clock() < trial.tpWaitingUntil) then return end
+            if trial.waitingManualTalk or trial.waitingAtDoor or trial.tpInProgress or (os.clock() < trial.tpWaitingUntil) then return end
+            if trial.skyInTrial and trial.skyFinishPos then return end
             applyFullCharNoclip(LP.Character)
         end)
     elseif (not on) and trial.noclipConn then
@@ -2337,7 +2350,7 @@ local function setTrialPhysics(on)
         trial.holdConn = RunService.Heartbeat:Connect(function(dt)
             if not trial.isAnyActive() then return end
             -- Khi dang dung tren Dinh Cay Dai Thu cho tu noi chuyen -> KHONG giu CFrame/BV de di chuyen tu do!
-            if trial.waitingManualTalk or trial.tpInProgress or (os.clock() < trial.tpWaitingUntil) then return end
+            if trial.waitingManualTalk or trial.waitingAtDoor or trial.tpInProgress or (os.clock() < trial.tpWaitingUntil) then return end
             local tgtPos = trial.desiredPos; if not tgtPos then return end
             local ch = LP.Character; local root = ch and ch:FindFirstChild("HumanoidRootPart")
             local hum = ch and ch:FindFirstChildOfClass("Humanoid")
@@ -2345,6 +2358,16 @@ local function setTrialPhysics(on)
             -- Chan loi keo nguoc tu Temple of Time (Y >= 10000) ve lai Dai Thu (Y < 5000), tru khi dang chu dong ra khoi Temple de train V4
             if (not trial.allowLeaveTemple) and root.Position.Y >= 10000 and tgtPos.Y < 5000 then
                 trial.desiredPos = nil
+                return
+            end
+            if trial.skyInTrial then
+                -- Trong phong SkyTrial (toc Angel): giam toc & tat xuyen tuong khi gan cua dich de khong bay xuyen ra ngoai
+                if (root.Position - tgtPos).Magnitude <= 55 then
+                    restorePassedWalls(true)
+                else
+                    applyFullCharNoclip(ch)
+                end
+                smoothFlyStep(ch, root, hum, tgtPos, dt, "CS_TrialBV", 175, true)
                 return
             end
             applyFullCharNoclip(ch)
@@ -2360,13 +2383,60 @@ local function setTrialPhysics(on)
     end
 end
 
-local function findTrialFinishPart(folderName)
+local function findTrialFinishPart(folderName, skipCeiling)
     local mp = workspace:FindFirstChild("Map")
     local tf = mp and mp:FindFirstChild(folderName)
     if not tf then return nil end
-    local fin = tf:FindFirstChild("FinishPart", true) or tf:FindFirstChild("Ceiling", true) or tf:FindFirstChild("Exit", true)
-    if fin and fin:IsA("BasePart") then return fin end
+    local subModel = tf:FindFirstChild("Model")
+    if subModel then
+        local direct = subModel:FindFirstChild("FinishPart")
+        if direct then
+            if direct:IsA("BasePart") then return direct end
+            if direct:IsA("Model") then
+                local p = direct.PrimaryPart or direct:FindFirstChildWhichIsA("BasePart", true)
+                if p then return p end
+            end
+        end
+    end
+    local names = skipCeiling and { "FinishPart", "Finish", "Exit" } or { "FinishPart", "Ceiling", "Exit", "Finish" }
+    for _, nm in ipairs(names) do
+        local obj = tf:FindFirstChild(nm, true)
+        if obj then
+            if obj:IsA("BasePart") then return obj end
+            if obj:IsA("Model") then
+                local p = obj.PrimaryPart or obj:FindFirstChildWhichIsA("BasePart", true)
+                if p then return p end
+            end
+        end
+    end
+    local tt = tf:FindFirstChildOfClass("TouchTransmitter", true)
+    if tt and tt.Parent and tt.Parent:IsA("BasePart") then
+        local lowN = string.lower(tt.Parent.Name)
+        if (not skipCeiling) or (not string.find(lowN, "ceiling", 1, true) and not string.find(lowN, "wall", 1, true) and not string.find(lowN, "barrier", 1, true)) then
+            return tt.Parent
+        end
+    end
     return nil
+end
+
+function trial.isTrialTimerVisible()
+    local pg = LP:FindFirstChild("PlayerGui")
+    local main = pg and pg:FindFirstChild("Main")
+    local tm = main and main:FindFirstChild("Timer")
+    if tm and tm:IsA("GuiObject") and tm.Visible then
+        return true
+    end
+    return false
+end
+
+function trial.isInTempleLobby(root)
+    if not root then return false end
+    local pos = root.Position
+    if (pos - TEMPLE_POS).Magnitude <= 420 then return true end
+    for _, dPos in pairs(RACE_DOORS) do
+        if (pos - dPos).Magnitude <= 140 then return true end
+    end
+    return false
 end
 
 local function triggerRaceV3Skill()
@@ -3258,6 +3328,9 @@ local function trialTick()
 
     -- Che do Kill Player doc lap (bat luc nao danh nguoi choi luc do, ke ca khi lam Trial tay)
     if cfg.killTrialNow and (not cfg.autoTrial) and (not trial.trainOnlyMode) and (not cfg.autoTrainV4Rage) then
+        trial.waitingAtDoor = false
+        trial.skyInTrial = false
+        trial.skyFinishPos = nil
         setTrialPhysics(true)
         local onlyT = (root.Position.Y >= 10000)
         local tPlr, tCh, tDist = trial.findKillTarget(root, onlyT)
@@ -3292,6 +3365,9 @@ local function trialTick()
     if cfg.autoTrainV4Rage then
         trial.waitingManualTalk = false
         trial.manualNotified = false
+        trial.waitingAtDoor = false
+        trial.skyInTrial = false
+        trial.skyFinishPos = nil
         setTrialPhysics(true)
         trial.runTrainStep(ch, root, hOff, lvNum or 1700, true)
         return
@@ -3337,6 +3413,9 @@ local function trialTick()
     -- BUOC 1: NEU CHUA O TRONG TEMPLE OF TIME (Y < 10000) -> BAY 2 TANG AN TOAN LEN DINH CAY DAI THU ROI DUNG DE TU NOI CHUYEN
     if root.Position.Y < 10000 then
         trial.didTrialObj = false
+        trial.waitingAtDoor = false
+        trial.skyInTrial = false
+        trial.skyFinishPos = nil
         trial.allowLeaveTemple = false
         if trial.waitingManualTalk and (not trial.goingTemple) and (not trial.trainOnlyMode) then
             setTrialPhysics(false)
@@ -3427,24 +3506,91 @@ local function trialTick()
 
     if string.find(rLow, "mink") or string.find(rLow, "rabbit") then
         local fin = findTrialFinishPart("MinkTrial")
-        if fin and (fin.Position - root.Position).Magnitude < 2500 then
+        local inMink = fin and ((fin.Position - root.Position).Magnitude < 2200) and (trial.isTrialTimerVisible() or (not trial.isInTempleLobby(root)))
+        if inMink then
             trial.didTrialObj = true; trial.lastObjAt = os.clock()
-            trial.desiredPos = fin.Position + Vector3.new(0, 3, 0)
-            trial.status = "Trial Mink -> Bay toi dich"
+            local distFin = (fin.Position - root.Position).Magnitude
+            trial.desiredPos = fin.Position
+            trial.status = string.format("Trial Tho -> Bay toi dich (%dm)", math.floor(distFin))
             tryActivateV4InTrial()
+            if distFin <= 18 then
+                if distFin <= 10 then
+                    pcall(function() root.CFrame = fin.CFrame end)
+                end
+                if type(firetouchinterest) == "function" then
+                    pcall(function()
+                        firetouchinterest(root, fin, 0)
+                        firetouchinterest(root, fin, 1)
+                    end)
+                end
+            end
             return
         end
     end
 
     if string.find(rLow, "angel") or string.find(rLow, "sky") then
-        local fin = findTrialFinishPart("SkyTrial")
-        if fin and (fin.Position - root.Position).Magnitude < 2500 then
+        local inLobby = trial.isInTempleLobby(root)
+        local fin = findTrialFinishPart("SkyTrial", true)
+        local distFin = fin and (fin.Position - root.Position).Magnitude or math.huge
+        local inSky = (not inLobby) and fin ~= nil and (distFin < 2200)
+        if inSky then
+            trial.waitingAtDoor = false
+            trial.skyInTrial = true
             trial.didTrialObj = true; trial.lastObjAt = os.clock()
-            trial.desiredPos = fin.Position + Vector3.new(0, 3, 0)
-            trial.status = "Trial Angel -> Bay toi dich"
             tryActivateV4InTrial()
+            -- Dung chinh giua cua/FinishPart (khong cong +3 Y len tren tran de khoi bay xuyen ra ngoai!)
+            local tgtPos = fin.Position
+            if string.find(string.lower(fin.Name), "exit", 1, true) then
+                tgtPos = fin.Position - Vector3.new(0, 1, 0)
+            end
+            trial.status = string.format("Trial Angel -> Dich (%dm)", math.floor(distFin))
+            if distFin <= 18 then
+                trial.skyFinishPos = tgtPos
+                trial.desiredPos = tgtPos
+                restorePassedWalls(true)
+                restoreHumanoidStates(ch)
+                pcall(function()
+                    root.AssemblyLinearVelocity = Vector3.new(0, 0, 0)
+                    root.AssemblyAngularVelocity = Vector3.new(0, 0, 0)
+                end)
+                local nowT = os.clock()
+                if nowT - (trial.skyLastTouch or 0) >= 0.30 then
+                    trial.skyLastTouch = nowT
+                    if distFin <= 10 then
+                        pcall(function() root.CFrame = CFrame.new(tgtPos) * root.CFrame.Rotation end)
+                    end
+                    if type(firetouchinterest) == "function" then
+                        pcall(function()
+                            firetouchinterest(root, fin, 0)
+                            firetouchinterest(root, fin, 1)
+                        end)
+                    end
+                end
+            else
+                trial.skyFinishPos = nil
+                trial.desiredPos = tgtPos
+            end
             return
+        elseif (not inLobby) and (not trial.didTrialObj) and workspace:FindFirstChild("Map") and workspace.Map:FindFirstChild("SkyTrial") then
+            -- Dang trong phong SkyTrial nhung FinishPart chua kip load -> dung yen giu vi tri, KHONG bay nguoc ra cua lobby!
+            trial.waitingAtDoor = false
+            trial.skyInTrial = true
+            trial.skyFinishPos = root.Position
+            trial.desiredPos = nil
+            restorePassedWalls(true)
+            restoreHumanoidStates(ch)
+            pcall(function()
+                root.AssemblyLinearVelocity = Vector3.new(0, 0, 0)
+            end)
+            trial.status = "Trial Angel -> Cho tai cua dich..."
+            return
+        else
+            trial.skyInTrial = false
+            trial.skyFinishPos = nil
         end
+    else
+        trial.skyInTrial = false
+        trial.skyFinishPos = nil
     end
 
     if string.find(rLow, "shark") or string.find(rLow, "fish") then
@@ -3518,6 +3664,9 @@ local function trialTick()
         if os.clock() - (trial.lastResetAt or 0) >= 6.0 then
             trial.lastResetAt = os.clock()
             trial.didTrialObj = false
+            trial.waitingAtDoor = false
+            trial.skyInTrial = false
+            trial.skyFinishPos = nil
             trial.killTargetName = ""
             trial.desiredPos = nil
             setTrialPhysics(false)
@@ -3532,6 +3681,9 @@ local function trialTick()
     if cfg.killTrialPlr and (trial.didTrialObj or cfg.killTrialNow) then
         local tPlr, tCh, tDist = trial.findKillTarget(root, true)
         if tPlr and tCh then
+            trial.waitingAtDoor = false
+            trial.skyInTrial = false
+            trial.skyFinishPos = nil
             local tRoot = tCh:FindFirstChild("HumanoidRootPart")
             if tRoot then
                 trial.killTargetName = tPlr.Name
@@ -3555,10 +3707,18 @@ local function trialTick()
         if string.find(rLow, k, 1, true) then doorPos = pos; break end
     end
     local distDoor = (root.Position - doorPos).Magnitude
-    trial.desiredPos = doorPos + Vector3.new(0, 3, 0)
-    if distDoor <= 28 then
+    if distDoor <= 16 or (trial.waitingAtDoor and distDoor <= 32) then
+        -- Da dung sat cua toc -> tat noclip & nha BodyVelocity de khoi bi day xuyen cua ra ngoai map!
+        trial.waitingAtDoor = true
+        trial.desiredPos = nil
+        restorePassedWalls(true)
+        restoreHumanoidStates(ch)
+        local oldBv = root:FindFirstChild("CS_TrialBV")
+        if oldBv then pcall(function() oldBv:Destroy() end) end
         trial.status = "Cua " .. (rName ~= "" and rName or "V4") .. " (Cho bam V3)"
     else
+        trial.waitingAtDoor = false
+        trial.desiredPos = doorPos + Vector3.new(0, 3, 0)
         trial.status = "Bay cua " .. (rName ~= "" and rName or "V4") .. " (" .. tostring(math.floor(distDoor)) .. "m)"
     end
 end
@@ -7644,17 +7804,22 @@ local cyborg = {
     desiredPos = nil,
     status = "Tat",
     fistInserted = false,
+    coreInserted = false,
     lastClickAt = 0,
     lastBuyChipAt = 0,
     lastBuyRaceAt = 0,
+    chestTarget = nil,
+    chestReachAt = 0,
     doneNotified = false,
     whCb = nil,
-    lawBtnPos = Vector3.new(-5560, 16, -5082),
+    lawBtnPos = Vector3.new(-6438, 250, -4501),
     orderRoomPos = Vector3.new(-6221, 16, -5045)
 }
 
 function cyborg.clearPhysics()
     cyborg.desiredPos = nil
+    cyborg.chestTarget = nil
+    cyborg.chestReachAt = 0
     if cyborg.noclipConn then pcall(function() cyborg.noclipConn:Disconnect() end); cyborg.noclipConn = nil end
     if cyborg.holdConn then pcall(function() cyborg.holdConn:Disconnect() end); cyborg.holdConn = nil end
     local ch = LP.Character
@@ -7664,7 +7829,7 @@ function cyborg.clearPhysics()
             local oldBv = root:FindFirstChild("CS_CyborgBV")
             if oldBv then pcall(function() oldBv:Destroy() end) end
         end
-        if (not farm.isLoopActive()) and (not cfg.autoChest) and (not cfg.autoRaid) and (not cfg.autoTushita) and (not cfg.autoYama) and (not cfg.autoCDK) and (not flyPlr.active) and (not trial.isAnyActive()) and (not fruit.busy) and (not melee.busy) then
+        if (not farm.isLoopActive()) and (not cfg.autoChest) and (not cfg.autoRaid) and (not cfg.autoTushita) and (not cfg.autoYama) and (not cfg.autoCDK) and (not cfg.autoSeaBeast) and (not cfg.autoSail) and (not cfg.autoMaterial) and (not flyPlr.active) and (not trial.isAnyActive()) and (not fruit.busy) and (not melee.busy) then
             restoreHumanoidStates(ch)
             restorePassedWalls(true)
         end
@@ -7696,6 +7861,20 @@ function cyborg.setPhysics(on)
     end
 end
 
+function cyborg.equipItem(itemName)
+    local ch = LP.Character
+    local hum = ch and ch:FindFirstChildOfClass("Humanoid")
+    if not ch or not hum or hum.Health <= 0 then return false end
+    if ch:FindFirstChild(itemName) then return true end
+    local bp = LP:FindFirstChild("Backpack")
+    local tool = bp and bp:FindFirstChild(itemName)
+    if tool and tool:IsA("Tool") then
+        pcall(function() hum:EquipTool(tool) end)
+        return true
+    end
+    return false
+end
+
 function cyborg.findLawButton()
     local mp = workspace:FindFirstChild("Map")
     local ci = mp and mp:FindFirstChild("CircleIsland")
@@ -7711,22 +7890,35 @@ function cyborg.findLawButton()
     return nil, cyborg.lawBtnPos, nil
 end
 
-function cyborg.pressLawButton(root)
+function cyborg.pressLawButton(root, holdItemName)
     local bPart, bPos, bClick = cyborg.findLawButton()
     local dst = bPos or cyborg.lawBtnPos
-    cyborg.desiredPos = dst + Vector3.new(0, 3, 0)
+    local xzDist = (Vector3.new(root.Position.X, 0, root.Position.Z) - Vector3.new(dst.X, 0, dst.Z)).Magnitude
     local d = (root.Position - dst).Magnitude
-    if d <= 14 and (os.clock() - cyborg.lastClickAt >= 0.8) then
+
+    if xzDist > 520 then
+        local cruiseY = math.max(root.Position.Y, math.max(dst.Y, 360))
+        cyborg.desiredPos = Vector3.new(dst.X, cruiseY, dst.Z)
+        return false, d
+    end
+
+    cyborg.desiredPos = dst + Vector3.new(0, 3, 0)
+    if d <= 16 and (os.clock() - cyborg.lastClickAt >= 0.85) then
         cyborg.lastClickAt = os.clock()
+        if holdItemName then
+            cyborg.equipItem(holdItemName)
+            task.wait(0.1)
+        end
         if bClick and type(fireclickdetector) == "function" then
             pcall(fireclickdetector, bClick)
+            return true, d
         elseif bPart and type(firetouchinterest) == "function" then
             pcall(function()
                 firetouchinterest(root, bPart, 0)
                 firetouchinterest(root, bPart, 1)
             end)
+            return true, d
         end
-        return true, d
     end
     return false, d
 end
@@ -7769,31 +7961,53 @@ function cyborg.step()
 
     local comm = getCommF()
     local hOff = math.max(tonumber(cfg.farmHeight) or 7, 10)
+    local now = os.clock()
 
-    -- 1. Neu da co Core Brain -> Bay toi may Law bo Core Brain & mua toc Cyborg (2500F)
-    if checkToolOwned("Core Brain") then
+    -- 1. Neu da co Core Brain (hoac vua bo Core Brain vao may) -> Cam Core Brain bo vao may & mua toc Cyborg (2500F)
+    local hasCore = checkToolOwned("Core Brain")
+    if hasCore or cyborg.coreInserted then
         cyborg.setPhysics(true)
-        local clicked, d = cyborg.pressLawButton(root)
-        cyborg.status = string.format("Cyborg: Bo Core Brain & Mua (%dm)", math.floor(d))
-        if d <= 16 and comm and (os.clock() - cyborg.lastBuyRaceAt >= 2.0) then
-            cyborg.lastBuyRaceAt = os.clock()
+        if hasCore then
+            local clicked, d = cyborg.pressLawButton(root, "Core Brain")
+            cyborg.status = string.format("Cyborg: Bo Core Brain (%dm)", math.floor(d))
+            if clicked then
+                task.wait(0.25)
+                if not checkToolOwned("Core Brain") then
+                    cyborg.coreInserted = true
+                end
+            end
+        else
+            if type(fragN) == "number" and fragN < 2500 then
+                cyborg.setPhysics(false)
+                cyborg.status = "Cyborg: Da bo Core! Thieu F mua (" .. fmtNum(fragN) .. "/2.5k)"
+                return
+            end
+            cyborg.desiredPos = cyborg.lawBtnPos + Vector3.new(0, 3, 0)
+            cyborg.status = "Cyborg: Dang mua toc Cyborg (2500F)..."
+        end
+        if comm and (now - cyborg.lastBuyRaceAt >= 2.0) then
+            cyborg.lastBuyRaceAt = now
             pcall(function() comm:InvokeServer("CyborgTrainer", "Buy") end)
         end
         return
     end
 
-    -- 2. Neu dang co Fist of Darkness -> Bay toi may Law bam bo Fist vao
+    -- 2. Neu dang co Fist of Darkness -> Cam Fist of Darkness bay toi may Law bam bo vao
     if checkToolOwned("Fist of Darkness") then
         cyborg.setPhysics(true)
-        local clicked, d = cyborg.pressLawButton(root)
+        local clicked, d = cyborg.pressLawButton(root, "Fist of Darkness")
         cyborg.status = string.format("Cyborg: Bo Fist of Darkness (%dm)", math.floor(d))
         if clicked then
-            cyborg.fistInserted = true
+            task.wait(0.25)
+            if not checkToolOwned("Fist of Darkness") then
+                cyborg.fistInserted = true
+                note("Auto Cyborg", "Da bo Fist of Darkness vao may! Chuyen sang di Law Raid tim Core Brain.")
+            end
         end
         return
     end
 
-    -- 3. Neu Boss Order (Law Raid) dang spawn -> Bay toi ha guc Order de lay Core Brain
+    -- 3. Neu Boss Order (Law Raid) dang spawn -> Bay 2 tang toi ha guc Order de lay Core Brain
     local orderBoss, isLiveO, oPos = farm.findMatchingModel(function(obj)
         if farm.modelMatchesAny(obj, { "Order" }) then
             return true, cyborg.orderRoomPos
@@ -7803,9 +8017,11 @@ function cyborg.step()
 
     if orderBoss then
         cyborg.setPhysics(true)
-        if not isLiveO then
-            local dst = oPos or cyborg.orderRoomPos
-            cyborg.desiredPos = dst + Vector3.new(0, hOff, 0)
+        local dst = (isLiveO and farm.getModelPos(orderBoss)) or oPos or cyborg.orderRoomPos
+        local xzO = (Vector3.new(root.Position.X, 0, root.Position.Z) - Vector3.new(dst.X, 0, dst.Z)).Magnitude
+        if (not isLiveO) or xzO > 520 then
+            local cruiseY = (xzO > 520) and math.max(root.Position.Y, 360) or (dst.Y + hOff)
+            cyborg.desiredPos = Vector3.new(dst.X, cruiseY, dst.Z)
             cyborg.status = string.format("Cyborg: Bay -> Order (%dm)", math.floor((root.Position - dst).Magnitude))
             return
         end
@@ -7824,10 +8040,10 @@ function cyborg.step()
         return
     end
 
-    -- 4. Neu dang co Microchip -> Bay bam nut bat Law Raid ngay
+    -- 4. Neu dang co Microchip -> Cam Microchip bay bam nut bat Law Raid ngay
     if checkToolOwned("Microchip") then
         cyborg.setPhysics(true)
-        local _, d = cyborg.pressLawButton(root)
+        local _, d = cyborg.pressLawButton(root, "Microchip")
         cyborg.status = string.format("Cyborg: Bat Law Raid (%dm)", math.floor(d))
         return
     end
@@ -7839,20 +8055,21 @@ function cyborg.step()
             cyborg.status = "Cyborg: Thieu F mua Chip (" .. fmtNum(fragN) .. "/1k)"
             return
         end
-        if comm and (os.clock() - cyborg.lastBuyChipAt >= 3.0) then
-            cyborg.lastBuyChipAt = os.clock()
+        if comm and (now - cyborg.lastBuyChipAt >= 3.0) then
+            cyborg.lastBuyChipAt = now
             cyborg.status = "Cyborg: Mua Microchip (1000F)..."
             pcall(function() comm:InvokeServer("BlackbeardReward", "Microchip", "1") end)
+            task.wait(0.15)
             pcall(function() comm:InvokeServer("BlackbeardReward", "Microchip", "2") end)
         end
         return
     end
 
-    -- 6. Chua co Fist of Darkness -> Tu bay nhat ruong Sea 2 tim Fist of Darkness
+    -- 6. Chua co Fist of Darkness -> Tu bay nhat ruong Sea 2 tim Fist of Darkness (co timeout chong ket ruong)
     cyborg.setPhysics(true)
     local rec, dist = chest.findNearest(root.Position)
-    local now = os.clock()
     if not rec then
+        cyborg.chestTarget = nil; cyborg.chestReachAt = 0
         local wps = chest.seaWaypoints[2]
         local wp = wps[chest.patrolIdx] or wps[1]
         cyborg.desiredPos = wp
@@ -7865,14 +8082,23 @@ function cyborg.step()
         end
         return
     end
+    if cyborg.chestTarget ~= rec.obj then
+        cyborg.chestTarget = rec.obj
+        cyborg.chestReachAt = 0
+    end
     local cPos = rec.part.Position
     cyborg.desiredPos = cPos
     cyborg.status = string.format("Cyborg: Nhat ruong tim Fist (%dm)", math.floor(dist))
     if dist <= 14 then
+        if cyborg.chestReachAt == 0 then cyborg.chestReachAt = now end
         if dist <= 8 then pcall(function() root.CFrame = CFrame.new(cPos) end) end
         chest.touchChest(root, rec)
         if chest.isDisabled(rec.obj) or (not rec.obj.Parent) or (not rec.part.Parent) then
             chest.blacklist[rec.obj] = now + 10
+            cyborg.chestTarget = nil; cyborg.chestReachAt = 0
+        elseif now - cyborg.chestReachAt >= 0.85 then
+            chest.blacklist[rec.obj] = now + 18
+            cyborg.chestTarget = nil; cyborg.chestReachAt = 0
         end
     end
 end
@@ -8313,6 +8539,7 @@ function boat.cleanup()
 end
 
 -- ================= TU LAI THUYEN RA BIEN (AUTO SAIL - SEA 2 / SEA 3) =================
+local terrorshark, prehistoric, dracoV13
 local autoSail = {
     loopThread = nil,
     holdConn = nil,
@@ -8412,7 +8639,7 @@ function autoSail.step()
     end
 
     -- Tam dung lai thuyen neu dang danh Sea Beast hoac Terror Shark
-    if (cfg.autoSeaBeast and seabeast.activeRef) or (cfg.autoTerrorShark and terrorshark.activeRef) or (cfg.autoPrehistoric and prehistoric.islandFound) then
+    if (cfg.autoSeaBeast and seabeast.activeRef) or (cfg.autoTerrorShark and terrorshark.activeRef) or (cfg.autoPrehistoric and prehistoric.islandFound) or (cfg.autoDracoV13 and dracoV13.pauseSail) then
         autoSail.clearBoatVel()
         autoSail.clearCharPhysics()
         autoSail.sailStatus = "Tam dung (Dang danh Sea Event)"
@@ -9815,7 +10042,7 @@ function tyrant.cleanup()
 end
 
 -- ================= AUTO DANH TERROR SHARK (SEA 3 - SEA EVENT) =================
-local terrorshark = {
+terrorshark = {
     loopThread = nil,
     noclipConn = nil,
     holdConn = nil,
@@ -10013,7 +10240,7 @@ function terrorshark.cleanup()
 end
 
 -- ================= AUTO SAN DAO NUI LUA (PREHISTORIC ISLAND - SEA 3) =================
-local prehistoric = {
+prehistoric = {
     loopThread = nil,
     noclipConn = nil,
     holdConn = nil,
@@ -10495,10 +10722,26 @@ local upRace = {
     holdConn = nil,
     desiredPos = nil,
     npcPos = {
-        [2] = Vector3.new(1816, 37, 862),      -- Sea 2: Alchemist (Kingdom of Rose)
-        [3] = Vector3.new(-11682, 332, -8856)  -- Sea 3: Arowe / Alchemist area
+        [2] = Vector3.new(-2779, 73, -3570),   -- Sea 2: Alchemist (Green Zone)
+        [3] = Vector3.new(-11682, 332, -8856)  -- Sea 3: Fallback
     }
 }
+
+function upRace.isV2Owned()
+    local dt = LP:FindFirstChild("Data")
+    local rObj = dt and dt:FindFirstChild("Race")
+    if rObj then
+        local ev = rObj:FindFirstChild("Evolved")
+        if ev and (ev.Value == true or tostring(ev.Value) == "true") then return true end
+        local stg = rObj:FindFirstChild("Stage") or rObj:FindFirstChild("Version")
+        if stg and tonumber(stg.Value) and tonumber(stg.Value) >= 2 then return true end
+    end
+    local ch = LP.Character
+    if checkToolOwned("Awakening") or (ch and (ch:FindFirstChild("RaceEnergy") or ch:FindFirstChild("RaceTransformed"))) then
+        return true
+    end
+    return false
+end
 
 function upRace.getNpcPos()
     for _, parent in ipairs({ workspace:FindFirstChild("NPCs"), ReplicatedStorage:FindFirstChild("NPCs") }) do
@@ -10507,18 +10750,18 @@ function upRace.getNpcPos()
                 local low = string.lower(npc.Name)
                 if string.find(low, "alchemist", 1, true) then
                     local hrp = npc:FindFirstChild("HumanoidRootPart") or npc:FindFirstChild("Head")
-                    if hrp then return hrp.Position + Vector3.new(0, 3, 0), true end
+                    if hrp then return hrp.Position + Vector3.new(0, 3, 0), true, npc end
                     local okP, cf = pcall(function() return npc:GetPivot() end)
-                    if okP and cf then return cf.Position + Vector3.new(0, 3, 0), true end
+                    if okP and cf then return cf.Position + Vector3.new(0, 3, 0), true, npc end
                 end
             end
         end
     end
     local sea = getCurrentSea()
     if upRace.npcPos[sea] then
-        return upRace.npcPos[sea] + Vector3.new(0, 3, 0), false
+        return upRace.npcPos[sea] + Vector3.new(0, 3, 0), false, nil
     end
-    return nil, false
+    return nil, false, nil
 end
 
 function upRace.clearPhysics()
@@ -10574,9 +10817,14 @@ function upRace.runStep(manual, onUpd)
         return false
     end
 
+    -- Tranh xung dot CFrame neu dang chay Auto Lay Hoa V2 / NV V3 (chay ngam thi chi goi remote)
+    if (not manual) and (cfg.autoFlowerV2 or cfg.autoQuestV3 or cfg.autoDracoV13 or cfg.autoDracoV4) then
+        return false
+    end
+
     local sea = getCurrentSea()
     if sea == 1 then
-        if manual then note("Up V2-V3", "Can qua Sea 2 hoac Sea 3 de Up Toc V2 / V3!") end
+        if manual then note("Up V2-V3", "Can qua Sea 2 (Alchemist / Arowe) de Up Toc V2 / V3!") end
         return false
     end
 
@@ -10593,62 +10841,93 @@ function upRace.runStep(manual, onUpd)
 
     task.spawn(function()
         pcall(function()
-            -- Thu V2 (Alchemist: Check -> Buy)
-            local ok2, res2 = pcall(function() return comm:InvokeServer("Alchemist", "1") end)
-            if ok2 then
-                pcall(function() comm:InvokeServer("Alchemist", "2") end)
-                task.wait(0.25)
-                pcall(function() comm:InvokeServer("Alchemist", "3") end)
+            local lvNum, beliN = getStats()
+            local alreadyV2 = upRace.isV2Owned()
+            local ok1, res1 = pcall(function() return comm:InvokeServer("Alchemist", "1") end)
+            if ok1 and (res1 == 0 or (type(res1) == "string" and string.find(string.lower(res1), "already", 1, true))) then
+                alreadyV2 = true
             end
 
-            -- Neu chua du gan NPC Alchemist hoac can bay toi NPC
-            local pos, isLive = upRace.getNpcPos()
-            local ch = LP.Character
-            local root = ch and ch:FindFirstChild("HumanoidRootPart")
-            if pos and root and (root.Position - pos).Magnitude > 22 then
-                upRace.setPhysics(true)
-                local t0 = os.clock()
-                while (not gui or gui.Parent) and upRace.busy and (not upRace.cancel) and (os.clock() - t0 < 45) do
-                    local c2 = LP.Character
-                    local r2 = c2 and c2:FindFirstChild("HumanoidRootPart")
-                    local h2 = c2 and c2:FindFirstChildOfClass("Humanoid")
-                    if c2 and r2 and h2 and h2.Health > 0 then
-                        local p2 = upRace.getNpcPos() or pos
-                        upRace.desiredPos = p2
-                        local d = (r2.Position - p2).Magnitude
-                        upRace.status = "Bay Alchemist (" .. tostring(math.floor(d)) .. "m)"
-                        if d <= 14 then break end
+            local hasF1 = checkToolOwned("Flower 1") or checkToolOwned("Flower1")
+            local hasF2 = checkToolOwned("Flower 2") or checkToolOwned("Flower2")
+            local hasF3 = checkToolOwned("Flower 3") or checkToolOwned("Flower3")
+            local fCnt = (hasF1 and 1 or 0) + (hasF2 and 1 or 0) + (hasF3 and 1 or 0)
+            local res2, res3 = nil, nil
+
+            if (not alreadyV2) and sea == 2 then
+                -- Chi bay toi Alchemist (Green Zone) khi bam thu cong hoac da co du 3 bong hoa
+                local shouldFlyAlc = manual or (fCnt >= 3)
+                if shouldFlyAlc then
+                    local pos = upRace.getNpcPos()
+                    local ch = LP.Character
+                    local root = ch and ch:FindFirstChild("HumanoidRootPart")
+                    if pos and root and (root.Position - pos).Magnitude > 22 then
+                        upRace.setPhysics(true)
+                        local t0 = os.clock()
+                        while (not gui or gui.Parent) and upRace.busy and (not upRace.cancel) and (os.clock() - t0 < 50) do
+                            local c2 = LP.Character
+                            local r2 = c2 and c2:FindFirstChild("HumanoidRootPart")
+                            local h2 = c2 and c2:FindFirstChildOfClass("Humanoid")
+                            if c2 and r2 and h2 and h2.Health > 0 then
+                                local p2 = upRace.getNpcPos() or pos
+                                local xz = (Vector3.new(r2.Position.X, 0, r2.Position.Z) - Vector3.new(p2.X, 0, p2.Z)).Magnitude
+                                if xz > 520 then
+                                    upRace.desiredPos = Vector3.new(p2.X, math.max(r2.Position.Y, 360), p2.Z)
+                                else
+                                    upRace.desiredPos = p2
+                                end
+                                local d = (r2.Position - p2).Magnitude
+                                upRace.status = "Bay Alchemist (" .. tostring(math.floor(d)) .. "m)"
+                                if d <= 15 then break end
+                            end
+                            task.wait(0.08)
+                        end
+                        upRace.clearPhysics()
                     end
-                    task.wait(0.1)
                 end
-                upRace.clearPhysics()
+
+                if not upRace.cancel then
+                    pcall(function() comm:InvokeServer("Alchemist", "1") end)
+                    task.wait(0.15)
+                    local _, r2 = pcall(function() return comm:InvokeServer("Alchemist", "2") end)
+                    res2 = r2
+                    if fCnt >= 3 then
+                        task.wait(0.18)
+                        local _, r3 = pcall(function() return comm:InvokeServer("Alchemist", "3") end)
+                        res3 = r3
+                    end
+                end
             end
 
             if not upRace.cancel then
-                -- Thu nang V2
-                pcall(function() comm:InvokeServer("Alchemist", "1") end)
-                task.wait(0.15)
-                pcall(function() comm:InvokeServer("Alchemist", "2") end)
-                task.wait(0.15)
-                pcall(function() comm:InvokeServer("Alchemist", "3") end)
-                task.wait(0.2)
-
-                -- Thu nang V3 (Check -> Buy)
-                local ok3, res3 = pcall(function() return comm:InvokeServer("Wenlocktoad", "Check") end)
-                task.wait(0.15)
-                local ok3b, res3b = pcall(function() return comm:InvokeServer("Wenlocktoad", "Buy") end)
+                -- Thu kiem tra & nang V3 (Arowe: Wenlocktoad 1 -> 2 -> 3)
+                local okW1, w1 = pcall(function() return comm:InvokeServer("Wenlocktoad", "1") end)
+                task.wait(0.12)
+                pcall(function() comm:InvokeServer("Wenlocktoad", "2") end)
+                task.wait(0.12)
+                local okW3, w3 = pcall(function() return comm:InvokeServer("Wenlocktoad", "3") end)
 
                 local msg = ""
-                if type(res3b) == "string" and res3b ~= "" then
-                    msg = res3b
+                if (not alreadyV2) and fCnt < 3 and sea == 2 then
+                    if type(lvNum) == "number" and lvNum < 850 then
+                        msg = "Can Lv 850 + NV Bartilo de Up V2!"
+                    else
+                        msg = string.format("Thieu Hoa V2 (%d/3) -> Bat [Auto Lay 3 Bong Hoa Up V2]!", fCnt)
+                    end
+                elseif (not alreadyV2) and fCnt >= 3 and type(beliN) == "number" and beliN < 500000 then
+                    msg = "Du 3/3 Hoa! Thieu Beli (" .. fmtNum(beliN) .. "/500k) de Up V2!"
                 elseif type(res3) == "string" and res3 ~= "" then
                     msg = res3
+                elseif okW3 and type(w3) == "string" and w3 ~= "" then
+                    msg = w3
+                elseif okW1 and type(w1) == "string" and w1 ~= "" then
+                    msg = w1
                 elseif type(res2) == "string" and res2 ~= "" then
                     msg = res2
                 else
-                    msg = "Da gui yeu cau Up V2 / V3!"
+                    msg = alreadyV2 and "Da co V2! Da gui check V3 (Arowe)." or "Da gui yeu cau Up V2 / V3!"
                 end
-                upRace.status = "V2-V3: " .. string.sub(msg, 1, 26)
+                upRace.status = string.sub(msg, 1, 34)
                 if manual then note("Up Toc V2-V3", msg) end
             else
                 upRace.status = "Da huy"
@@ -10694,10 +10973,31 @@ local flowerV2 = {
     desiredPos = nil,
     status = "Tat",
     questStarted = false,
+    needWalkNpc = false,
     lastQuestTry = 0,
     lastFinishTry = 0,
+    lastWarnAt = 0,
     doneNotified = false,
-    mobSpot = Vector3.new(1068, 142, 1322) -- Swan Pirate (Sea 2)
+    patrolIdx1 = 1,
+    patrolIdx2 = 1,
+    lastPatrolAt = 0,
+    mobSpot = Vector3.new(1068, 142, 1322), -- Swan Pirate (Sea 2)
+    -- Cac diem spawn co dinh cua Hoa Xanh (Ban dem) va Hoa Do (Ban ngay) de load StreamingEnabled
+    flower1Spots = {
+        Vector3.new(-5420, 52, -790),   -- Graveyard Island (khu mo)
+        Vector3.new(-5657, 52, -928),   -- Graveyard Island (duoi cay)
+        Vector3.new(807, 32, 2955),     -- Cave Island (tren dao)
+        Vector3.new(755, 18, 2925),     -- Cave Island (trong hang)
+        Vector3.new(-4720, 20, -2420)   -- Usoap's Island
+    },
+    flower2Spots = {
+        Vector3.new(-429, 78, 1836),    -- Kingdom of Rose (khu dau)
+        Vector3.new(115, 78, -27),      -- Kingdom of Rose (Factory)
+        Vector3.new(2288, 32, 863),     -- Mansion (Swan)
+        Vector3.new(2100, 32, 620),     -- Mansion (vuon hoa)
+        Vector3.new(-2440, 78, -3216),  -- Green Zone
+        Vector3.new(-2779, 78, -3570)   -- Green Zone (gan Alchemist)
+    }
 }
 
 function flowerV2.clearPhysics()
@@ -10743,19 +11043,85 @@ function flowerV2.setPhysics(on)
     end
 end
 
+function flowerV2.flyTo2Stage(root, dst)
+    local xz = (Vector3.new(root.Position.X, 0, root.Position.Z) - Vector3.new(dst.X, 0, dst.Z)).Magnitude
+    if xz > 520 then
+        local cruiseY = math.max(root.Position.Y, math.max(dst.Y, 360))
+        flowerV2.desiredPos = Vector3.new(dst.X, cruiseY, dst.Z)
+        return false, (root.Position - dst).Magnitude
+    end
+    flowerV2.desiredPos = dst
+    return ((root.Position - dst).Magnitude <= 18), (root.Position - dst).Magnitude
+end
+
 function flowerV2.hasFlower(idx)
     local n1 = "Flower " .. tostring(idx)
     local n2 = "Flower" .. tostring(idx)
     return checkToolOwned(n1) or checkToolOwned(n2)
 end
 
+function flowerV2.extractFlowerParts(obj)
+    if not obj or not obj.Parent then return nil, nil end
+    if obj:IsA("BasePart") then
+        if obj.Transparency >= 0.95 then return nil, nil end
+        return obj, { obj }
+    end
+    if obj:IsA("Model") then
+        local visPart = nil
+        local touchParts = {}
+        for _, d in ipairs(obj:GetDescendants()) do
+            if d:IsA("BasePart") and d.Transparency < 0.95 then
+                if not visPart then visPart = d end
+            end
+            if d:IsA("TouchTransmitter") and d.Parent and d.Parent:IsA("BasePart") then
+                table.insert(touchParts, d.Parent)
+            end
+        end
+        if not visPart then return nil, nil end
+        if #touchParts == 0 then table.insert(touchParts, visPart) end
+        return touchParts[1] or visPart, touchParts
+    end
+    return nil, nil
+end
+
 function flowerV2.findWorldFlower(idx)
-    local obj = workspace:FindFirstChild("Flower" .. tostring(idx)) or workspace:FindFirstChild("Flower " .. tostring(idx))
-    if not obj then return nil end
-    local part = obj:IsA("BasePart") and obj or (obj:IsA("Model") and (obj.PrimaryPart or obj:FindFirstChildWhichIsA("BasePart", true)))
-    if not part or not part.Parent then return nil end
-    if part.Transparency >= 0.95 then return nil end
-    return part
+    local keyA = "Flower" .. tostring(idx)
+    local keyB = "Flower " .. tostring(idx)
+    for _, nm in ipairs({ keyA, keyB }) do
+        local obj = workspace:FindFirstChild(nm)
+        if obj then
+            local p, tps = flowerV2.extractFlowerParts(obj)
+            if p then return p, tps end
+        end
+    end
+    local lowA, lowB = string.lower(keyA), string.lower(keyB)
+    for _, obj in ipairs(workspace:GetChildren()) do
+        local ln = string.lower(obj.Name)
+        if ln == lowA or ln == lowB then
+            local p, tps = flowerV2.extractFlowerParts(obj)
+            if p then return p, tps end
+        end
+    end
+    return nil, nil
+end
+
+function flowerV2.touchFlower(root, part, touchParts)
+    if not root or not part then return end
+    if type(firetouchinterest) == "function" then
+        pcall(function()
+            if type(touchParts) == "table" and #touchParts > 0 then
+                for _, tp in ipairs(touchParts) do
+                    if tp and tp.Parent then
+                        firetouchinterest(root, tp, 0)
+                        firetouchinterest(root, tp, 1)
+                    end
+                end
+            else
+                firetouchinterest(root, part, 0)
+                firetouchinterest(root, part, 1)
+            end
+        end)
+    end
 end
 
 function flowerV2.step()
@@ -10768,7 +11134,28 @@ function flowerV2.step()
         cfg.autoFlowerV2 = false
         flowerV2.setPhysics(false)
         flowerV2.status = "Can Sea 2"
-        note("Lay 3 Bong Hoa V2", "Hay qua Sea 2 (Kingdom of Rose) de lay 3 bong hoa Up V2!")
+        note("Lay 3 Bong Hoa V2", "Hay qua Sea 2 (Green Zone / Kingdom of Rose) de lay 3 bong hoa Up V2!")
+        return
+    end
+
+    local lvNum, beliN, _, rName = getStats()
+    if string.find(string.lower(tostring(rName or "")), "draco", 1, true) then
+        cfg.autoFlowerV2 = false
+        flowerV2.setPhysics(false)
+        flowerV2.status = "Toc Draco dung [Full Draco V1-V3]"
+        note("Lay 3 Bong Hoa V2", "Toc Draco up V2 o Sea 3 bang nut [Auto Full Draco V1 -> V3]!")
+        return
+    end
+
+    if upRace.isV2Owned() then
+        cfg.autoFlowerV2 = false
+        flowerV2.questStarted = false
+        flowerV2.setPhysics(false)
+        flowerV2.status = "DA CO TOC V2!"
+        if not flowerV2.doneNotified then
+            flowerV2.doneNotified = true
+            note("Auto Up V2", "Acc cua ban da len Toc V2 san roi!")
+        end
         return
     end
 
@@ -10784,14 +11171,56 @@ function flowerV2.step()
     local comm = getCommF()
     local now = os.clock()
 
-    -- 1. Tu nhan NV Alchemist (1 -> 2) de hoa spawn & rot khi danh quai
-    if (not flowerV2.questStarted) and comm and (now - flowerV2.lastQuestTry >= 3.0) then
-        flowerV2.lastQuestTry = now
-        flowerV2.status = "Hoa V2: Nhan NV Alchemist..."
-        pcall(function() comm:InvokeServer("Alchemist", "1") end)
-        task.wait(0.15)
-        pcall(function() comm:InvokeServer("Alchemist", "2") end)
-        flowerV2.questStarted = true
+    -- 1. Tu nhan NV Alchemist (check trang thai -> neu can bay toi Alchemist o Green Zone nhan truc tiep)
+    if (not flowerV2.questStarted) and comm then
+        if flowerV2.needWalkNpc then
+            flowerV2.setPhysics(true)
+            local npcPos, _, npcObj = upRace.getNpcPos()
+            npcPos = npcPos or upRace.npcPos[2]
+            local nearNpc, dNpc = flowerV2.flyTo2Stage(root, npcPos)
+            flowerV2.status = string.format("Hoa V2: Bay Alchemist nhan NV (%dm)", math.floor(dNpc))
+            if nearNpc and (now - flowerV2.lastQuestTry >= 2.5) then
+                flowerV2.lastQuestTry = now
+                if npcObj and type(fireproximityprompt) == "function" then
+                    local pr = npcObj:FindFirstChildWhichIsA("ProximityPrompt", true)
+                    if pr then pcall(fireproximityprompt, pr) end
+                end
+                local ok1, r1 = pcall(function() return comm:InvokeServer("Alchemist", "1") end)
+                task.wait(0.15)
+                local ok2, r2 = pcall(function() return comm:InvokeServer("Alchemist", "2") end)
+                if ok1 and (r1 == 0 or (type(r1) == "string" and string.find(string.lower(r1), "already", 1, true))) then
+                    cfg.autoFlowerV2 = false; flowerV2.setPhysics(false); flowerV2.status = "DA CO TOC V2!"
+                    note("Auto Up V2", "Acc da co Toc V2 roi!"); return
+                end
+                flowerV2.needWalkNpc = false
+                flowerV2.questStarted = true
+            end
+            return
+        elseif now - flowerV2.lastQuestTry >= 2.5 then
+            flowerV2.lastQuestTry = now
+            flowerV2.status = "Hoa V2: Nhan NV Alchemist..."
+            local ok1, r1 = pcall(function() return comm:InvokeServer("Alchemist", "1") end)
+            if ok1 and (r1 == 0 or (type(r1) == "string" and string.find(string.lower(r1), "already", 1, true))) then
+                cfg.autoFlowerV2 = false; flowerV2.setPhysics(false); flowerV2.status = "DA CO TOC V2!"
+                note("Auto Up V2", "Acc cua ban da len Toc V2 roi!"); return
+            end
+            if ok1 and (r1 == -1 or (type(r1) == "string" and (string.find(string.lower(r1), "850", 1, true) or string.find(string.lower(r1), "colosseum", 1, true) or string.find(string.lower(r1), "bartilo", 1, true)))) then
+                flowerV2.setPhysics(false)
+                flowerV2.status = "Can Lv 850 + Xong NV Bartilo!"
+                if now - flowerV2.lastWarnAt >= 20 then
+                    flowerV2.lastWarnAt = now
+                    note("Chua Du Dieu Kien V2", "Ban can dat Lv 850 va hoan thanh NV Bartilo (Colosseum) truoc khi Up V2!")
+                end
+                return
+            end
+            task.wait(0.15)
+            local ok2, r2 = pcall(function() return comm:InvokeServer("Alchemist", "2") end)
+            if (not ok1) or (r1 == nil and r2 == nil) then
+                flowerV2.needWalkNpc = true
+                return
+            end
+            flowerV2.questStarted = true
+        end
     end
 
     local has1 = flowerV2.hasFlower(1)
@@ -10799,18 +11228,28 @@ function flowerV2.step()
     local has3 = flowerV2.hasFlower(3)
     local cnt = (has1 and 1 or 0) + (has2 and 1 or 0) + (has3 and 1 or 0)
 
-    -- 2. Du 3/3 Bong Hoa -> Bay ve Alchemist tra NV & Up V2 (can 500k Beli)
+    -- 2. Du 3/3 Bong Hoa -> Bay 2 tang ve Alchemist (Green Zone) tra NV & Up V2 (can 500k Beli)
     if has1 and has2 and has3 then
+        if type(beliN) == "number" and beliN < 500000 then
+            flowerV2.setPhysics(false)
+            flowerV2.status = "Hoa V2 (3/3): Thieu Beli (" .. fmtNum(beliN) .. "/500k)"
+            if now - flowerV2.lastWarnAt >= 30 then
+                flowerV2.lastWarnAt = now
+                note("Hoa V2: Thieu Beli", "Da du 3/3 bong hoa nhung can 500,000 Beli de Up V2!")
+            end
+            return
+        end
         flowerV2.setPhysics(true)
         local npcPos = upRace.getNpcPos() or upRace.npcPos[2]
-        flowerV2.desiredPos = npcPos
-        local d = (root.Position - npcPos).Magnitude
+        local nearNpc, d = flowerV2.flyTo2Stage(root, npcPos)
         flowerV2.status = string.format("Hoa V2 (3/3): Ve Alchemist Up V2 (%dm)", math.floor(d))
-        if d <= 18 and comm and (now - flowerV2.lastFinishTry >= 2.2) then
+        if (nearNpc or d <= 18) and comm and (now - flowerV2.lastFinishTry >= 2.2) then
             flowerV2.lastFinishTry = now
+            pcall(function() comm:InvokeServer("Alchemist", "1") end)
+            task.wait(0.12)
             local okF, resF = pcall(function() return comm:InvokeServer("Alchemist", "3") end)
             task.wait(0.35)
-            if (not flowerV2.hasFlower(1)) and (not flowerV2.hasFlower(2)) and (not flowerV2.hasFlower(3)) then
+            if upRace.isV2Owned() or ((not flowerV2.hasFlower(1)) and (not flowerV2.hasFlower(2)) and (not flowerV2.hasFlower(3))) then
                 cfg.autoFlowerV2 = false
                 flowerV2.questStarted = false
                 flowerV2.setPhysics(false)
@@ -10828,17 +11267,14 @@ function flowerV2.step()
 
     -- 3. Nhat Hoa 1 (Xanh - Dem) neu dang spawn tren map
     if not has1 then
-        local f1 = flowerV2.findWorldFlower(1)
+        local f1, tps1 = flowerV2.findWorldFlower(1)
         if f1 then
             flowerV2.setPhysics(true)
-            flowerV2.desiredPos = f1.Position + Vector3.new(0, 1.5, 0)
-            local d = (root.Position - f1.Position).Magnitude
+            local near1, d = flowerV2.flyTo2Stage(root, f1.Position + Vector3.new(0, 1.5, 0))
             flowerV2.status = string.format("Hoa V2 (%d/3): Nhat Hoa Xanh (%dm)", cnt, math.floor(d))
-            if d <= 12 then
-                if d <= 8 then pcall(function() root.CFrame = CFrame.new(f1.Position) end) end
-                if type(firetouchinterest) == "function" then
-                    pcall(function() firetouchinterest(root, f1, 0); firetouchinterest(root, f1, 1) end)
-                end
+            if d <= 14 or near1 then
+                if d <= 9 then pcall(function() root.CFrame = CFrame.new(f1.Position) end) end
+                flowerV2.touchFlower(root, f1, tps1)
             end
             return
         end
@@ -10846,17 +11282,14 @@ function flowerV2.step()
 
     -- 4. Nhat Hoa 2 (Do - Ngay) neu dang spawn tren map
     if not has2 then
-        local f2 = flowerV2.findWorldFlower(2)
+        local f2, tps2 = flowerV2.findWorldFlower(2)
         if f2 then
             flowerV2.setPhysics(true)
-            flowerV2.desiredPos = f2.Position + Vector3.new(0, 1.5, 0)
-            local d = (root.Position - f2.Position).Magnitude
+            local near2, d = flowerV2.flyTo2Stage(root, f2.Position + Vector3.new(0, 1.5, 0))
             flowerV2.status = string.format("Hoa V2 (%d/3): Nhat Hoa Do (%dm)", cnt, math.floor(d))
-            if d <= 12 then
-                if d <= 8 then pcall(function() root.CFrame = CFrame.new(f2.Position) end) end
-                if type(firetouchinterest) == "function" then
-                    pcall(function() firetouchinterest(root, f2, 0); firetouchinterest(root, f2, 1) end)
-                end
+            if d <= 14 or near2 then
+                if d <= 9 then pcall(function() root.CFrame = CFrame.new(f2.Position) end) end
+                flowerV2.touchFlower(root, f2, tps2)
             end
             return
         end
@@ -10871,7 +11304,8 @@ function flowerV2.step()
             local tRoot = target:FindFirstChild("HumanoidRootPart")
             local tHead = target:FindFirstChild("Head") or tRoot
             if tRoot and tHead then
-                flowerV2.desiredPos = Vector3.new(tRoot.Position.X, tHead.Position.Y + hOff, tRoot.Position.Z)
+                local dstMob = Vector3.new(tRoot.Position.X, tHead.Position.Y + hOff, tRoot.Position.Z)
+                flowerV2.flyTo2Stage(root, dstMob)
                 flowerV2.status = string.format("Hoa V2 (%d/3): Danh %s lay Hoa Vang", cnt, target.Name)
                 if (root.Position - tHead.Position).Magnitude <= (hOff + 22) then
                     pcall(function() if tRoot.CanCollide then tRoot.CanCollide = false end end)
@@ -10879,16 +11313,48 @@ function flowerV2.step()
                 end
             end
         else
-            flowerV2.desiredPos = flowerV2.mobSpot + Vector3.new(0, hOff, 0)
-            flowerV2.status = string.format("Hoa V2 (%d/3): Bay bai quai lay Hoa Vang", cnt)
+            local _, dSpot = flowerV2.flyTo2Stage(root, flowerV2.mobSpot + Vector3.new(0, hOff, 0))
+            flowerV2.status = string.format("Hoa V2 (%d/3): Bay bai quai (%dm)", cnt, math.floor(dSpot))
         end
         return
     end
 
-    -- 6. Da co Hoa 3 nhung Hoa 1 (Dem) hoac Hoa 2 (Ngay) chua spawn -> Cho doi chu ky Ngay/Dem
+    -- 6. Da co Hoa 3 -> Tuan tra cac diem spawn Hoa Xanh (Ban dem) / Hoa Do (Ban ngay) de load StreamingEnabled!
+    local ct = tonumber(Lighting.ClockTime) or 12
+    local isNight = (ct >= 18 or ct < 5)
+
+    if (not has1) and isNight then
+        flowerV2.setPhysics(true)
+        local wp = flowerV2.flower1Spots[flowerV2.patrolIdx1] or flowerV2.flower1Spots[1]
+        local nearW, dW = flowerV2.flyTo2Stage(root, wp)
+        flowerV2.status = string.format("Hoa V2 (%d/3): Tim Hoa Xanh %d/%d (%dm)", cnt, flowerV2.patrolIdx1, #flowerV2.flower1Spots, math.floor(dW))
+        if nearW or dW <= 35 or (now - flowerV2.lastPatrolAt >= 9.0) then
+            flowerV2.patrolIdx1 = (flowerV2.patrolIdx1 % #flowerV2.flower1Spots) + 1
+            flowerV2.lastPatrolAt = now
+        end
+        return
+    end
+
+    if (not has2) and (not isNight) then
+        flowerV2.setPhysics(true)
+        local wp = flowerV2.flower2Spots[flowerV2.patrolIdx2] or flowerV2.flower2Spots[1]
+        local nearW, dW = flowerV2.flyTo2Stage(root, wp)
+        flowerV2.status = string.format("Hoa V2 (%d/3): Tim Hoa Do %d/%d (%dm)", cnt, flowerV2.patrolIdx2, #flowerV2.flower2Spots, math.floor(dW))
+        if nearW or dW <= 35 or (now - flowerV2.lastPatrolAt >= 9.0) then
+            flowerV2.patrolIdx2 = (flowerV2.patrolIdx2 % #flowerV2.flower2Spots) + 1
+            flowerV2.lastPatrolAt = now
+        end
+        return
+    end
+
+    -- Dang trai chu ky Ngay/Dem -> Dung cho chu ky phu hop
     flowerV2.setPhysics(false)
-    local missTxt = (not has1 and not has2) and "Hoa Xanh/Do" or ((not has1) and "Hoa Xanh (Dem)" or "Hoa Do (Ngay)")
-    flowerV2.status = string.format("Hoa V2 (%d/3): Cho %s spawn...", cnt, missTxt)
+    local clkTxt = string.format("%02d:%02d", math.floor(ct), math.floor((ct % 1) * 60))
+    if not has1 then
+        flowerV2.status = string.format("Hoa V2 (%d/3): Cho troi toi lay Hoa Xanh (%s)", cnt, clkTxt)
+    else
+        flowerV2.status = string.format("Hoa V2 (%d/3): Cho troi sang lay Hoa Do (%s)", cnt, clkTxt)
+    end
 end
 
 function flowerV2.init()
@@ -11225,6 +11691,1169 @@ function questV3.cleanup()
     if questV3.loopThread then
         pcall(task.cancel, questV3.loopThread)
         questV3.loopThread = nil
+    end
+end
+
+-- ================= AUTO UP DRACO V4 (SEA 3: TRAIN NO -> MUA GEAR -> TRIAL DRACO / DOJO / PREHISTORIC) =================
+local dracoV4 = {
+    loopThread = nil,
+    noclipConn = nil,
+    holdConn = nil,
+    desiredPos = nil,
+    status = "Tat",
+    lastScanAt = 0,
+    lastBuyAt = 0,
+    lastPromptAt = 0,
+    lastWarnAt = 0,
+    doneNotified = false,
+    dojoPos = Vector3.new(5775, 1208, 865),
+    freezeHydraPos = Vector3.new(5815, 1210, 880)
+}
+
+function dracoV4.clearPhysics()
+    dracoV4.desiredPos = nil
+    if dracoV4.noclipConn then pcall(function() dracoV4.noclipConn:Disconnect() end); dracoV4.noclipConn = nil end
+    if dracoV4.holdConn then pcall(function() dracoV4.holdConn:Disconnect() end); dracoV4.holdConn = nil end
+    local ch = LP.Character
+    if ch then
+        local root = ch:FindFirstChild("HumanoidRootPart")
+        if root then
+            local oldBv = root:FindFirstChild("CS_DracoV4BV")
+            if oldBv then pcall(function() oldBv:Destroy() end) end
+        end
+        if (not farm.isLoopActive()) and (not cfg.autoChest) and (not cfg.autoRaid) and (not cfg.autoSail) and (not cfg.autoPrehistoric) and (not flyPlr.active) and (not trial.isAnyActive()) and (not fruit.busy) and (not melee.busy) and (not boat.busy) and (not teleIsland.busy) then
+            restoreHumanoidStates(ch)
+            restorePassedWalls(true)
+        end
+    end
+end
+
+function dracoV4.setPhysics(on)
+    if on and not dracoV4.noclipConn then
+        dracoV4.noclipConn = RunService.Stepped:Connect(function()
+            if (not cfg.autoDracoV4) or fruit.busy or melee.busy or boat.busy or teleIsland.busy then return end
+            applyFullCharNoclip(LP.Character)
+        end)
+    elseif (not on) and dracoV4.noclipConn then
+        dracoV4.clearPhysics()
+        return
+    end
+    if on and not dracoV4.holdConn then
+        dracoV4.holdConn = RunService.Heartbeat:Connect(function(dt)
+            if (not cfg.autoDracoV4) or fruit.busy or melee.busy or boat.busy or teleIsland.busy then return end
+            local tgtPos = dracoV4.desiredPos; if not tgtPos then return end
+            local ch = LP.Character; local root = ch and ch:FindFirstChild("HumanoidRootPart")
+            local hum = ch and ch:FindFirstChildOfClass("Humanoid")
+            if not root or not hum or hum.Health <= 0 then return end
+            applyFullCharNoclip(ch)
+            smoothFlyStep(ch, root, hum, tgtPos, dt, "CS_DracoV4BV", 275)
+        end)
+    elseif (not on) and dracoV4.holdConn then
+        dracoV4.clearPhysics()
+    end
+end
+
+function dracoV4.findWizardPos()
+    for _, parent in ipairs({ workspace:FindFirstChild("NPCs"), ReplicatedStorage:FindFirstChild("NPCs") }) do
+        if parent then
+            for _, npc in ipairs(parent:GetChildren()) do
+                local low = string.lower(npc.Name)
+                if string.find(low, "dragon wizard", 1, true) or string.find(low, "dojo trainer", 1, true) or string.find(low, "ancient dragon", 1, true) then
+                    local hrp = npc:FindFirstChild("HumanoidRootPart") or npc:FindFirstChild("Head")
+                    if hrp then return hrp.Position + Vector3.new(0, 3, 0), npc end
+                    local okP, cf = pcall(function() return npc:GetPivot() end)
+                    if okP and cf then return cf.Position + Vector3.new(0, 3, 0), npc end
+                end
+            end
+        end
+    end
+    return dracoV4.dojoPos, nil
+end
+
+function dracoV4.findDracoTrial()
+    local mp = workspace:FindFirstChild("Map")
+    if not mp then return nil end
+    for _, obj in ipairs(mp:GetChildren()) do
+        local low = string.lower(obj.Name)
+        if string.find(low, "dracotrial", 1, true) or string.find(low, "dragontrial", 1, true) or (string.find(low, "draco", 1, true) and string.find(low, "trial", 1, true)) then
+            return obj
+        end
+    end
+    return nil
+end
+
+function dracoV4.findTrialObjective(tf, myPos)
+    if not tf then return nil, nil, "" end
+    -- 1. Uu tien cac ProximityPrompt dang bat (den long / ngon lua / cong dich)
+    local bestPart, bestPrompt, bestDist, bestName = nil, nil, math.huge, ""
+    for _, pr in ipairs(tf:GetDescendants()) do
+        if pr:IsA("ProximityPrompt") and pr.Enabled then
+            local par = pr.Parent
+            local p = (par and par:IsA("BasePart")) and par or (par and par:FindFirstChildWhichIsA("BasePart", true))
+            if p then
+                local d = myPos and (p.Position - myPos).Magnitude or 0
+                if d < bestDist then
+                    bestPart = p; bestPrompt = pr; bestDist = d; bestName = par and par.Name or "Prompt"
+                end
+            end
+        end
+    end
+    if bestPart then return bestPart, bestPrompt, bestName end
+
+    -- 2. Tim FinishPart / Ember / Lantern / Flame / Exit
+    for _, key in ipairs({ "FinishPart", "Finish", "Exit", "Ember", "Lantern", "Flame", "Orb" }) do
+        for _, obj in ipairs(tf:GetDescendants()) do
+            if string.find(string.lower(obj.Name), string.lower(key), 1, true) then
+                local p = obj:IsA("BasePart") and obj or (obj:IsA("Model") and (obj.PrimaryPart or obj:FindFirstChildWhichIsA("BasePart", true)))
+                if p and p.Transparency < 1 then
+                    local pr = obj:FindFirstChildWhichIsA("ProximityPrompt", true)
+                    return p, pr, obj.Name
+                end
+            end
+        end
+    end
+
+    local tt = tf:FindFirstChildOfClass("TouchTransmitter", true)
+    if tt and tt.Parent and tt.Parent:IsA("BasePart") then
+        return tt.Parent, nil, tt.Parent.Name
+    end
+    return nil, nil, ""
+end
+
+function dracoV4.runTrainRage(ch, root, hOff, lvNum)
+    -- Tu bat V4 khi day no
+    local rtObj = ch:FindFirstChild("RaceTransformed")
+    local reObj = ch:FindFirstChild("RaceEnergy")
+    local isTrans = (rtObj ~= nil and rtObj.Value == true)
+    local eVal = reObj and tonumber(reObj.Value) or nil
+    if isTrans then
+        v4State.transformed = true; v4State.energyPct = 100; v4State.label = "V4: DANG BAT"
+    elseif eVal then
+        v4State.transformed = false
+        v4State.energyPct = math.clamp(math.floor(eVal * 100 + 0.5), 0, 100)
+        if eVal >= 0.99 then activateRaceV4Once(false) end
+    end
+
+    local spotPos, islMobs, islLabel = trial.getTrainIslandData(root.Position, lvNum)
+    local v4Tag = isTrans and "V4 ON" or (tostring(v4State.energyPct) .. "%")
+    local xzSpot = (Vector3.new(root.Position.X, 0, root.Position.Z) - Vector3.new(spotPos.X, 0, spotPos.Z)).Magnitude
+    if xzSpot > 550 then
+        local cruiseY = math.max(root.Position.Y, 360)
+        dracoV4.desiredPos = Vector3.new(spotPos.X, cruiseY, spotPos.Z)
+        dracoV4.status = string.format("Draco V4 Train -> %s (%dm)", islLabel, math.floor(xzSpot))
+        return
+    end
+
+    local target = findBestIslandMob(islMobs and islMobs[1] or nil, islMobs, spotPos, true, root.Position)
+    if target then
+        local tRoot = target:FindFirstChild("HumanoidRootPart")
+        local tHead = target:FindFirstChild("Head") or tRoot
+        if tRoot and tHead then
+            dracoV4.desiredPos = Vector3.new(tRoot.Position.X, tHead.Position.Y + hOff, tRoot.Position.Z)
+            dracoV4.status = string.format("Draco V4 Train [%s | %s]: %s", islLabel, v4Tag, target.Name)
+            if (root.Position - tHead.Position).Magnitude <= (hOff + 22) then
+                pcall(function() if tRoot.CanCollide then tRoot.CanCollide = false end end)
+                doSingleTargetAttack(target)
+            end
+            return
+        end
+    end
+
+    dracoV4.desiredPos = spotPos + Vector3.new(0, hOff, 0)
+    dracoV4.status = string.format("Draco V4 Train [%s | %s]: Cho quai...", islLabel, v4Tag)
+end
+
+function dracoV4.step()
+    if (not cfg.autoDracoV4) or fruit.busy or melee.busy or boat.busy or teleIsland.busy then
+        if not cfg.autoDracoV4 then dracoV4.setPhysics(false); dracoV4.status = "Tat" end
+        return
+    end
+
+    if getCurrentSea() ~= 3 then
+        cfg.autoDracoV4 = false
+        dracoV4.setPhysics(false)
+        dracoV4.status = "Can Sea 3"
+        note("Auto Up Draco V4", "Hay qua Sea 3 (Hydra / Dragon Dojo) de up toc Draco V4!")
+        return
+    end
+
+    local lvNum, _, fragN, rName = getStats()
+    if not string.find(string.lower(tostring(rName or "")), "draco", 1, true) then
+        cfg.autoDracoV4 = false
+        dracoV4.setPhysics(false)
+        dracoV4.status = "Can Toc Draco (" .. (rName ~= "" and rName or "?") .. ")"
+        note("Auto Up Draco V4", "Acc hien tai la toc " .. (rName ~= "" and rName or "?") .. "! Hay doi sang toc Draco truoc.")
+        return
+    end
+
+    local now = os.clock()
+    if (not scanCache.v4Scanned) or (now - dracoV4.lastScanAt >= 3.5) then
+        dracoV4.lastScanAt = now
+        pcall(scanV4)
+    end
+
+    if scanCache.v4Full then
+        cfg.autoDracoV4 = false
+        dracoV4.setPhysics(false)
+        dracoV4.status = "DRACO V4 FULL GEAR 5/5!"
+        if not dracoV4.doneNotified then
+            dracoV4.doneNotified = true
+            note("UP DRACO V4 FULL GEAR!", "Chuc mung! Toc Draco cua ban da dat 5/5 Full Gear!")
+        end
+        return
+    end
+
+    local ch = LP.Character
+    local root = ch and ch:FindFirstChild("HumanoidRootPart")
+    local hum = ch and ch:FindFirstChildOfClass("Humanoid")
+    if not ch or not root or not hum or hum.Health <= 0 then
+        dracoV4.desiredPos = nil
+        dracoV4.status = "Draco V4: Hoi sinh..."
+        return
+    end
+
+    local hOff = math.max(tonumber(cfg.farmHeight) or 7, 10)
+    dracoV4.setPhysics(true)
+
+    -- 1. UU TIEN CAO NHAT: DANG O TRONG PHONG DRACO TRIAL -> TU LAM TRIAL DRACO V4
+    local tf = dracoV4.findDracoTrial()
+    if tf then
+        local objPart, objPrompt, objName = dracoV4.findTrialObjective(tf, root.Position)
+        local nearTrial = objPart and ((objPart.Position - root.Position).Magnitude <= 2500)
+        if nearTrial then
+            local reObj = ch:FindFirstChild("RaceEnergy")
+            if reObj and tonumber(reObj.Value) and tonumber(reObj.Value) >= 0.99 then
+                activateRaceV4Once(false)
+            end
+
+            local enemies = workspace:FindFirstChild("Enemies")
+            if enemies then
+                for _, m in ipairs(enemies:GetChildren()) do
+                    if isMobAlive(m) then
+                        local mRoot = m:FindFirstChild("HumanoidRootPart")
+                        local mHead = m:FindFirstChild("Head") or mRoot
+                        if mRoot and (mRoot.Position - root.Position).Magnitude <= 500 then
+                            dracoV4.desiredPos = Vector3.new(mRoot.Position.X, mHead.Position.Y + hOff, mRoot.Position.Z)
+                            dracoV4.status = "Draco Trial: Danh " .. m.Name
+                            if (root.Position - mHead.Position).Magnitude <= (hOff + 22) then
+                                pcall(function() if mRoot.CanCollide then mRoot.CanCollide = false end end)
+                                doSingleTargetAttack(m)
+                            end
+                            return
+                        end
+                    end
+                end
+            end
+
+            local dObj = (root.Position - objPart.Position).Magnitude
+            dracoV4.desiredPos = objPart.Position
+            dracoV4.status = string.format("Draco Trial: %s (%dm)", objName, math.floor(dObj))
+            if dObj <= 16 and (now - dracoV4.lastPromptAt >= 0.45) then
+                dracoV4.lastPromptAt = now
+                if objPrompt and type(fireproximityprompt) == "function" then
+                    pcall(fireproximityprompt, objPrompt)
+                end
+                if type(firetouchinterest) == "function" then
+                    pcall(function()
+                        firetouchinterest(root, objPart, 0)
+                        firetouchinterest(root, objPart, 1)
+                    end)
+                end
+            end
+            return
+        end
+    end
+
+    -- 2. DU DIEU KIEN MUA GEAR V4 NGAY -> TU MUA NANG CAP DRACO V4
+    if scanCache.v4CanBuy then
+        local cost = scanCache.v4BuyCost or 0
+        if cost > 0 and type(fragN) == "number" and fragN < cost then
+            dracoV4.setPhysics(false)
+            dracoV4.status = string.format("Draco V4 (%d/5): Thieu F (%s/%s)", scanCache.v4Gear, fmtNum(fragN), fmtNum(cost))
+            if now - dracoV4.lastWarnAt >= 30 then
+                dracoV4.lastWarnAt = now
+                note("Draco V4: Thieu F", "Can " .. fmtNum(cost) .. " F de mua Gear (Hien co " .. fmtNum(fragN) .. " F)!")
+            end
+            return
+        end
+        dracoV4.status = string.format("Draco V4 (%d/5): Dang mua Gear (%sF)...", scanCache.v4Gear, fmtNum(cost))
+        if now - dracoV4.lastBuyAt >= 3.5 then
+            dracoV4.lastBuyAt = now
+            local okB, msgB = tryBuyGearV4(false)
+            if okB then
+                note("Up Draco V4 OK!", tostring(msgB))
+                if trial.onBuyWhCb then pcall(trial.onBuyWhCb) end
+            end
+        end
+        return
+    end
+
+    -- 3. CAN TRAIN NO V4 -> QUA DAO TRAIN DANH QUAI & TU BIEN HINH DRACO V4
+    if scanCache.v4Code == 1 then
+        dracoV4.runTrainRage(ch, root, hOff, lvNum or 1700)
+        return
+    end
+
+    -- 4. CAN LAM TRIAL DRACO -> KIEM TRA PREHISTORIC ISLAND (NEU DANG SPAWN) HOAC BAY DRAGON DOJO (HYDRA)
+    local preObj, prePos = prehistoric.findIsland()
+    if preObj and prePos then
+        local distPre = (root.Position - prePos).Magnitude
+        if distPre > 550 then
+            local cruiseY = math.max(root.Position.Y, math.max(prePos.Y + 45, 220))
+            dracoV4.desiredPos = Vector3.new(prePos.X, cruiseY, prePos.Z)
+            dracoV4.status = string.format("Draco V4: Bay Dao Nui Lua (%dm)", math.floor(distPre))
+            return
+        end
+        local eggPart, eggPrompt = prehistoric.findDragonEgg(prePos)
+        if eggPart then
+            dracoV4.desiredPos = eggPart.Position + Vector3.new(0, 3, 0)
+            local dEgg = (root.Position - eggPart.Position).Magnitude
+            dracoV4.status = string.format("Draco V4: Nhat Dragon Egg (%dm)", math.floor(dEgg))
+            if dEgg <= 14 and (now - dracoV4.lastPromptAt >= 0.6) then
+                dracoV4.lastPromptAt = now
+                if eggPrompt and type(fireproximityprompt) == "function" then
+                    pcall(fireproximityprompt, eggPrompt)
+                elseif type(firetouchinterest) == "function" then
+                    pcall(function()
+                        firetouchinterest(root, eggPart, 0)
+                        firetouchinterest(root, eggPart, 1)
+                    end)
+                end
+            end
+            return
+        end
+        local golem = prehistoric.findLavaGolem(prePos, root.Position)
+        if golem then
+            local gRoot = golem:FindFirstChild("HumanoidRootPart")
+            local gHead = golem:FindFirstChild("Head") or gRoot
+            if gRoot and gHead then
+                dracoV4.desiredPos = Vector3.new(gRoot.Position.X, gHead.Position.Y + hOff, gRoot.Position.Z)
+                dracoV4.status = "Draco V4: Danh " .. golem.Name
+                if (root.Position - gHead.Position).Magnitude <= (hOff + 24) then
+                    pcall(function() if gRoot.CanCollide then gRoot.CanCollide = false end end)
+                    doSingleTargetAttack(golem)
+                end
+                return
+            end
+        end
+        local pPart, pPrompt = prehistoric.findVolcanoPrompt(prePos)
+        if pPart and pPrompt then
+            dracoV4.desiredPos = pPart.Position + Vector3.new(0, 4, 0)
+            dracoV4.status = "Draco V4: Tuong tac Dao Nui Lua..."
+            if (root.Position - pPart.Position).Magnitude <= 16 and (now - dracoV4.lastPromptAt >= 0.7) then
+                dracoV4.lastPromptAt = now
+                if type(fireproximityprompt) == "function" then pcall(fireproximityprompt, pPrompt) end
+            end
+            return
+        end
+    end
+
+    -- Bay 2 tang toi Dragon Dojo / Dragon Wizard (Hydra Island) de mo Trial Draco / up Gear
+    local wizPos, wizNpc = dracoV4.findWizardPos()
+    local distWiz = (root.Position - wizPos).Magnitude
+    local xzWiz = (Vector3.new(root.Position.X, 0, root.Position.Z) - Vector3.new(wizPos.X, 0, wizPos.Z)).Magnitude
+    if xzWiz > 550 then
+        local cruiseY = math.max(root.Position.Y, math.max(wizPos.Y, 360))
+        dracoV4.desiredPos = Vector3.new(wizPos.X, cruiseY, wizPos.Z)
+        dracoV4.status = string.format("Draco V4 (%d/5): Bay Dragon Dojo (%dm)", scanCache.v4Gear, math.floor(distWiz))
+        return
+    end
+    dracoV4.desiredPos = wizPos
+    dracoV4.status = string.format("Draco V4 (%d/5): Tai Dragon Dojo (%dm)", scanCache.v4Gear, math.floor(distWiz))
+    if distWiz <= 18 and (now - dracoV4.lastPromptAt >= 2.2) then
+        dracoV4.lastPromptAt = now
+        if wizNpc and type(fireproximityprompt) == "function" then
+            local pr = wizNpc:FindFirstChildWhichIsA("ProximityPrompt", true)
+            if pr then pcall(fireproximityprompt, pr) end
+        end
+        local comm = getCommF()
+        if comm then
+            pcall(function() comm:InvokeServer("UpgradeRace", "Check") end)
+        end
+    end
+end
+
+function dracoV4.init()
+    if dracoV4.loopThread then return end
+    dracoV4.loopThread = task.spawn(function()
+        while gui and gui.Parent do
+            if cfg.autoDracoV4 then
+                pcall(dracoV4.step)
+                task.wait(0.16)
+            else
+                task.wait(0.5)
+            end
+        end
+    end)
+end
+
+function dracoV4.cleanup()
+    cfg.autoDracoV4 = false
+    dracoV4.clearPhysics()
+    if dracoV4.loopThread then
+        pcall(task.cancel, dracoV4.loopThread)
+        dracoV4.loopThread = nil
+    end
+end
+
+-- ================= AUTO FULL DRACO V1 -> V3 (SEA 3: DOJO BELTS + DRAGON EGG -> 5 FIRE FLOWERS -> TERRORSHARK) =================
+dracoV13 = {
+    loopThread = nil,
+    noclipConn = nil,
+    holdConn = nil,
+    desiredPos = nil,
+    status = "Tat",
+    pauseSail = false,
+    lastInvCheck = 0,
+    lastRemoteAt = 0,
+    lastPromptAt = 0,
+    lastWarnAt = 0,
+    hasBlackBelt = false,
+    hasDragonEgg = false,
+    beltCount = 0,
+    fireFlowers = 0,
+    cachedTier = 0, -- 0 = Chua Draco, 1 = Draco V1, 2 = Draco V2, 3 = Draco V3+
+    v2Accepted = false,
+    v3Accepted = false,
+    v3KilledTS = false,
+    tsRef = nil,
+    flowerIdx = 1,
+    lastFlowerSwitch = 0,
+    flowerTarget = nil,
+    flowerReachAt = 0,
+    flowerBlacklist = {},
+    doneNotified = false,
+    dojoTrainerPos = Vector3.new(5863, 1208, 872),
+    dragonWizardPos = Vector3.new(5775, 1208, 865),
+    hydraMobSpot = Vector3.new(6240, 58, -1240),
+    hydraFlowerSpots = {
+        Vector3.new(5446, 612, 751),
+        Vector3.new(5240, 615, 220),
+        Vector3.new(4720, 615, -280),
+        Vector3.new(5832, 68, -1105),
+        Vector3.new(6240, 72, -1240),
+        Vector3.new(6670, 390, 240),
+        Vector3.new(5775, 1212, 865)
+    },
+    beltNames = {
+        "Dojo Belt (White)", "Dojo Belt (Yellow)", "Dojo Belt (Orange)", "Dojo Belt (Green)",
+        "Dojo Belt (Blue)", "Dojo Belt (Purple)", "Dojo Belt (Red)", "Dojo Belt (Black)"
+    }
+}
+
+function dracoV13.clearPhysics()
+    dracoV13.desiredPos = nil
+    dracoV13.pauseSail = false
+    dracoV13.flowerTarget = nil
+    dracoV13.flowerReachAt = 0
+    if dracoV13.noclipConn then pcall(function() dracoV13.noclipConn:Disconnect() end); dracoV13.noclipConn = nil end
+    if dracoV13.holdConn then pcall(function() dracoV13.holdConn:Disconnect() end); dracoV13.holdConn = nil end
+    local ch = LP.Character
+    if ch then
+        local root = ch:FindFirstChild("HumanoidRootPart")
+        if root then
+            local oldBv = root:FindFirstChild("CS_Draco13BV")
+            if oldBv then pcall(function() oldBv:Destroy() end) end
+        end
+        if (not farm.isLoopActive()) and (not cfg.autoChest) and (not cfg.autoRaid) and (not cfg.autoSail) and (not cfg.autoPrehistoric) and (not cfg.autoDracoV4) and (not flyPlr.active) and (not trial.isAnyActive()) and (not fruit.busy) and (not melee.busy) and (not boat.busy) and (not teleIsland.busy) then
+            restoreHumanoidStates(ch)
+            restorePassedWalls(true)
+        end
+    end
+end
+
+function dracoV13.setPhysics(on)
+    if on and not dracoV13.noclipConn then
+        dracoV13.noclipConn = RunService.Stepped:Connect(function()
+            if (not cfg.autoDracoV13) or fruit.busy or melee.busy or boat.busy or teleIsland.busy then return end
+            applyFullCharNoclip(LP.Character)
+        end)
+    elseif (not on) and dracoV13.noclipConn then
+        dracoV13.clearPhysics()
+        return
+    end
+    if on and not dracoV13.holdConn then
+        dracoV13.holdConn = RunService.Heartbeat:Connect(function(dt)
+            if (not cfg.autoDracoV13) or fruit.busy or melee.busy or boat.busy or teleIsland.busy then return end
+            local tgtPos = dracoV13.desiredPos; if not tgtPos then return end
+            local ch = LP.Character; local root = ch and ch:FindFirstChild("HumanoidRootPart")
+            local hum = ch and ch:FindFirstChildOfClass("Humanoid")
+            if not root or not hum or hum.Health <= 0 then return end
+            applyFullCharNoclip(ch)
+            smoothFlyStep(ch, root, hum, tgtPos, dt, "CS_Draco13BV", 280)
+        end)
+    elseif (not on) and dracoV13.holdConn then
+        dracoV13.clearPhysics()
+    end
+end
+
+function dracoV13.findNpc(keywords, fallbackPos)
+    for _, parent in ipairs({ workspace:FindFirstChild("NPCs"), ReplicatedStorage:FindFirstChild("NPCs") }) do
+        if parent then
+            for _, npc in ipairs(parent:GetChildren()) do
+                local low = string.lower(npc.Name)
+                for _, kw in ipairs(keywords) do
+                    if string.find(low, kw, 1, true) then
+                        local hrp = npc:FindFirstChild("HumanoidRootPart") or npc:FindFirstChild("Head")
+                        if hrp then return hrp.Position + Vector3.new(0, 3, 0), npc end
+                        local okP, cf = pcall(function() return npc:GetPivot() end)
+                        if okP and cf then return cf.Position + Vector3.new(0, 3, 0), npc end
+                    end
+                end
+            end
+        end
+    end
+    return fallbackPos, nil
+end
+
+function dracoV13.interactNpc(npcObj)
+    if not npcObj then return end
+    if type(fireproximityprompt) == "function" then
+        local pr = npcObj:FindFirstChildWhichIsA("ProximityPrompt", true)
+        if pr then pcall(fireproximityprompt, pr) end
+    end
+    if type(fireclickdetector) == "function" then
+        local cd = npcObj:FindFirstChildWhichIsA("ClickDetector", true)
+        if cd then pcall(fireclickdetector, cd) end
+    end
+end
+
+function dracoV13.flyTo2Stage(root, dst)
+    local xz = (Vector3.new(root.Position.X, 0, root.Position.Z) - Vector3.new(dst.X, 0, dst.Z)).Magnitude
+    if xz > 550 then
+        local cruiseY = math.max(root.Position.Y, math.max(dst.Y, 360))
+        dracoV13.desiredPos = Vector3.new(dst.X, cruiseY, dst.Z)
+        return false, (root.Position - dst).Magnitude
+    end
+    dracoV13.desiredPos = dst
+    return ((root.Position - dst).Magnitude <= 18), (root.Position - dst).Magnitude
+end
+
+function dracoV13.refreshInventory(force)
+    local now = os.clock()
+    if (not force) and (now - dracoV13.lastInvCheck < 4.5) then return end
+    dracoV13.lastInvCheck = now
+
+    local hasBlack = checkToolOwned("Dojo Belt (Black)")
+    local hasEgg = checkToolOwned("Dragon Egg")
+    local bCnt = 0
+    local fCnt = 0
+
+    for _, cont in ipairs({ LP:FindFirstChild("Backpack"), LP.Character }) do
+        if cont then
+            for _, item in ipairs(cont:GetChildren()) do
+                local low = string.lower(item.Name)
+                if string.find(low, "fire flower", 1, true) or string.find(low, "fireflower", 1, true) then
+                    fCnt = fCnt + 1
+                elseif string.find(low, "dragon egg", 1, true) then
+                    hasEgg = true
+                elseif string.find(low, "dojo belt (black)", 1, true) then
+                    hasBlack = true
+                end
+            end
+        end
+    end
+
+    local comm = getCommF()
+    if comm then
+        local okI, inv = pcall(function() return comm:InvokeServer("getInventory") end)
+        if okI and type(inv) == "table" then
+            local beltSet = {}
+            for _, item in ipairs(inv) do
+                if type(item) == "table" and type(item.Name) == "string" then
+                    local nm = item.Name
+                    local low = string.lower(nm)
+                    local cnt = tonumber(item.Count) or 1
+                    if string.find(low, "dojo belt", 1, true) then
+                        beltSet[low] = true
+                        if string.find(low, "black", 1, true) then hasBlack = true end
+                    elseif string.find(low, "dragon egg", 1, true) then
+                        if cnt > 0 then hasEgg = true end
+                    elseif string.find(low, "fire flower", 1, true) or string.find(low, "fireflower", 1, true) then
+                        fCnt = math.max(fCnt, cnt)
+                    end
+                end
+            end
+            for _ in pairs(beltSet) do bCnt = bCnt + 1 end
+        end
+    end
+
+    dracoV13.hasBlackBelt = hasBlack
+    dracoV13.hasDragonEgg = hasEgg
+    dracoV13.beltCount = hasBlack and math.max(bCnt, 8) or bCnt
+    dracoV13.fireFlowers = fCnt
+end
+
+function dracoV13.detectTier(rName)
+    if not string.find(string.lower(tostring(rName or "")), "draco", 1, true) then
+        dracoV13.cachedTier = 0
+        return 0
+    end
+
+    local tier = math.max(dracoV13.cachedTier, 1)
+    local ch = LP.Character
+    local dt = LP:FindFirstChild("Data")
+    local rObj = dt and dt:FindFirstChild("Race")
+
+    -- Kiem tra V4 / Awakening -> da vuot qua V3
+    if checkToolOwned("Awakening") or (ch and (ch:FindFirstChild("RaceEnergy") or ch:FindFirstChild("RaceTransformed"))) then
+        tier = 3
+    end
+
+    -- Kiem tra thuoc tinh trong Data.Race (Evolved / V2 / V3 / Stage)
+    if rObj then
+        local ev = rObj:FindFirstChild("Evolved")
+        if ev and (ev.Value == true or tostring(ev.Value) == "true") then tier = math.max(tier, 2) end
+        for _, k in ipairs({ "V3", "RaceV3", "PrimordialReign" }) do
+            local c = rObj:FindFirstChild(k)
+            if c and (c.Value == true or (tonumber(c.Value) and tonumber(c.Value) >= 1)) then tier = 3 end
+            local at = rObj:GetAttribute(k)
+            if at == true or (tonumber(at) and tonumber(at) >= 1) then tier = 3 end
+        end
+        for _, k in ipairs({ "Stage", "Version", "Tier" }) do
+            local c = rObj:FindFirstChild(k)
+            if c and tonumber(c.Value) then tier = math.max(tier, math.min(3, math.floor(tonumber(c.Value)))) end
+            local at = rObj:GetAttribute(k)
+            if tonumber(at) then tier = math.max(tier, math.min(3, math.floor(tonumber(at)))) end
+        end
+    end
+
+    -- Kiem tra UI ky nang V3 (Primordial Reign) hoac RaceAbility
+    local pg = LP:FindFirstChild("PlayerGui")
+    local main = pg and pg:FindFirstChild("Main")
+    if main then
+        local sk = main:FindFirstChild("Skills")
+        if sk and (sk:FindFirstChild("Primordial Reign") or sk:FindFirstChild("RaceAbility")) then
+            tier = 3
+        end
+    end
+
+    -- Kiem tra nhanh qua Remote DragonWizard (KHONG dung Alchemist/Wenlocktoad vi Sea 3 tra -1/0 gay bo qua Draco V2!)
+    local now = os.clock()
+    if tier < 3 and (now - dracoV13.lastRemoteAt >= 6.0) then
+        dracoV13.lastRemoteAt = now
+        local comm = getCommF()
+        if comm then
+            local okW, resW = pcall(function() return comm:InvokeServer("DragonWizard", "Check") end)
+            if okW then
+                if type(resW) == "number" and resW >= 1 and resW <= 4 then
+                    tier = math.max(tier, math.min(3, math.floor(resW)))
+                elseif type(resW) == "string" then
+                    local lw = string.lower(resW)
+                    if string.find(lw, "terrorshark", 1, true) or string.find(lw, "v3", 1, true) then
+                        tier = math.max(tier, 2)
+                    elseif string.find(lw, "v4", 1, true) or string.find(lw, "primordial", 1, true) then
+                        tier = 3
+                    end
+                end
+            end
+        end
+    end
+
+    dracoV13.cachedTier = tier
+    return tier
+end
+
+function dracoV13.findFireFlower(myPos)
+    local now = os.clock()
+    for ref, expAt in pairs(dracoV13.flowerBlacklist) do
+        if (not ref) or (not ref.Parent) or now >= expAt then dracoV13.flowerBlacklist[ref] = nil end
+    end
+
+    local bestObj, bestPart, bestPrompt, bestDist = nil, nil, nil, math.huge
+    local function scanRoot(container)
+        if not container then return end
+        for _, obj in ipairs(container:GetDescendants()) do
+            if not dracoV13.flowerBlacklist[obj] then
+                local low = string.lower(obj.Name)
+                if string.find(low, "fireflower", 1, true) or string.find(low, "fire flower", 1, true) then
+                    local p = obj:IsA("BasePart") and obj or (obj:IsA("Model") and (obj.PrimaryPart or obj:FindFirstChildWhichIsA("BasePart", true)))
+                    if p and p.Parent and p.Transparency < 1 then
+                        local d = myPos and (p.Position - myPos).Magnitude or 0
+                        if d < bestDist then
+                            bestObj = obj
+                            bestPart = p
+                            bestPrompt = obj:FindFirstChildWhichIsA("ProximityPrompt", true) or p:FindFirstChildWhichIsA("ProximityPrompt")
+                            bestDist = d
+                        end
+                    end
+                end
+            end
+        end
+    end
+
+    local mp = workspace:FindFirstChild("Map")
+    if mp then
+        for _, fName in ipairs({ "Hydra", "HydraIsland", "Waterfall", "DragonDojo", "GreatTree", "Turtle" }) do
+            local sub = mp:FindFirstChild(fName)
+            if sub then scanRoot(sub) end
+        end
+    end
+    if not bestPart then
+        for _, obj in ipairs(workspace:GetChildren()) do
+            if not dracoV13.flowerBlacklist[obj] then
+                local low = string.lower(obj.Name)
+                if string.find(low, "fireflower", 1, true) or string.find(low, "fire flower", 1, true) then
+                    local p = obj:IsA("BasePart") and obj or (obj:IsA("Model") and (obj.PrimaryPart or obj:FindFirstChildWhichIsA("BasePart", true)))
+                    if p and p.Parent and p.Transparency < 1 then
+                        local d = myPos and (p.Position - myPos).Magnitude or 0
+                        if d < bestDist then
+                            bestObj = obj; bestPart = p
+                            bestPrompt = obj:FindFirstChildWhichIsA("ProximityPrompt", true) or p:FindFirstChildWhichIsA("ProximityPrompt")
+                            bestDist = d
+                        end
+                    end
+                end
+            end
+        end
+    end
+    return bestObj, bestPart, bestPrompt, bestDist
+end
+
+function dracoV13.runStageV1(ch, root, hum, hOff)
+    local now = os.clock()
+    local comm = getCommF()
+
+    -- A. DA CO DU BLACK BELT + DRAGON EGG -> BAY DRAGON WIZARD NHAN DRACO V1
+    if dracoV13.hasBlackBelt and dracoV13.hasDragonEgg then
+        dracoV13.pauseSail = true
+        if cfg.autoSail then cfg.autoSail = false; autoSail.clearBoatVel(); autoSail.clearCharPhysics() end
+        dracoV13.setPhysics(true)
+        local wPos, wNpc = dracoV13.findNpc({ "dragon wizard", "ancient dragon" }, dracoV13.dragonWizardPos)
+        local near, dist = dracoV13.flyTo2Stage(root, wPos)
+        dracoV13.status = string.format("Draco V1: Nhan Toc tai Wizard (%dm)", math.floor(dist))
+        if near and (now - dracoV13.lastPromptAt >= 1.8) then
+            dracoV13.lastPromptAt = now
+            dracoV13.interactNpc(wNpc)
+            if comm then
+                pcall(function() comm:InvokeServer("DragonWizard", "Check") end)
+                pcall(function() comm:InvokeServer("DragonWizard", "Buy") end)
+                pcall(function() comm:InvokeServer("DragonWizard", "Race") end)
+            end
+        end
+        return
+    end
+
+    -- B. CHUA CO BLACK BELT -> LAM CHUOI NHIEM VU DOJO TRAINER (DAI TRANG -> DAI DEN)
+    if not dracoV13.hasBlackBelt then
+        local hasQ, qTitle = getActiveQuestInfo()
+        local qLow = string.lower(tostring(qTitle or ""))
+
+        -- Neu dang co nhiem vu Dojo cu the -> tu dong xu ly theo loai nhiem vu
+        if hasQ and (string.find(qLow, "belt", 1, true) or string.find(qLow, "dojo", 1, true) or string.find(qLow, "elite", 1, true) or string.find(qLow, "sea", 1, true) or string.find(qLow, "island", 1, true) or string.find(qLow, "dragon", 1, true)) then
+            if string.find(qLow, "elite", 1, true) then
+                dracoV13.pauseSail = true
+                local elite, isLiveE, ePos = farm.findMatchingModel(function(obj)
+                    if farm.isEliteModel(obj) then return true, nil end
+                    return false, nil
+                end, root.Position, false)
+                if elite then
+                    dracoV13.setPhysics(true)
+                    local dst = (isLiveE and farm.getModelPos(elite)) or ePos
+                    if dst then
+                        local nearE = dracoV13.flyTo2Stage(root, dst + Vector3.new(0, hOff, 0))
+                        dracoV13.status = string.format("Draco V1 [Belt %d/8]: Danh Elite %s", dracoV13.beltCount, elite.Name)
+                        if isLiveE and nearE then doSingleTargetAttack(elite) end
+                    end
+                else
+                    dracoV13.setPhysics(false)
+                    dracoV13.status = string.format("Draco V1 [Belt %d/8]: Cho Elite spawn...", dracoV13.beltCount)
+                end
+                return
+            elseif string.find(qLow, "terror", 1, true) or string.find(qLow, "sea", 1, true) or string.find(qLow, "rumbling", 1, true) or string.find(qLow, "shark", 1, true) then
+                -- Nhiem vu Sea Event: uu tien danh Sea Beast / Terrorshark neu dang spawn, khong thi lai thuyen ra bien
+                local sb, sbPart = seabeast.findNearest(root.Position)
+                if sb and sbPart then
+                    dracoV13.pauseSail = true
+                    if hum.Sit then pcall(function() hum.Sit = false end) end
+                    dracoV13.setPhysics(true)
+                    local tgt = Vector3.new(sbPart.Position.X, math.max(sbPart.Position.Y + 34, 45), sbPart.Position.Z)
+                    dracoV13.desiredPos = tgt
+                    dracoV13.status = string.format("Draco V1 [Belt %d/8]: Danh Sea Beast", dracoV13.beltCount)
+                    if (root.Position - tgt).Magnitude <= 32 then seabeast.attack(sb, sbPart) end
+                    return
+                end
+                local ts, isLiveT, tPos = farm.findMatchingModel(function(obj)
+                    if farm.modelMatchesAny(obj, { "Terrorshark", "Terror Shark" }) then return true, nil end
+                    return false, nil
+                end, root.Position, true)
+                if ts and isLiveT then
+                    dracoV13.pauseSail = true
+                    if hum.Sit then pcall(function() hum.Sit = false end) end
+                    dracoV13.setPhysics(true)
+                    local tRoot = ts:FindFirstChild("HumanoidRootPart")
+                    if tRoot then
+                        dracoV13.desiredPos = Vector3.new(tRoot.Position.X, math.max(tRoot.Position.Y + 26, 36), tRoot.Position.Z)
+                        dracoV13.status = string.format("Draco V1 [Belt %d/8]: Danh Terrorshark", dracoV13.beltCount)
+                        if (root.Position - dracoV13.desiredPos).Magnitude <= 32 then terrorshark.attack(ts, tRoot) end
+                        return
+                    end
+                end
+                dracoV13.pauseSail = false
+                dracoV13.setPhysics(false)
+                if not cfg.autoSail then cfg.autoSail = true end
+                dracoV13.status = string.format("Draco V1 [Belt %d/8]: Ra bien lam NV Sea...", dracoV13.beltCount)
+                return
+            else
+                -- Nhiem vu danh quai quanh Hydra / Dojo
+                dracoV13.pauseSail = true
+                dracoV13.setPhysics(true)
+                local hydraMobs = getIslandMobList(3, "hydra")
+                local nearH = dracoV13.flyTo2Stage(root, dracoV13.hydraMobSpot + Vector3.new(0, hOff, 0))
+                local mob = findBestIslandMob(hydraMobs[1], hydraMobs, dracoV13.hydraMobSpot, true, root.Position)
+                if mob then
+                    local mRoot = mob:FindFirstChild("HumanoidRootPart")
+                    local mHead = mob:FindFirstChild("Head") or mRoot
+                    if mRoot and mHead then
+                        dracoV13.desiredPos = Vector3.new(mRoot.Position.X, mHead.Position.Y + hOff, mRoot.Position.Z)
+                        dracoV13.status = string.format("Draco V1 [Belt %d/8]: %s", dracoV13.beltCount, mob.Name)
+                        if (root.Position - mHead.Position).Magnitude <= (hOff + 22) then
+                            pcall(function() if mRoot.CanCollide then mRoot.CanCollide = false end end)
+                            doSingleTargetAttack(mob)
+                        end
+                    end
+                else
+                    dracoV13.status = string.format("Draco V1 [Belt %d/8]: Cho quai Hydra...", dracoV13.beltCount)
+                end
+                return
+            end
+        end
+
+        -- Chua co NV Dojo -> Bay den Dojo Trainer nhan / tra Dai
+        dracoV13.pauseSail = true
+        if cfg.autoSail then cfg.autoSail = false; autoSail.clearBoatVel(); autoSail.clearCharPhysics() end
+        dracoV13.setPhysics(true)
+        local dPos, dNpc = dracoV13.findNpc({ "dojo trainer" }, dracoV13.dojoTrainerPos)
+        local nearD, distD = dracoV13.flyTo2Stage(root, dPos)
+        dracoV13.status = string.format("Draco V1 [Belt %d/8]: Dojo Trainer (%dm)", dracoV13.beltCount, math.floor(distD))
+        if nearD and (now - dracoV13.lastPromptAt >= 2.0) then
+            dracoV13.lastPromptAt = now
+            dracoV13.interactNpc(dNpc)
+            if comm then
+                pcall(function() comm:InvokeServer("DojoTrainer", "Claim") end)
+                pcall(function() comm:InvokeServer("DojoTrainer", "Start") end)
+            end
+        end
+        return
+    end
+
+    -- C. DA CO BLACK BELT, THIEU DRAGON EGG -> SAN PREHISTORIC ISLAND NHAT TRUNG RONG
+    local preObj, prePos = prehistoric.findIsland()
+    if preObj and prePos then
+        dracoV13.pauseSail = true
+        if hum.Sit then pcall(function() hum.Sit = false end) end
+        dracoV13.setPhysics(true)
+        local distPre = (root.Position - prePos).Magnitude
+        if distPre > 550 then
+            dracoV13.desiredPos = Vector3.new(prePos.X, math.max(root.Position.Y, math.max(prePos.Y + 45, 220)), prePos.Z)
+            dracoV13.status = string.format("Draco V1: Bay Dao Nui Lua lay Egg (%dm)", math.floor(distPre))
+            return
+        end
+        local eggPart, eggPrompt = prehistoric.findDragonEgg(prePos)
+        if eggPart then
+            dracoV13.desiredPos = eggPart.Position + Vector3.new(0, 3, 0)
+            local dEgg = (root.Position - eggPart.Position).Magnitude
+            dracoV13.status = string.format("Draco V1: Nhat Dragon Egg (%dm)", math.floor(dEgg))
+            if dEgg <= 14 and (now - dracoV13.lastPromptAt >= 0.5) then
+                dracoV13.lastPromptAt = now
+                if eggPrompt and type(fireproximityprompt) == "function" then pcall(fireproximityprompt, eggPrompt) end
+                if type(firetouchinterest) == "function" then
+                    pcall(function() firetouchinterest(root, eggPart, 0); firetouchinterest(root, eggPart, 1) end)
+                end
+            end
+            return
+        end
+        local golem = prehistoric.findLavaGolem(prePos, root.Position)
+        if golem then
+            local gRoot = golem:FindFirstChild("HumanoidRootPart")
+            local gHead = golem:FindFirstChild("Head") or gRoot
+            if gRoot and gHead then
+                dracoV13.desiredPos = Vector3.new(gRoot.Position.X, gHead.Position.Y + hOff, gRoot.Position.Z)
+                dracoV13.status = "Draco V1: Danh " .. golem.Name .. " (Dao Nui Lua)"
+                if (root.Position - gHead.Position).Magnitude <= (hOff + 24) then
+                    pcall(function() if gRoot.CanCollide then gRoot.CanCollide = false end end)
+                    doSingleTargetAttack(golem)
+                end
+                return
+            end
+        end
+        local pPart, pPrompt = prehistoric.findVolcanoPrompt(prePos)
+        if pPart and pPrompt then
+            dracoV13.desiredPos = pPart.Position + Vector3.new(0, 4, 0)
+            dracoV13.status = "Draco V1: Tuong tac Dao Nui Lua..."
+            if (root.Position - pPart.Position).Magnitude <= 16 and (now - dracoV13.lastPromptAt >= 0.6) then
+                dracoV13.lastPromptAt = now
+                if type(fireproximityprompt) == "function" then pcall(fireproximityprompt, pPrompt) end
+            end
+            return
+        end
+        dracoV13.desiredPos = prePos + Vector3.new(0, 45, 0)
+        dracoV13.status = "Draco V1: Cho Golem / Dragon Egg..."
+    else
+        dracoV13.pauseSail = false
+        dracoV13.setPhysics(false)
+        if not cfg.autoSail then cfg.autoSail = true end
+        dracoV13.status = "Draco V1: Ra bien san Dao Nui Lua (Dragon Egg)..."
+    end
+end
+
+function dracoV13.runStageV2(ch, root, beliN)
+    local now = os.clock()
+    local comm = getCommF()
+    dracoV13.pauseSail = true
+    if cfg.autoSail then cfg.autoSail = false; autoSail.clearBoatVel(); autoSail.clearCharPhysics() end
+    dracoV13.setPhysics(true)
+
+    -- A. CHUA NHAN NV V2 HOAC DA DU 5 FIRE FLOWERS -> BAY TOI DRAGON WIZARD NHAN NV / UP DRACO V2
+    if (not dracoV13.v2Accepted) or (dracoV13.fireFlowers >= 5) then
+        if dracoV13.fireFlowers >= 5 and type(beliN) == "number" and beliN < 1000000 then
+            dracoV13.setPhysics(false)
+            dracoV13.status = "Draco V2: Du 5/5 Hoa! Thieu Beli (" .. fmtNum(beliN) .. "/1M)"
+            if now - dracoV13.lastWarnAt >= 30 then
+                dracoV13.lastWarnAt = now
+                note("Draco V2: Thieu Beli", "Can 1,000,000 Beli de nang cap Draco V2!")
+            end
+            return
+        end
+        local wPos, wNpc = dracoV13.findNpc({ "dragon wizard", "ancient dragon" }, dracoV13.dragonWizardPos)
+        local nearW, distW = dracoV13.flyTo2Stage(root, wPos)
+        dracoV13.status = (dracoV13.fireFlowers >= 5)
+            and string.format("Draco V2 (5/5 Hoa): Tra NV & Up V2 (%dm)", math.floor(distW))
+            or string.format("Draco V2: Nhan NV 5 Fire Flowers (%dm)", math.floor(distW))
+        if nearW and (now - dracoV13.lastPromptAt >= 1.8) then
+            dracoV13.lastPromptAt = now
+            dracoV13.interactNpc(wNpc)
+            if comm then
+                pcall(function() comm:InvokeServer("DragonWizard", "Check") end)
+                pcall(function() comm:InvokeServer("DragonWizard", "Upgrade") end)
+                pcall(function() comm:InvokeServer("Alchemist", "1") end)
+                pcall(function() comm:InvokeServer("Alchemist", "2") end)
+                if dracoV13.fireFlowers >= 5 then
+                    pcall(function() comm:InvokeServer("Alchemist", "3") end)
+                end
+            end
+            dracoV13.v2Accepted = true
+            dracoV13.lastRemoteAt = 0
+        end
+        return
+    end
+
+    -- B. TIM & NHAT 5 FIRE FLOWERS TREN HYDRA ISLAND
+    local fObj, fPart, fPrompt, fDist = dracoV13.findFireFlower(root.Position)
+    if fObj and fPart then
+        if dracoV13.flowerTarget ~= fObj then
+            dracoV13.flowerTarget = fObj
+            dracoV13.flowerReachAt = 0
+        end
+        local nearF = dracoV13.flyTo2Stage(root, fPart.Position + Vector3.new(0, 2, 0))
+        dracoV13.status = string.format("Draco V2 (%d/5 Hoa): Nhat Fire Flower (%dm)", dracoV13.fireFlowers, math.floor(fDist))
+        if fDist <= 15 or nearF then
+            if dracoV13.flowerReachAt == 0 then dracoV13.flowerReachAt = now end
+            if fDist <= 8 then pcall(function() root.CFrame = CFrame.new(fPart.Position) end) end
+            if fPrompt and type(fireproximityprompt) == "function" then
+                pcall(fireproximityprompt, fPrompt)
+            end
+            if type(firetouchinterest) == "function" then
+                pcall(function() firetouchinterest(root, fPart, 0); firetouchinterest(root, fPart, 1) end)
+            end
+            if (not fObj.Parent) or (not fPart.Parent) or fPart.Transparency >= 1 then
+                dracoV13.flowerBlacklist[fObj] = now + 15
+                dracoV13.flowerTarget = nil; dracoV13.flowerReachAt = 0
+                dracoV13.lastInvCheck = 0
+            elseif now - dracoV13.flowerReachAt >= 2.2 then
+                dracoV13.flowerBlacklist[fObj] = now + 20
+                dracoV13.flowerTarget = nil; dracoV13.flowerReachAt = 0
+            end
+        end
+        return
+    end
+
+    -- Tuan tra cac diem quanh Hydra Island de tim Fire Flower spawn
+    dracoV13.flowerTarget = nil; dracoV13.flowerReachAt = 0
+    local wp = dracoV13.hydraFlowerSpots[dracoV13.flowerIdx] or dracoV13.hydraFlowerSpots[1]
+    local nearWp, dWp = dracoV13.flyTo2Stage(root, wp)
+    dracoV13.status = string.format("Draco V2 (%d/5 Hoa): Quet Hydra %d/%d (%dm)", dracoV13.fireFlowers, dracoV13.flowerIdx, #dracoV13.hydraFlowerSpots, math.floor(dWp))
+    if nearWp or dWp <= 45 or (now - dracoV13.lastFlowerSwitch >= 8.0) then
+        dracoV13.flowerIdx = (dracoV13.flowerIdx % #dracoV13.hydraFlowerSpots) + 1
+        dracoV13.lastFlowerSwitch = now
+    end
+end
+
+function dracoV13.runStageV3(ch, root, hum, beliN)
+    local now = os.clock()
+    local comm = getCommF()
+
+    -- Kiem tra Terrorshark dang danh da chet chua
+    if dracoV13.tsRef then
+        local dead = (not dracoV13.tsRef.Parent)
+        if not dead then
+            local th = dracoV13.tsRef:FindFirstChildOfClass("Humanoid")
+            if th and th.Health <= 0 then dead = true end
+        end
+        if dead then
+            dracoV13.tsRef = nil
+            dracoV13.v3KilledTS = true
+            note("Draco V3: Ha Terrorshark!", "Da ha Terrorshark -> Dang quay ve Dragon Wizard up Draco V3!")
+        end
+    end
+
+    -- A. CHUA NHAN NV V3 HOAC DA HA TERRORSHARK -> BAY DRAGON WIZARD NHAN NV / UP DRACO V3
+    if (not dracoV13.v3Accepted) or dracoV13.v3KilledTS then
+        dracoV13.pauseSail = true
+        if cfg.autoSail then cfg.autoSail = false; autoSail.clearBoatVel(); autoSail.clearCharPhysics() end
+        if dracoV13.v3KilledTS and type(beliN) == "number" and beliN < 3000000 then
+            dracoV13.setPhysics(false)
+            dracoV13.status = "Draco V3: Xong TS! Thieu Beli (" .. fmtNum(beliN) .. "/3M)"
+            if now - dracoV13.lastWarnAt >= 30 then
+                dracoV13.lastWarnAt = now
+                note("Draco V3: Thieu Beli", "Can 3,000,000 Beli de nang cap Draco V3!")
+            end
+            return
+        end
+        dracoV13.setPhysics(true)
+        local wPos, wNpc = dracoV13.findNpc({ "dragon wizard", "ancient dragon" }, dracoV13.dragonWizardPos)
+        local nearW, distW = dracoV13.flyTo2Stage(root, wPos)
+        dracoV13.status = dracoV13.v3KilledTS
+            and string.format("Draco V3: Tra NV & Up V3 (%dm)", math.floor(distW))
+            or string.format("Draco V3: Nhan NV Terrorshark (%dm)", math.floor(distW))
+        if nearW and (now - dracoV13.lastPromptAt >= 1.8) then
+            dracoV13.lastPromptAt = now
+            dracoV13.interactNpc(wNpc)
+            if comm then
+                pcall(function() comm:InvokeServer("DragonWizard", "Check") end)
+                pcall(function() comm:InvokeServer("DragonWizard", "Upgrade") end)
+                pcall(function() comm:InvokeServer("Wenlocktoad", "1") end)
+                pcall(function() comm:InvokeServer("Wenlocktoad", "2") end)
+                if dracoV13.v3KilledTS then
+                    pcall(function() comm:InvokeServer("Wenlocktoad", "3") end)
+                end
+            end
+            dracoV13.v3Accepted = true
+            dracoV13.lastRemoteAt = 0
+        end
+        return
+    end
+
+    -- B. SAN & HA TERRORSHARK NGOAI BIEN SEA DANGER
+    local ts, isLiveT, tPos = farm.findMatchingModel(function(obj)
+        if farm.modelMatchesAny(obj, { "Terrorshark", "Terror Shark" }) then
+            return true, nil
+        end
+        return false, nil
+    end, root.Position, true)
+
+    if ts then
+        dracoV13.pauseSail = true
+        if hum.Sit then pcall(function() hum.Sit = false end) end
+        dracoV13.setPhysics(true)
+        dracoV13.tsRef = ts
+        if not isLiveT then
+            local dst = tPos or farm.getModelPos(ts)
+            if dst then
+                dracoV13.flyTo2Stage(root, dst + Vector3.new(0, 28, 0))
+                dracoV13.status = string.format("Draco V3: Bay -> Terrorshark (%dm)", math.floor((root.Position - dst).Magnitude))
+            end
+            return
+        end
+        local bRoot = ts:FindFirstChild("HumanoidRootPart")
+        local bHead = ts:FindFirstChild("Head") or bRoot
+        local bHum = ts:FindFirstChildOfClass("Humanoid")
+        if bRoot and bHead and bHum and bHum.Health > 0 then
+            local hpPct = (bHum.MaxHealth > 0) and math.floor((bHum.Health / bHum.MaxHealth) * 100 + 0.5) or 100
+            local hoverPos = Vector3.new(bRoot.Position.X, math.max(bHead.Position.Y + 24, 34), bRoot.Position.Z)
+            dracoV13.desiredPos = hoverPos
+            dracoV13.status = string.format("Draco V3: Danh Terrorshark (%d%%)", hpPct)
+            if (root.Position - hoverPos).Magnitude <= 32 then
+                pcall(function() if bRoot.CanCollide then bRoot.CanCollide = false end end)
+                terrorshark.attack(ts, bRoot)
+            end
+        end
+        return
+    end
+
+    -- Chua thay Terrorshark -> Tu bat Auto Sail lai thuyen ra bien Sea Danger san Terrorshark
+    dracoV13.pauseSail = false
+    dracoV13.setPhysics(false)
+    if not cfg.autoSail then cfg.autoSail = true end
+    dracoV13.status = "Draco V3: Ra bien san Terrorshark... (" .. tostring(autoSail.sailStatus) .. ")"
+end
+
+function dracoV13.step()
+    if (not cfg.autoDracoV13) or fruit.busy or melee.busy or boat.busy or teleIsland.busy then
+        if not cfg.autoDracoV13 then
+            dracoV13.pauseSail = false
+            dracoV13.setPhysics(false)
+            dracoV13.status = "Tat"
+        end
+        return
+    end
+
+    if getCurrentSea() ~= 3 then
+        cfg.autoDracoV13 = false
+        dracoV13.setPhysics(false)
+        dracoV13.status = "Can Sea 3"
+        note("Full Draco V1-V3", "Hay qua Sea 3 (Hydra / Dragon Dojo) de chay Auto Full Draco V1 -> V3!")
+        return
+    end
+
+    local ch = LP.Character
+    local root = ch and ch:FindFirstChild("HumanoidRootPart")
+    local hum = ch and ch:FindFirstChildOfClass("Humanoid")
+    if not ch or not root or not hum or hum.Health <= 0 then
+        dracoV13.desiredPos = nil
+        dracoV13.status = "Draco V1-V3: Hoi sinh..."
+        return
+    end
+
+    local _, beliN, _, rName = getStats()
+    local hOff = math.max(tonumber(cfg.farmHeight) or 7, 10)
+    dracoV13.refreshInventory(false)
+    local tier = dracoV13.detectTier(rName)
+
+    if tier >= 3 then
+        cfg.autoDracoV13 = false
+        dracoV13.pauseSail = false
+        if cfg.autoSail then cfg.autoSail = false; autoSail.clearBoatVel(); autoSail.clearCharPhysics() end
+        dracoV13.setPhysics(false)
+        dracoV13.status = "HOAN TAT DRACO V3!"
+        if not dracoV13.doneNotified then
+            dracoV13.doneNotified = true
+            note("FULL DRACO V1-V3 XONG!", "Ban da dat Toc Draco V3! Co the bat [Auto Up Draco V4] ngay.")
+        end
+        return
+    end
+
+    if tier == 0 then
+        dracoV13.runStageV1(ch, root, hum, hOff)
+    elseif tier == 1 then
+        dracoV13.runStageV2(ch, root, beliN)
+    else
+        dracoV13.runStageV3(ch, root, hum, beliN)
+    end
+end
+
+function dracoV13.init()
+    if dracoV13.loopThread then return end
+    dracoV13.loopThread = task.spawn(function()
+        while gui and gui.Parent do
+            if cfg.autoDracoV13 then
+                pcall(dracoV13.step)
+                task.wait(0.16)
+            else
+                task.wait(0.5)
+            end
+        end
+    end)
+end
+
+function dracoV13.cleanup()
+    cfg.autoDracoV13 = false
+    dracoV13.pauseSail = false
+    dracoV13.tsRef = nil
+    dracoV13.clearPhysics()
+    if dracoV13.loopThread then
+        pcall(task.cancel, dracoV13.loopThread)
+        dracoV13.loopThread = nil
     end
 end
 
@@ -12408,6 +14037,8 @@ ui.tgAutoV4   = mkToggleCard(pgRace, "Auto Bat Toc V4", "Day thanh RaceEnergy tu
 ui.tgV4Rage   = mkToggleCard(pgRace, "Auto Train No V4 (Danh Quai -> Bien Hinh)", "Tu qua dao chi dinh danh 2-3 quai cay no 100% va tu bien hinh V4")
 ui.tgBuyV4    = mkToggleCard(pgRace, "Auto Buy Gear V4", "Du train & du F tu dong mua nang cap + gui Webhook")
 ui.tgTrial    = mkToggleCard(pgRace, "Auto Trial (Train 2-3 Quai -> Mua -> Dai Thu)", "Can train tu qua dao chi farm 2-3 quai, bat V4, mua gear -> du trial tu bay len Dai Thu")
+ui.tgDracoV13 = mkToggleCard(pgRace, "Auto Full Draco V1 -> V3 (Sea 3)", "Tu lay Draco V1 (Dai Den + Dragon Egg) -> Up V2 (5 Fire Flowers) -> Up V3 (Ha Terrorshark)")
+ui.tgDracoV4  = mkToggleCard(pgRace, "Auto Up Draco V4 (Sea 3)", "Tu check Gear -> Train No V4 -> Mua Gear -> Lam Trial Draco / Dao Nui Lua / Dragon Dojo")
 ui.tgV4Train  = mkToggleCard(pgRace, "Tu Qua Dao Train V4 Trong Auto Trial", "Bat: Can train tu qua dao chi farm 2-3 quai, bat V4, mua gear -> du trial tu bay len lai")
 ui.tgKillTr   = mkToggleCard(pgRace, "Auto Kill Player (Sau Trial)", "Xong Trial tu dong bay danh & ket lieu nguoi choi trong dau truong")
 ui.tgKillNow  = mkToggleCard(pgRace, "Kill Player Ngay (PvP / Trial)", "Bat de san & danh nhanh nguoi choi gan nhat / trong phong PvP")
@@ -13016,6 +14647,14 @@ local function syncUI()
     end
     ui.tgBuyV4:set(cfg.autoBuyV4)
     ui.tgTrial:set(cfg.autoTrial)
+    if ui.tgDracoV13 then
+        ui.tgDracoV13:set(cfg.autoDracoV13)
+        ui.tgDracoV13.subLbl.Text = cfg.autoDracoV13 and dracoV13.status or "Tu lay Draco V1 (Dai Den + Dragon Egg) -> Up V2 (5 Fire Flowers) -> Up V3 (Ha Terrorshark)"
+    end
+    if ui.tgDracoV4 then
+        ui.tgDracoV4:set(cfg.autoDracoV4)
+        ui.tgDracoV4.subLbl.Text = cfg.autoDracoV4 and dracoV4.status or "Tu check Gear -> Train No V4 -> Mua Gear -> Lam Trial Draco / Dao Nui Lua / Dragon Dojo"
+    end
     if ui.tgV4Train then ui.tgV4Train:set(cfg.v4AutoTrain) end
     if ui.tgKillTr then ui.tgKillTr:set(cfg.killTrialPlr) end
     if ui.tgKillNow then
@@ -13221,7 +14860,7 @@ local fpsConn = RunService.RenderStepped:Connect(function(dt)
 end)
 gui.AncestryChanged:Connect(function(_, p)
     if not p then
-        farm.stopAllFarmModes(); cfg.aimBody = false; setAimBodyLoop(false); stopFlyToPlayer(true); trial.stopAllModes(); setTrialPhysics(false); cfg.autoV3Follow = false; v3Sync.disconnectAll(); cfg.skillAutoFly = false; skillFly.cleanup(); freeFly.cleanup(); autoPvp.cleanup(); autoClick.cleanup(); skillMacro.cleanup(); weaponSwitch.cleanup(); skillCD.cleanup(); nearHit.cleanup(); autoHaki.cleanup(); upRace.cleanup(); flowerV2.cleanup(); questV3.cleanup(); tushita.cleanup(); yama.cleanup(); cdk.cleanup(); cyborg.cleanup(); seabeast.cleanup(); boat.cleanup(); autoSail.cleanup(); teleIsland.cleanup(); farmMat.cleanup(); autoGod.cleanup(); autoDragonTalon.cleanup(); autoEClaw.cleanup(); tyrant.cleanup(); terrorshark.cleanup(); prehistoric.cleanup(); farm39q.cleanup(); srv.cleanupFullMoon(); cfg.speedWalk = false; cfg.highJump = false; movement.cleanup(); moveCtrl.cleanup(); fruit.busy = false; fruit.cancel = true; fruit.clearPhysics(); melee.busy = false; melee.cancel = true; melee.clearPhysics(); cfg.autoChest = false; chest.setPhysics(false); cfg.autoRaid = false; raid.setPhysics(false)
+        farm.stopAllFarmModes(); cfg.aimBody = false; setAimBodyLoop(false); stopFlyToPlayer(true); trial.stopAllModes(); setTrialPhysics(false); cfg.autoV3Follow = false; v3Sync.disconnectAll(); cfg.skillAutoFly = false; skillFly.cleanup(); freeFly.cleanup(); autoPvp.cleanup(); autoClick.cleanup(); skillMacro.cleanup(); weaponSwitch.cleanup(); skillCD.cleanup(); nearHit.cleanup(); autoHaki.cleanup(); upRace.cleanup(); flowerV2.cleanup(); questV3.cleanup(); dracoV4.cleanup(); dracoV13.cleanup(); tushita.cleanup(); yama.cleanup(); cdk.cleanup(); cyborg.cleanup(); seabeast.cleanup(); boat.cleanup(); autoSail.cleanup(); teleIsland.cleanup(); farmMat.cleanup(); autoGod.cleanup(); autoDragonTalon.cleanup(); autoEClaw.cleanup(); tyrant.cleanup(); terrorshark.cleanup(); prehistoric.cleanup(); farm39q.cleanup(); srv.cleanupFullMoon(); cfg.speedWalk = false; cfg.highJump = false; movement.cleanup(); moveCtrl.cleanup(); fruit.busy = false; fruit.cancel = true; fruit.clearPhysics(); melee.busy = false; melee.cancel = true; melee.clearPhysics(); cfg.autoChest = false; chest.setPhysics(false); cfg.autoRaid = false; raid.setPhysics(false)
         if not cfg.render3D then pcall(function() RunService:Set3dRenderingEnabled(true) end) end
         if fpsConn then pcall(function() fpsConn:Disconnect() end) end
         if plrLeaveConn then pcall(function() plrLeaveConn:Disconnect() end) end
@@ -13312,6 +14951,8 @@ local function refresh()
     if cfg.autoTyrant then table.insert(extraParts, tyrant.status) end
     if cfg.autoTerrorShark then table.insert(extraParts, terrorshark.status) end
     if cfg.autoPrehistoric then table.insert(extraParts, prehistoric.status) end
+    if cfg.autoDracoV13 then table.insert(extraParts, dracoV13.status) end
+    if cfg.autoDracoV4 then table.insert(extraParts, dracoV4.status) end
     if cfg.autoFarm39Q then table.insert(extraParts, farm39q.status) end
     if farm.isLoopActive() then table.insert(extraParts, farm.status) end
     if cfg.autoV4 then table.insert(extraParts, v4State.label) end
@@ -13330,7 +14971,7 @@ local function refresh()
     if cfg.autoRaceV2V3 or upRace.busy then table.insert(extraParts, "V2-V3") end
     if cfg.autoHopFM then table.insert(extraParts, "HopFM") end
     if cfg.mCDK then table.insert(extraParts, buildCdkText()) end
-    if cfg.mV4 or cfg.autoBuyV4 or cfg.autoTrial or trial.trainOnlyMode then table.insert(extraParts, buildV4Text()) end
+    if cfg.mV4 or cfg.autoBuyV4 or cfg.autoTrial or cfg.autoDracoV4 or trial.trainOnlyMode then table.insert(extraParts, buildV4Text()) end
     if cfg.espOn then table.insert(extraParts, "ESP:" .. tostring(esp.count)) end
     local extraLine = table.concat(extraParts, "  |  "); local hasExtra = (#extraParts > 0)
 
@@ -14545,6 +16186,60 @@ ui.tgV4Train.hit.MouseButton1Click:Connect(function()
     note("Auto Train V4", cfg.v4AutoTrain and ("ON: Qua " .. trial.getTrainIslandLabel(cfg.v4TrainIsland) .. " farm 2-3 quai -> Bat V4 -> Mua Gear -> Bay Dai Thu!") or "OFF: Chi bay Dai Thu & lam Trial.")
 end)
 
+ui.tgDracoV13.hit.MouseButton1Click:Connect(function()
+    cfg.autoDracoV13 = not cfg.autoDracoV13
+    if cfg.autoDracoV13 then
+        dracoV13.doneNotified = false
+        dracoV13.lastInvCheck = 0
+        dracoV13.lastRemoteAt = 0
+        dracoV13.cachedTier = 0
+        dracoV13.v2Accepted = false
+        dracoV13.v3Accepted = false
+        dracoV13.v3KilledTS = false
+        dracoV13.tsRef = nil
+        if farm.isLoopActive() then farm.stopAllFarmModes() end
+        if cfg.autoChest then cfg.autoChest = false; chest.setPhysics(false) end
+        if cfg.autoRaid then cfg.autoRaid = false; raid.setPhysics(false) end
+        if cfg.autoPrehistoric then cfg.autoPrehistoric = false; prehistoric.setPhysics(false) end
+        if cfg.autoDracoV4 then cfg.autoDracoV4 = false; dracoV4.setPhysics(false) end
+        if cfg.autoMaterial then cfg.autoMaterial = false; farmMat.setPhysics(false) end
+        if cfg.autoGod then cfg.autoGod = false; autoGod.setPhysics(false) end
+        if cfg.autoDragonTalon then cfg.autoDragonTalon = false; autoDragonTalon.setPhysics(false) end
+        if cfg.autoEClaw then cfg.autoEClaw = false; autoEClaw.setPhysics(false) end
+        if flyPlr.active then stopFlyToPlayer(true) end
+        if trial.isAnyActive() then trial.stopAllModes(); setTrialPhysics(false) end
+    else
+        dracoV13.setPhysics(false)
+    end
+    syncUI(); refresh(); saveAll()
+    note(cfg.autoDracoV13 and "Full Draco V1-V3: ON" or "Full Draco V1-V3: OFF",
+        cfg.autoDracoV13 and "Dang chay quy trinh Full Draco V1 -> V3 (Sea 3)!" or "Da tat Auto Full Draco V1 -> V3.")
+end)
+ui.tgDracoV4.hit.MouseButton1Click:Connect(function()
+    cfg.autoDracoV4 = not cfg.autoDracoV4
+    if cfg.autoDracoV4 then
+        cfg.mV4 = true
+        dracoV4.doneNotified = false
+        dracoV4.lastScanAt = 0
+        if farm.isLoopActive() then farm.stopAllFarmModes() end
+        if cfg.autoChest then cfg.autoChest = false; chest.setPhysics(false) end
+        if cfg.autoRaid then cfg.autoRaid = false; raid.setPhysics(false) end
+        if cfg.autoSail then cfg.autoSail = false; autoSail.clearBoatVel(); autoSail.clearCharPhysics() end
+        if cfg.autoPrehistoric then cfg.autoPrehistoric = false; prehistoric.setPhysics(false) end
+        if cfg.autoDracoV13 then cfg.autoDracoV13 = false; dracoV13.setPhysics(false) end
+        if cfg.autoMaterial then cfg.autoMaterial = false; farmMat.setPhysics(false) end
+        if cfg.autoGod then cfg.autoGod = false; autoGod.setPhysics(false) end
+        if cfg.autoDragonTalon then cfg.autoDragonTalon = false; autoDragonTalon.setPhysics(false) end
+        if cfg.autoEClaw then cfg.autoEClaw = false; autoEClaw.setPhysics(false) end
+        if flyPlr.active then stopFlyToPlayer(true) end
+        if trial.isAnyActive() then trial.stopAllModes(); setTrialPhysics(false) end
+    else
+        dracoV4.setPhysics(false)
+    end
+    syncUI(); refresh(); saveAll()
+    note(cfg.autoDracoV4 and "Auto Up Draco V4: ON" or "Auto Up Draco V4: OFF",
+        cfg.autoDracoV4 and "Dang chay quy trinh Up Draco V4 (Sea 3)!" or "Da tat Auto Up Draco V4.")
+end)
 ui.tgTrial.hit.MouseButton1Click:Connect(function()
     cfg.autoTrial = not cfg.autoTrial
     if cfg.autoTrial then cfg.autoTrainV4Rage = false end
@@ -14552,6 +16247,10 @@ ui.tgTrial.hit.MouseButton1Click:Connect(function()
     trial.trainOnlyMode = false
     trial.waitingManualTalk = false
     trial.manualNotified = false
+    trial.waitingAtDoor = false
+    trial.skyInTrial = false
+    trial.skyLastTouch = 0
+    trial.skyFinishPos = nil
     trial.allowLeaveTemple = false
     trial.trainStartedInCycle = false
     trial.resetTrainState()
@@ -14560,6 +16259,8 @@ ui.tgTrial.hit.MouseButton1Click:Connect(function()
         trial.lastV4ScanAt = 0
         if farm.isLoopActive() then farm.stopAllFarmModes() end
         if cfg.autoChest then cfg.autoChest = false; chest.setPhysics(false); cfg.autoRaid = false; raid.setPhysics(false) end
+        if cfg.autoDracoV4 then cfg.autoDracoV4 = false; dracoV4.setPhysics(false) end
+        if cfg.autoDracoV13 then cfg.autoDracoV13 = false; dracoV13.setPhysics(false) end
         if flyPlr.active then stopFlyToPlayer(true) end
         trial.asyncScanV4(true)
     elseif not cfg.killTrialNow then
@@ -14664,10 +16365,17 @@ ui.tgFlowerV2.hit.MouseButton1Click:Connect(function()
     if cfg.autoFlowerV2 then
         flowerV2.doneNotified = false
         flowerV2.questStarted = false
+        flowerV2.needWalkNpc = false
+        flowerV2.lastQuestTry = 0
+        flowerV2.lastPatrolAt = os.clock()
         if farm.isLoopActive() then farm.stopAllFarmModes() end
         if cfg.autoChest then cfg.autoChest = false; chest.setPhysics(false) end
         if cfg.autoRaid then cfg.autoRaid = false; raid.setPhysics(false) end
         if cfg.autoCyborg then cfg.autoCyborg = false; cyborg.setPhysics(false) end
+        if cfg.autoQuestV3 then cfg.autoQuestV3 = false; questV3.setPhysics(false) end
+        if cfg.autoDracoV13 then cfg.autoDracoV13 = false; dracoV13.setPhysics(false) end
+        if cfg.autoDracoV4 then cfg.autoDracoV4 = false; dracoV4.setPhysics(false) end
+        if cfg.autoMaterial then cfg.autoMaterial = false; farmMat.setPhysics(false) end
         if flyPlr.active then stopFlyToPlayer(true) end
         if trial.isAnyActive() then trial.stopAllModes(); setTrialPhysics(false) end
     else
@@ -14892,11 +16600,11 @@ ui.pClose.MouseButton1Click:Connect(function()
     if cfg.ord ~= "" or cfg.dis ~= "" or cfg.tgBeli > 0 or cfg.tgF > 0 or cfg.mCDK or cfg.mV4 or cfg.espOn or farm.isLoopActive() or cfg.autoChest or cfg.aimBody or cfg.speedWalk or cfg.highJump or cfg.autoV4 or cfg.autoV3Follow or cfg.autoBuyV4 or trial.isAnyActive() or flyPlr.active or fruit.busy or melee.busy then
         pop.Visible = false; bar.Visible = true; refresh()
     else
-        cfg.closed = true; farm.stopAllFarmModes(); cfg.autoChest = false; chest.setPhysics(false); cfg.autoRaid = false; cfg.autoBuyRaidChip = false; raid.setPhysics(false); cfg.aimBody = false; setAimBodyLoop(false); cfg.skillAutoFly = false; skillFly.cleanup(); freeFly.cleanup(); autoPvp.cleanup(); autoClick.cleanup(); skillMacro.cleanup(); weaponSwitch.cleanup(); skillCD.cleanup(); nearHit.cleanup(); autoHaki.cleanup(); upRace.cleanup(); flowerV2.cleanup(); questV3.cleanup(); tushita.cleanup(); yama.cleanup(); cdk.cleanup(); cyborg.cleanup(); seabeast.cleanup(); boat.cleanup(); autoSail.cleanup(); teleIsland.cleanup(); farmMat.cleanup(); autoGod.cleanup(); autoDragonTalon.cleanup(); autoEClaw.cleanup(); tyrant.cleanup(); terrorshark.cleanup(); prehistoric.cleanup(); farm39q.cleanup(); srv.cleanupFullMoon(); cfg.speedWalk = false; cfg.highJump = false; movement.cleanup(); moveCtrl.cleanup(); stopFlyToPlayer(true); trial.stopAllModes(); setTrialPhysics(false); fruit.busy = false; fruit.cancel = true; fruit.clearPhysics(); melee.busy = false; melee.cancel = true; melee.clearPhysics(); saveAll(); gui:Destroy()
+        cfg.closed = true; farm.stopAllFarmModes(); cfg.autoChest = false; chest.setPhysics(false); cfg.autoRaid = false; cfg.autoBuyRaidChip = false; raid.setPhysics(false); cfg.aimBody = false; setAimBodyLoop(false); cfg.skillAutoFly = false; skillFly.cleanup(); freeFly.cleanup(); autoPvp.cleanup(); autoClick.cleanup(); skillMacro.cleanup(); weaponSwitch.cleanup(); skillCD.cleanup(); nearHit.cleanup(); autoHaki.cleanup(); upRace.cleanup(); flowerV2.cleanup(); questV3.cleanup(); dracoV4.cleanup(); dracoV13.cleanup(); tushita.cleanup(); yama.cleanup(); cdk.cleanup(); cyborg.cleanup(); seabeast.cleanup(); boat.cleanup(); autoSail.cleanup(); teleIsland.cleanup(); farmMat.cleanup(); autoGod.cleanup(); autoDragonTalon.cleanup(); autoEClaw.cleanup(); tyrant.cleanup(); terrorshark.cleanup(); prehistoric.cleanup(); farm39q.cleanup(); srv.cleanupFullMoon(); cfg.speedWalk = false; cfg.highJump = false; movement.cleanup(); moveCtrl.cleanup(); stopFlyToPlayer(true); trial.stopAllModes(); setTrialPhysics(false); fruit.busy = false; fruit.cancel = true; fruit.clearPhysics(); melee.busy = false; melee.cancel = true; melee.clearPhysics(); saveAll(); gui:Destroy()
     end
 end)
 ui.xBtn.MouseButton1Click:Connect(function()
-    cfg.closed = true; farm.stopAllFarmModes(); cfg.aimBody = false; setAimBodyLoop(false); cfg.skillAutoFly = false; skillFly.cleanup(); freeFly.cleanup(); autoPvp.cleanup(); autoClick.cleanup(); skillMacro.cleanup(); weaponSwitch.cleanup(); skillCD.cleanup(); nearHit.cleanup(); autoHaki.cleanup(); upRace.cleanup(); flowerV2.cleanup(); questV3.cleanup(); tushita.cleanup(); yama.cleanup(); cdk.cleanup(); cyborg.cleanup(); seabeast.cleanup(); boat.cleanup(); autoSail.cleanup(); teleIsland.cleanup(); farmMat.cleanup(); autoGod.cleanup(); autoDragonTalon.cleanup(); autoEClaw.cleanup(); tyrant.cleanup(); terrorshark.cleanup(); prehistoric.cleanup(); farm39q.cleanup(); srv.cleanupFullMoon(); cfg.speedWalk = false; cfg.highJump = false; movement.cleanup(); moveCtrl.cleanup(); stopFlyToPlayer(true); trial.stopAllModes(); setTrialPhysics(false); fruit.busy = false; fruit.cancel = true; fruit.clearPhysics(); melee.busy = false; melee.cancel = true; melee.clearPhysics(); cfg.autoChest = false; chest.setPhysics(false); cfg.autoRaid = false; raid.setPhysics(false)
+    cfg.closed = true; farm.stopAllFarmModes(); cfg.aimBody = false; setAimBodyLoop(false); cfg.skillAutoFly = false; skillFly.cleanup(); freeFly.cleanup(); autoPvp.cleanup(); autoClick.cleanup(); skillMacro.cleanup(); weaponSwitch.cleanup(); skillCD.cleanup(); nearHit.cleanup(); autoHaki.cleanup(); upRace.cleanup(); flowerV2.cleanup(); questV3.cleanup(); dracoV4.cleanup(); dracoV13.cleanup(); tushita.cleanup(); yama.cleanup(); cdk.cleanup(); cyborg.cleanup(); seabeast.cleanup(); boat.cleanup(); autoSail.cleanup(); teleIsland.cleanup(); farmMat.cleanup(); autoGod.cleanup(); autoDragonTalon.cleanup(); autoEClaw.cleanup(); tyrant.cleanup(); terrorshark.cleanup(); prehistoric.cleanup(); farm39q.cleanup(); srv.cleanupFullMoon(); cfg.speedWalk = false; cfg.highJump = false; movement.cleanup(); moveCtrl.cleanup(); stopFlyToPlayer(true); trial.stopAllModes(); setTrialPhysics(false); fruit.busy = false; fruit.cancel = true; fruit.clearPhysics(); melee.busy = false; melee.cancel = true; melee.clearPhysics(); cfg.autoChest = false; chest.setPhysics(false); cfg.autoRaid = false; raid.setPhysics(false)
     if not cfg.render3D then pcall(function() RunService:Set3dRenderingEnabled(true) end) end
     saveAll(); gui:Destroy()
 end)
@@ -14921,6 +16629,8 @@ autoHaki.init()
 upRace.init()
 flowerV2.init()
 questV3.init()
+dracoV4.init()
+dracoV13.init()
 tushita.init()
 yama.init()
 cdk.init()
