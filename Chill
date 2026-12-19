@@ -92,7 +92,7 @@ local cfg = {
     ord = "", dis = "", wh = "", ping = "", beliRaw = "", fRaw = "", tgBeli = 0, tgF = 0,
     mBeli = true, mF = false, mCDK = false, mV4 = false,
     sentBeli = false, sentF = false, sentCDK = false, sentV4 = false,
-    startTs = os.time(), closed = false, fixLag = true, espOn = false, espBox = false, espHp = false, lang = "vi", aimBody = false, aimFovOn = true, aimFovRadius = 180, aimTeamCheck = true, aimWallCheck = false, aimTargetLock = false, aimMode = "center", skillAutoFly = false, autoPvp = false, autoClickM1 = false, macroSkill = false, macroFruit = true, macroSword = true, macroMelee = true, macroUseF = false, macroDelayMs = 220, weaponSwitchBar = false, skillCooldownHud = false, autoHitNear = false, nearPlrRange = 10, autoKen = false, autoBuso = false, autoRaceV2V3 = false, autoFlowerV2 = false, autoQuestV3 = false, autoTushita = false, autoYama = false, autoCDK = false, autoCyborg = false, cyborgFarmLaw = false, autoSeaBeast = false, sbUseF = false, boatName = "Guardian", autoSail = false, sailSpeed = 160, autoMaterial = false, matIdx = 1, autoGod = false, autoDragonTalon = false, autoEClaw = false, autoTyrant = false, autoTerrorShark = false, autoPrehistoric = false, autoDracoV4 = false, autoDracoV13 = false, autoFarm39Q = false, farm39QDone = 0, freeFly = false, freeFlySpeed = 80, speedWalk = false, walkSpeedVal = 16, highJump = false, jumpVal = 50, moveCtrlOn = false, jumpCtrlOn = false, dashCtrlOn = false, dashPower = 85, moveSpeedBoost = false, dodgeAssistOn = false, dodgeRange = 24, glassMode = 1,
+    startTs = os.time(), closed = false, fixLag = true, espOn = false, espBox = false, espHp = false, lang = "vi", aimBody = false, aimFovOn = true, aimFovRadius = 180, aimTeamCheck = true, aimWallCheck = false, aimTargetLock = false, aimMode = "center", skillAutoFly = false, autoPvp = false, autoClickM1 = false, macroSkill = false, macroFruit = true, macroSword = true, macroMelee = true, macroUseF = false, macroDelayMs = 220, weaponSwitchBar = false, skillCooldownHud = false, autoHitNear = false, nearPlrRange = 10, autoKen = false, autoBuso = false, autoRaceV2V3 = false, autoFlowerV2 = false, autoQuestV3 = false, autoTushita = false, autoYama = false, autoCDK = false, autoCyborg = false, cyborgFarmLaw = false, autoSeaBeast = false, sbUseF = false, boatName = "Guardian", autoSail = false, sailSpeed = 220, autoMaterial = false, matIdx = 1, autoGod = false, autoDragonTalon = false, autoEClaw = false, autoTyrant = false, autoTerrorShark = false, autoPrehistoric = false, autoDracoV4 = false, autoDracoV13 = false, autoFarm39Q = false, farm39QDone = 0, freeFly = false, freeFlySpeed = 80, speedWalk = false, walkSpeedVal = 16, highJump = false, jumpVal = 50, moveCtrlOn = false, jumpCtrlOn = false, dashCtrlOn = false, dashPower = 85, moveSpeedBoost = false, dodgeAssistOn = false, dodgeRange = 24, glassMode = 1,
     -- Skill Auto Fly
     SkillKeys = {
         [Enum.KeyCode.Z] = true,
@@ -116,7 +116,10 @@ local cfg = {
     autoRaid = false, raidAutoNext = true, raidAutoAwaken = false, raidChip = "Flame", autoBuyRaidChip = false,
     autoTeam = "Pirates",
     autoHopFM = false,
-    hopNearFM = true
+    hopNearFM = true,
+    whLeviSpawn = true,
+    whDracoGate = true,
+    whLeviHeart = true
 }
 
 pcall(function()
@@ -190,7 +193,7 @@ pcall(function()
                     if d.sbf ~= nil then cfg.sbUseF = (d.sbf == true) end
                     if type(d.bnm) == "string" and d.bnm ~= "" then cfg.boatName = d.bnm end
                     if d.asail ~= nil then cfg.autoSail = (d.asail == true) end
-                    if tonumber(d.sspd) then cfg.sailSpeed = math.clamp(math.floor(tonumber(d.sspd)), 60, 300) end
+                    if tonumber(d.sspd) then cfg.sailSpeed = math.clamp(math.floor(tonumber(d.sspd)), 60, 350) end
                     if d.amat ~= nil then cfg.autoMaterial = (d.amat == true) end
                     if tonumber(d.midx) then cfg.matIdx = math.max(1, math.floor(tonumber(d.midx))) end
                     if d.agod ~= nil then cfg.autoGod = (d.agod == true) end
@@ -269,6 +272,9 @@ pcall(function()
                     if type(d.atm) == "string" and (d.atm == "Pirates" or d.atm == "Marines" or d.atm == "Off") then cfg.autoTeam = d.atm end
                     if d.ahfm ~= nil then cfg.autoHopFM = (d.ahfm == true) end
                     if d.hnfm ~= nil then cfg.hopNearFM = (d.hnfm == true) end
+                    if d.whls ~= nil then cfg.whLeviSpawn = (d.whls == true) end
+                    if d.whdg ~= nil then cfg.whDracoGate = (d.whdg == true) end
+                    if d.whlh ~= nil then cfg.whLeviHeart = (d.whlh == true) end
                 end
             end
         end
@@ -290,14 +296,14 @@ local function saveAll()
                 o = cfg.ord, d = cfg.dis, w = cfg.wh, pg = cfg.ping, br = cfg.beliRaw, fr = cfg.fRaw, tb = cfg.tgBeli, tf = cfg.tgF,
                 mb = cfg.mBeli, mf = cfg.mF, mc = cfg.mCDK, mv = cfg.mV4, sb = cfg.sentBeli, sf = cfg.sentF, sc = cfg.sentCDK, sv = cfg.sentV4,
                 ts = cfg.startTs, cl = cfg.closed, fl = cfg.fixLag, esp = cfg.espOn, espb = cfg.espBox, esph = cfg.espHp, lng = cfg.lang, aim = cfg.aimBody, afov = cfg.aimFovOn, afovr = cfg.aimFovRadius, atc = cfg.aimTeamCheck, awc = cfg.aimWallCheck, atlk = cfg.aimTargetLock, amod = cfg.aimMode, saf = cfg.skillAutoFly, apvp = cfg.autoPvp, aclk = cfg.autoClickM1, macOn = cfg.macroSkill, macFr = cfg.macroFruit, macSw = cfg.macroSword, macMl = cfg.macroMelee, macF = cfg.macroUseF, macDl = cfg.macroDelayMs, wsb = cfg.weaponSwitchBar, scdh = cfg.skillCooldownHud, ahn = cfg.autoHitNear, nhr = cfg.nearPlrRange, aken = cfg.autoKen, abuso = cfg.autoBuso, ar23 = cfg.autoRaceV2V3, afv2 = cfg.autoFlowerV2, aqv3 = cfg.autoQuestV3, atush = cfg.autoTushita, ayama = cfg.autoYama, acdk = cfg.autoCDK, acyb = cfg.autoCyborg, cyblaw = cfg.cyborgFarmLaw, asb = cfg.autoSeaBeast, sbf = cfg.sbUseF, bnm = cfg.boatName, asail = cfg.autoSail, sspd = cfg.sailSpeed, amat = cfg.autoMaterial, midx = cfg.matIdx, agod = cfg.autoGod, adt = cfg.autoDragonTalon, aecl = cfg.autoEClaw, atyr = cfg.autoTyrant, ats = cfg.autoTerrorShark, apre = cfg.autoPrehistoric, adv4 = cfg.autoDracoV4, adv13 = cfg.autoDracoV13, af39q = cfg.autoFarm39Q, f39qd = cfg.farm39QDone, ffly = cfg.freeFly, ffsp = cfg.freeFlySpeed, swk = cfg.speedWalk, wsv = cfg.walkSpeedVal, hjp = cfg.highJump, jvv = cfg.jumpVal, mcon = cfg.moveCtrlOn, jcon = cfg.jumpCtrlOn, dcon = cfg.dashCtrlOn, dpwr = cfg.dashPower, msbst = cfg.moveSpeedBoost, dgst = cfg.dodgeAssistOn, dgrng = cfg.dodgeRange, av4 = cfg.autoV4, abv4 = cfg.autoBuyV4, atr = cfg.autoTrial, atvr = cfg.autoTrainV4Rage, av3f = cfg.autoV3Follow, v3fn = cfg.v3FollowName, v4at = cfg.v4AutoTrain, v4isl = cfg.v4TrainIsland, ff = cfg.flyFollow, sl = cfg.showLogo, arf = cfg.autoRandomFruit, asf = cfg.autoStoreFruit, ae = cfg.autoExec, aeu = cfg.autoExecUrl, mbf = cfg.meleeBackFarm, ktp = cfg.killTrialPlr, kus = cfg.killUseSkill, artr = cfg.autoResetTrial, ach = cfg.autoChest, csr = cfg.chestStopRare, chh = cfg.chestAutoHop, chl = cfg.chestHopLimit, chm = cfg.chestHopMode, fsp = cfg.flySpeed, fms = cfg.farmMastery, mhp = cfg.masteryHpPct, mt = cfg.masteryTarget, muf = cfg.masteryUseF, gm = cfg.glassMode,
-                fo = cfg.farmOn, fi = cfg.farmIsland, aq = cfg.autoQuest, gmb = cfg.gatherMobs, aball = cfg.autoBossAll, stf = cfg.stackFarm, sdk = cfg.stackDoughKing, sri = cfg.stackRipIndra, sel = cfg.stackElite, fh = cfg.farmHeight, wt = cfg.weaponType, ar = cfg.autoRaid, ran = cfg.raidAutoNext, raw = cfg.raidAutoAwaken, rchip = cfg.raidChip, rabchip = cfg.autoBuyRaidChip, atm = cfg.autoTeam, ahfm = cfg.autoHopFM, hnfm = cfg.hopNearFM, scv = cfg.uiScale, v9 = true
+                fo = cfg.farmOn, fi = cfg.farmIsland, aq = cfg.autoQuest, gmb = cfg.gatherMobs, aball = cfg.autoBossAll, stf = cfg.stackFarm, sdk = cfg.stackDoughKing, sri = cfg.stackRipIndra, sel = cfg.stackElite, fh = cfg.farmHeight, wt = cfg.weaponType, ar = cfg.autoRaid, ran = cfg.raidAutoNext, raw = cfg.raidAutoAwaken, rchip = cfg.raidChip, rabchip = cfg.autoBuyRaidChip, atm = cfg.autoTeam, ahfm = cfg.autoHopFM, hnfm = cfg.hopNearFM, whls = cfg.whLeviSpawn, whdg = cfg.whDracoGate, whlh = cfg.whLeviHeart, scv = cfg.uiScale, v9 = true
             }))
         end
     end)
 end
 if (not isHop) and cfg.closed then cfg.closed = false; saveAll() end
 
-local function sendWH(url, title, desc, col, pingStr)
+local function sendWH(url, title, desc, col, pingStr, extraEmbed)
     local u = trim(url)
     if u == "" or not string.find(u, "^https?://") then return false, "Link Webhook sai!" end
     local req = (type(http_request) == "function" and http_request) or (type(request) == "function" and request)
@@ -305,10 +311,25 @@ local function sendWH(url, title, desc, col, pingStr)
         or (type(fluxus) == "table" and type(fluxus.request) == "function" and fluxus.request)
         or (type(http) == "table" and type(http.request) == "function" and http.request)
     if not req then return false, "Executor ko ho tro HTTP!" end
+    local embed = {
+        title = title,
+        description = desc,
+        color = col or 65433,
+        footer = { text = "CHILL STORE HUD • Acc: " .. tostring(LP.Name) }
+    }
+    local userName = "CHILL STORE HUD"
+    if type(extraEmbed) == "table" then
+        if type(extraEmbed.username) == "string" and extraEmbed.username ~= "" then userName = extraEmbed.username end
+        if type(extraEmbed.fields) == "table" then embed.fields = extraEmbed.fields end
+        if type(extraEmbed.author) == "table" then embed.author = extraEmbed.author end
+        if type(extraEmbed.footer) == "table" then embed.footer = extraEmbed.footer end
+        if type(extraEmbed.thumbnail) == "table" then embed.thumbnail = extraEmbed.thumbnail end
+        if type(extraEmbed.timestamp) == "string" then embed.timestamp = extraEmbed.timestamp end
+    end
     local body = HttpService:JSONEncode({
-        username = "Chill Store HUD", content = pingStr or "",
+        username = userName, content = pingStr or "",
         allowed_mentions = { parse = { "users", "roles", "everyone" } },
-        embeds = { { title = title, description = desc, color = col or 65433, footer = { text = "Acc: " .. tostring(LP.Name) } } }
+        embeds = { embed }
     })
     local ok, res = pcall(req, { Url = u, Method = "POST", Headers = { ["Content-Type"] = "application/json" }, Body = body })
     if not ok then return false, tostring(res) end
@@ -320,6 +341,8 @@ end
 local lagState = { conn = nil, running = false }
 local function optimizeObj(v)
     if not v or not v.Parent then return end
+    local vLow = string.lower(v.Name or "")
+    if vLow == "volcanolava" or string.find(vLow, "volcanorock", 1, true) then return end
     if v:IsA("ParticleEmitter") or v:IsA("Trail") or v:IsA("Beam") or v:IsA("Fire") or v:IsA("Smoke") or v:IsA("Sparkles") then
         pcall(function() v.Enabled = false end)
         if v:IsA("ParticleEmitter") or v:IsA("Trail") then pcall(function() v.Lifetime = NumberRange.new(0) end) end
@@ -5665,6 +5688,496 @@ function srv.cleanupFullMoon()
     end
 end
 
+-- ================= WEBHOOK LEVIATHAN + MO CONG DRACO + KEO TIM LEVI (HYDRA / TIKI) - CHILL STORE =================
+srv.leviWh = {
+    loopThread = nil,
+    notifConn = nil,
+    notifGuiRef = nil,
+    huntStartTs = os.time(),
+    huntActive = false,
+    status = "Dang theo doi Levi / Draco",
+    leviSent = false,
+    leviAbsentSince = 0,
+    lastLeviWh = 0,
+    dracoSent = false,
+    dracoAbsentSince = 0,
+    lastDracoWh = 0,
+    heartSeen = false,
+    heartLastSeenAt = 0,
+    heartLastPos = nil,
+    heartNearDest = nil,
+    lastHeartWh = 0,
+    lastHeartCount = nil,
+    lastInvCheck = 0,
+    tikiPos = Vector3.new(-16547, 56, -173),
+    hydraPos = Vector3.new(5446, 200, 300),
+    hydraWaterPos = Vector3.new(5714, 38, 250),
+    dojoPos = Vector3.new(5775, 1208, 865)
+}
+
+function srv.leviWh.resetHuntTimer()
+    srv.leviWh.huntStartTs = os.time()
+    srv.leviWh.huntActive = true
+end
+
+function srv.leviWh.getHuntDuration()
+    local sec = math.max(0, os.time() - (srv.leviWh.huntStartTs or cfg.startTs or os.time()))
+    local mins = math.floor(sec / 60)
+    local remSec = sec % 60
+    return sec, mins, remSec, string.format("%d phut %02d giay (%s)", mins, remSec, fmtTime(sec))
+end
+
+function srv.leviWh.getDestNear(pos)
+    if not pos then return nil end
+    local dTiki = (pos - srv.leviWh.tikiPos).Magnitude
+    local dHydra = math.min(
+        (pos - srv.leviWh.hydraPos).Magnitude,
+        (pos - srv.leviWh.hydraWaterPos).Magnitude,
+        (pos - srv.leviWh.dojoPos).Magnitude
+    )
+    if dTiki <= 1400 then return "Tiki", dTiki end
+    if dHydra <= 1650 then return "Hydra", dHydra end
+    return nil, math.min(dTiki, dHydra)
+end
+
+function srv.leviWh.sendEmbed(eventType, dest, detailNote, overrideUrl, overridePing, isTest)
+    local url = trim((overrideUrl and overrideUrl ~= "") and overrideUrl or cfg.wh)
+    if url == "" then
+        if isTest then note("Webhook Levi/Draco", "Hay nhap Link Webhook Discord truoc!") end
+        return false, "Chua dien Link Webhook!"
+    end
+
+    local pingRaw = (overridePing ~= nil) and overridePing or cfg.ping
+    local mentionTag = buildPingText(pingRaw)
+    local lvN, bN, fN, rName = getStats()
+    local sea = getCurrentSea()
+    local si = srv.getServerInfo()
+    local _, huntMins, huntRemSec, huntFmt = srv.leviWh.getHuntDuration()
+    local totalSec = math.max(0, os.time() - (cfg.startTs or os.time()))
+    local totalMins = math.floor(totalSec / 60)
+
+    local destNorm = (dest == "Hydra" or dest == "Tiki") and dest or "Hydra / Tiki"
+    local raceStr = (rName ~= "" and rName or "?")
+    local v4Txt = scanCache.v4Scanned and (tostring(scanCache.v4Gear) .. "/5" .. (scanCache.v4Full and " [FULL]" or "")) or "Chua quet"
+
+    local title, colDec, headTxt, statusFieldName, statusFieldVal
+    if eventType == "levi_spawn" then
+        title = "❄️ [CHILL STORE] PHÁT HIỆN RA LEVIATHAN!"
+        colDec = 3447003
+        headTxt = "Acc **" .. tostring(LP.Name) .. "** đã tìm thấy **Leviathan (Frozen Dimension)**!"
+        statusFieldName = "❄️ TRẠNG THÁI LEVIATHAN"
+        statusFieldVal = "```fix
+"
+            .. "Su kien    : DA RA LEVIATHAN (Frozen Dimension)!
+"
+            .. "Khu vuc    : Sea Danger (Sea 3)
+"
+            .. "Muc tieu   : Ha Leviathan -> Keo Tim ve Hydra / Tiki
+"
+            .. (detailNote and detailNote ~= "" and ("Chi tiet   : " .. detailNote .. "
+") or "")
+            .. "```"
+    elseif eventType == "draco_gate" then
+        title = "🔥 [CHILL STORE] ĐÃ MỞ CỔNG DRACO THÀNH CÔNG!"
+        colDec = 16734296
+        headTxt = "Acc **" .. tostring(LP.Name) .. "** đã **MỞ CỔNG DRACO (Freeze Hydra)** thành công!"
+        statusFieldName = "🔥 TRẠNG THÁI CỔNG DRACO"
+        statusFieldVal = "```fix
+"
+            .. "Hoan thanh : DA MO CONG DRACO THANH CONG!
+"
+            .. "Vi tri     : Hydra Island (Freeze Hydra / Draco Gate)
+"
+            .. "Ket qua    : San sang vao Trial / Up Toc Draco V4
+"
+            .. (detailNote and detailNote ~= "" and ("Chi tiet   : " .. detailNote .. "
+") or "")
+            .. "```"
+    else
+        local destUpper = string.upper(destNorm)
+        local destDesc = (destNorm == "Hydra")
+            and "HYDRA ISLAND (Dong Bang Hydra / Mo Cong Draco)"
+            or ((destNorm == "Tiki") and "TIKI OUTPOST (Nhan Tim Leviathan)" or "HYDRA / TIKI")
+        title = "💎 [CHILL STORE] HOÀN THÀNH KÉO TIM LEVI VỀ " .. destUpper .. "!"
+        colDec = 5763719
+        headTxt = "Acc **" .. tostring(LP.Name) .. "** đã **HOÀN THÀNH KÉO TIM LEVIATHAN** về **" .. destNorm .. "** thành công!"
+        statusFieldName = "✅ ĐÃ HOÀN THÀNH LEVI VỀ HYDRA / TIKI"
+        statusFieldVal = "```fix
+"
+            .. "Hoan thanh : KEO TIM LEVIATHAN THANH CONG!
+"
+            .. "Diem den   : " .. destDesc .. "
+"
+            .. "Ket qua    : Thanh cong 100%
+"
+            .. (detailNote and detailNote ~= "" and ("Chi tiet   : " .. detailNote .. "
+") or "")
+            .. "```"
+    end
+
+    if isTest then
+        title = "🧪 [TEST] " .. title
+        headTxt = "[TEST EMBED CHILL STORE] " .. headTxt
+    end
+
+    local tkFieldVal = "```yaml
+"
+        .. "Tai khoan  : " .. tostring(LP.Name) .. "
+"
+        .. "Khach hang : " .. (cfg.dis ~= "" and cfg.dis or "Chill Store") .. "
+"
+        .. "Don hang   : " .. (cfg.ord ~= "" and cfg.ord or "San Levi / Mo Cong Draco") .. "
+"
+        .. "```"
+
+    local accInfoVal = "```yaml
+"
+        .. "Level      : " .. tostring(lvN and math.floor(lvN) or "...") .. "
+"
+        .. "Beli       : " .. fmtNum(bN) .. " (" .. fmtDot(bN) .. ")
+"
+        .. "Fragments  : " .. fmtNum(fN) .. " (" .. fmtDot(fN) .. ")
+"
+        .. "Toc / V4   : " .. raceStr .. " | Gear " .. v4Txt .. "
+"
+        .. "Sea / SV   : Sea " .. tostring(sea) .. " | " .. si.plrStr .. " ng | " .. si.fmShort .. "
+"
+        .. "```"
+
+    local timeFieldVal = "```yaml
+"
+        .. "Da san     : " .. tostring(huntMins) .. " phut " .. string.format("%02d", huntRemSec) .. " giay (" .. fmtTime(huntMins * 60 + huntRemSec) .. ")
+"
+        .. "Tong treo  : " .. tostring(totalMins) .. " phut (" .. fmtTime(totalSec) .. ")
+"
+        .. "Thuong hieu: CHILL STORE
+"
+        .. "```"
+
+    local contentLine = (mentionTag ~= "" and (mentionTag .. " ") or "") .. headTxt
+    local descLine = "✨ **CHILL STORE** • Hệ thống thông báo tự động Leviathan & Draco V4"
+
+    local extraEmbed = {
+        username = "CHILL STORE • Blox Fruits",
+        author = { name = "⚡ CHILL STORE • AUTO LEVIATHAN & DRACO" },
+        fields = {
+            { name = "👤 TÀI KHOẢN (TK)", value = tkFieldVal, inline = false },
+            { name = "📊 THÔNG TIN ACC", value = accInfoVal, inline = false },
+            { name = statusFieldName, value = statusFieldVal, inline = false },
+            { name = "⏱️ THỜI GIAN ĐÃ SĂN", value = timeFieldVal, inline = false }
+        },
+        footer = { text = "CHILL STORE • Uy Tin - Toc Do - Chat Luong • Acc: " .. tostring(LP.Name) },
+        timestamp = os.date("!%Y-%m-%dT%H:%M:%SZ")
+    }
+
+    local okW, msgW = sendWH(url, title, descLine, colDec, contentLine, extraEmbed)
+    if okW then
+        srv.leviWh.status = "Da gui WH: " .. eventType .. " (" .. tostring(huntMins) .. "p)"
+        note("Chill Store Webhook", okW and headTxt or tostring(msgW))
+    elseif isTest then
+        note("Loi Webhook", tostring(msgW))
+    end
+    return okW, msgW
+end
+
+function srv.leviWh.checkLeviathanInWorld()
+    local wo = workspace:FindFirstChild("_WorldOrigin")
+    local locs = wo and wo:FindFirstChild("Locations")
+    if locs then
+        for _, obj in ipairs(locs:GetChildren()) do
+            local low = string.lower(obj.Name)
+            if string.find(low, "frozen dimension", 1, true) or string.find(low, "frozendimension", 1, true) then
+                return true, "Frozen Dimension"
+            end
+        end
+    end
+    local mp = workspace:FindFirstChild("Map")
+    if mp then
+        for _, obj in ipairs(mp:GetChildren()) do
+            local low = string.lower(obj.Name)
+            if string.find(low, "frozendimension", 1, true) or string.find(low, "frozen dimension", 1, true) then
+                return true, "Frozen Dimension"
+            end
+        end
+    end
+    for _, folder in ipairs({ workspace:FindFirstChild("SeaBeasts"), workspace:FindFirstChild("Enemies") }) do
+        if folder then
+            for _, obj in ipairs(folder:GetChildren()) do
+                local low = string.lower(obj.Name)
+                if string.find(low, "leviathan", 1, true) and (not string.find(low, "heart", 1, true)) then
+                    return true, obj.Name
+                end
+            end
+        end
+    end
+    return false, nil
+end
+
+function srv.leviWh.checkDracoGateInWorld()
+    local mp = workspace:FindFirstChild("Map")
+    if mp then
+        for _, obj in ipairs(mp:GetChildren()) do
+            local low = string.lower(obj.Name)
+            if string.find(low, "dracotrial", 1, true) or string.find(low, "dragontrial", 1, true)
+                or string.find(low, "frozenhydra", 1, true) or string.find(low, "hydrafrozen", 1, true)
+                or string.find(low, "freezehydra", 1, true) or string.find(low, "dracoportal", 1, true)
+                or string.find(low, "dragonportal", 1, true) then
+                return true, obj.Name
+            end
+        end
+    end
+    local wo = workspace:FindFirstChild("_WorldOrigin")
+    local locs = wo and wo:FindFirstChild("Locations")
+    if locs then
+        for _, obj in ipairs(locs:GetChildren()) do
+            local low = string.lower(obj.Name)
+            if string.find(low, "frozen hydra", 1, true) or string.find(low, "draco trial", 1, true) then
+                return true, obj.Name
+            end
+        end
+    end
+    return false, nil
+end
+
+function srv.leviWh.findLeviHeartInWorld()
+    local function extractPos(obj)
+        if obj:IsA("BasePart") then return obj.Position end
+        if obj:IsA("Model") then
+            local p = obj.PrimaryPart or obj:FindFirstChildWhichIsA("BasePart", true)
+            if p then return p.Position end
+            local okP, cf = pcall(function() return obj:GetPivot() end)
+            if okP and cf then return cf.Position end
+        end
+        return nil
+    end
+    local containers = { workspace, workspace:FindFirstChild("SeaBeasts"), workspace:FindFirstChild("Boats"), workspace:FindFirstChild("_WorldOrigin") }
+    for _, cont in ipairs(containers) do
+        if cont then
+            for _, obj in ipairs(cont:GetChildren()) do
+                local low = string.lower(obj.Name)
+                if string.find(low, "leviathanheart", 1, true) or string.find(low, "leviathan heart", 1, true) then
+                    local pos = extractPos(obj)
+                    if pos then return obj, pos end
+                end
+            end
+        end
+    end
+    return nil, nil
+end
+
+function srv.leviWh.getInventoryHeartCount()
+    local comm = getCommF()
+    if not comm then return nil end
+    local okI, inv = pcall(function() return comm:InvokeServer("getInventory") end)
+    if (not okI) or type(inv) ~= "table" then return nil end
+    local total = 0
+    for _, item in ipairs(inv) do
+        if type(item) == "table" and type(item.Name) == "string" then
+            if string.lower(item.Name) == "leviathan heart" then
+                total = total + (tonumber(item.Count) or 1)
+            end
+        end
+    end
+    return total
+end
+
+function srv.leviWh.handleGameNotif(rawText)
+    if type(rawText) ~= "string" or rawText == "" then return end
+    local low = string.lower(rawText)
+    local now = os.clock()
+
+    -- 1. Thong bao Ra Leviathan / Frozen Dimension
+    if cfg.whLeviSpawn and (now - srv.leviWh.lastLeviWh >= 90) then
+        if string.find(low, "frozen dimension", 1, true)
+            or (string.find(low, "leviathan", 1, true) and (string.find(low, "spawn", 1, true) or string.find(low, "appear", 1, true) or string.find(low, "awoken", 1, true) or string.find(low, "emerge", 1, true))) then
+            srv.leviWh.lastLeviWh = now
+            srv.leviWh.leviSent = true
+            task.spawn(srv.leviWh.sendEmbed, "levi_spawn", nil, string.sub(rawText, 1, 60))
+        end
+    end
+
+    -- 2. Thong bao Keo Tim Leviathan ve Hydra / Tiki thanh cong
+    if cfg.whLeviHeart and (now - srv.leviWh.lastHeartWh >= 90) then
+        if string.find(low, "leviathan heart", 1, true) and (string.find(low, "tiki", 1, true) or string.find(low, "hydra", 1, true) or string.find(low, "deliver", 1, true) or string.find(low, "return", 1, true) or string.find(low, "receiv", 1, true) or string.find(low, "froz", 1, true) or string.find(low, "brought", 1, true)) then
+            local dest = (string.find(low, "hydra", 1, true) or string.find(low, "froz", 1, true)) and "Hydra" or "Tiki"
+            srv.leviWh.lastHeartWh = now
+            srv.leviWh.heartSeen = false
+            srv.leviWh.huntActive = false
+            task.spawn(srv.leviWh.sendEmbed, "heart", dest, string.sub(rawText, 1, 60))
+        end
+    end
+
+    -- 3. Thong bao Mo Cong Draco / Dong Bang Hydra
+    if cfg.whDracoGate and (now - srv.leviWh.lastDracoWh >= 90) then
+        local isHydraFroze = string.find(low, "hydra", 1, true) and (string.find(low, "froz", 1, true) or string.find(low, "freez", 1, true) or string.find(low, "ice", 1, true))
+        local isDracoOpen = (string.find(low, "draco", 1, true) or string.find(low, "dragon", 1, true)) and (string.find(low, "portal", 1, true) or string.find(low, "gate", 1, true) or string.find(low, "open", 1, true) or string.find(low, "trial", 1, true))
+        if isHydraFroze or isDracoOpen then
+            srv.leviWh.lastDracoWh = now
+            srv.leviWh.dracoSent = true
+            task.spawn(srv.leviWh.sendEmbed, "draco_gate", "Hydra", string.sub(rawText, 1, 60))
+        end
+    end
+end
+
+function srv.leviWh.hookNotifications()
+    local pg = LP:FindFirstChild("PlayerGui")
+    local notifGui = pg and pg:FindFirstChild("Notifications")
+    if (not notifGui) or srv.leviWh.notifGuiRef == notifGui then return end
+    if srv.leviWh.notifConn then
+        pcall(function() srv.leviWh.notifConn:Disconnect() end)
+        srv.leviWh.notifConn = nil
+    end
+    srv.leviWh.notifGuiRef = notifGui
+    srv.leviWh.notifConn = notifGui.ChildAdded:Connect(function(child)
+        task.delay(0.15, function()
+            if not child or not child.Parent then return end
+            local txt = ""
+            if child:IsA("TextLabel") or child:IsA("TextButton") then
+                txt = tostring(child.Text or "")
+            else
+                local tl = child:FindFirstChildWhichIsA("TextLabel", true)
+                if tl then txt = tostring(tl.Text or "") end
+            end
+            if txt ~= "" then
+                pcall(srv.leviWh.handleGameNotif, txt)
+            end
+        end)
+    end)
+end
+
+function srv.leviWh.step()
+    if (not cfg.whLeviSpawn) and (not cfg.whDracoGate) and (not cfg.whLeviHeart) then
+        srv.leviWh.status = "Tat"
+        return
+    end
+    if getCurrentSea() ~= 3 then
+        srv.leviWh.status = "Cho Sea 3 (Levi / Draco)"
+        return
+    end
+
+    srv.leviWh.hookNotifications()
+    local now = os.clock()
+    local ch = LP.Character
+    local root = ch and ch:FindFirstChild("HumanoidRootPart")
+
+    -- 1. Phat hien Ra Leviathan / Frozen Dimension
+    if cfg.whLeviSpawn then
+        local hasLevi, leviSrc = srv.leviWh.checkLeviathanInWorld()
+        if hasLevi then
+            srv.leviWh.leviAbsentSince = 0
+            if (not srv.leviWh.leviSent) and (now - srv.leviWh.lastLeviWh >= 90) then
+                srv.leviWh.leviSent = true
+                srv.leviWh.lastLeviWh = now
+                task.spawn(srv.leviWh.sendEmbed, "levi_spawn", nil, leviSrc)
+            end
+        else
+            if srv.leviWh.leviSent then
+                if srv.leviWh.leviAbsentSince == 0 then srv.leviWh.leviAbsentSince = now end
+                if now - srv.leviWh.leviAbsentSince >= 45 then
+                    srv.leviWh.leviSent = false
+                    srv.leviWh.leviAbsentSince = 0
+                end
+            end
+        end
+    end
+
+    -- 2. Phat hien Mo Cong Draco / Frozen Hydra
+    if cfg.whDracoGate then
+        local hasGate, gateSrc = srv.leviWh.checkDracoGateInWorld()
+        if hasGate then
+            srv.leviWh.dracoAbsentSince = 0
+            if (not srv.leviWh.dracoSent) and (now - srv.leviWh.lastDracoWh >= 90) then
+                srv.leviWh.dracoSent = true
+                srv.leviWh.lastDracoWh = now
+                task.spawn(srv.leviWh.sendEmbed, "draco_gate", "Hydra", gateSrc)
+            end
+        else
+            if srv.leviWh.dracoSent then
+                if srv.leviWh.dracoAbsentSince == 0 then srv.leviWh.dracoAbsentSince = now end
+                if now - srv.leviWh.dracoAbsentSince >= 45 then
+                    srv.leviWh.dracoSent = false
+                    srv.leviWh.dracoAbsentSince = 0
+                end
+            end
+        end
+    end
+
+    -- 3. Phat hien Keo Tim Leviathan ve Hydra / Tiki thanh cong
+    if cfg.whLeviHeart then
+        local hObj, hPos = srv.leviWh.findLeviHeartInWorld()
+        if hObj and hPos then
+            srv.leviWh.heartSeen = true
+            srv.leviWh.heartLastSeenAt = now
+            srv.leviWh.heartLastPos = hPos
+            local nearD = srv.leviWh.getDestNear(hPos)
+            if nearD then srv.leviWh.heartNearDest = nearD end
+            srv.leviWh.status = nearD and ("Dang keo Tim Levi -> " .. nearD .. "!") or "Dang keo Tim Leviathan..."
+        elseif srv.leviWh.heartSeen then
+            -- Tim vua bien mat (da giao ve Tiki hoac dong bang Hydra!)
+            local dtGone = now - srv.leviWh.heartLastSeenAt
+            if dtGone <= 12 then
+                local dest = srv.leviWh.heartNearDest
+                    or srv.leviWh.getDestNear(srv.leviWh.heartLastPos)
+                    or (root and srv.leviWh.getDestNear(root.Position))
+                if dest and (now - srv.leviWh.lastHeartWh >= 90) then
+                    srv.leviWh.lastHeartWh = now
+                    srv.leviWh.heartSeen = false
+                    srv.leviWh.heartNearDest = nil
+                    srv.leviWh.huntActive = false
+                    task.spawn(srv.leviWh.sendEmbed, "heart", dest, "Tim Leviathan da ve den " .. dest)
+                end
+            else
+                srv.leviWh.heartSeen = false
+                srv.leviWh.heartNearDest = nil
+            end
+        end
+
+        -- Du phong: kiem tra so luong Leviathan Heart trong kho tang len (khi tra tim o Tiki/Hydra)
+        if now - srv.leviWh.lastInvCheck >= 6.5 then
+            srv.leviWh.lastInvCheck = now
+            local curCnt = srv.leviWh.getInventoryHeartCount()
+            if curCnt ~= nil then
+                if srv.leviWh.lastHeartCount ~= nil and curCnt > srv.leviWh.lastHeartCount and (now - srv.leviWh.lastHeartWh >= 90) then
+                    local dest = (root and srv.leviWh.getDestNear(root.Position)) or "Tiki"
+                    srv.leviWh.lastHeartWh = now
+                    srv.leviWh.huntActive = false
+                    task.spawn(srv.leviWh.sendEmbed, "heart", dest, "Nhan them Leviathan Heart trong kho (" .. tostring(curCnt) .. ")")
+                end
+                srv.leviWh.lastHeartCount = curCnt
+            end
+        end
+    end
+
+    if not srv.leviWh.heartSeen then
+        local _, hm = srv.leviWh.getHuntDuration()
+        srv.leviWh.status = "Theo doi Levi/Draco | Da san: " .. tostring(hm) .. " phut"
+    end
+end
+
+function srv.leviWh.init()
+    if srv.leviWh.loopThread then return end
+    srv.leviWh.huntStartTs = os.time()
+    srv.leviWh.loopThread = task.spawn(function()
+        task.wait(3.0)
+        while gui and gui.Parent do
+            pcall(srv.leviWh.step)
+            task.wait(1.5)
+        end
+    end)
+end
+
+function srv.leviWh.cleanup()
+    if srv.leviWh.notifConn then
+        pcall(function() srv.leviWh.notifConn:Disconnect() end)
+        srv.leviWh.notifConn = nil
+    end
+    srv.leviWh.notifGuiRef = nil
+    if srv.leviWh.loopThread then
+        pcall(task.cancel, srv.leviWh.loopThread)
+        srv.leviWh.loopThread = nil
+    end
+end
+
 -- Chon phe Hai Tac (Pirates) hoac Hai Quan (Marines) khi bat script hoac bam doi phe
 function srv.getTeamLabel(t)
     if t == "Pirates" then return "Hai Tac (Pirates)" end
@@ -8544,23 +9057,182 @@ local autoSail = {
     loopThread = nil,
     holdConn = nil,
     noclipConn = nil,
+    boatConn = nil,
     desiredPos = nil,
     sailStatus = "Tat",
     activeSeat = nil,
+    activeBoat = nil,
+    savedMovers = {},
+    savedCollide = {},
+    savedMaxSpeed = nil,
     lastBuyTry = 0,
     seaTargets = {
-        [1] = Vector3.new(-8000, 16, 8000),
-        [2] = Vector3.new(-4500, 16, -15500),
-        [3] = Vector3.new(-32000, 16, 12000) -- Huong ra Sea Danger 1 -> 6 (Sea 3)
+        [1] = Vector3.new(-8000, 18, 8000),
+        [2] = Vector3.new(-4500, 18, -15500),
+        [3] = Vector3.new(-32000, 18, 12000) -- Huong ra Sea Danger 1 -> 6 (Sea 3)
     }
 }
 
+function autoSail.restoreBoatOverrides()
+    for obj, rec in pairs(autoSail.savedMovers) do
+        if obj and obj.Parent then
+            pcall(function()
+                if rec.kind == "force" then
+                    obj.MaxForce = rec.val
+                elseif rec.kind == "torque" then
+                    obj.MaxTorque = rec.val
+                elseif rec.kind == "enabled" then
+                    obj.Enabled = rec.val
+                end
+            end)
+        end
+    end
+    autoSail.savedMovers = {}
+
+    for part, origCol in pairs(autoSail.savedCollide) do
+        if part and part.Parent then
+            pcall(function() part.CanCollide = origCol end)
+        end
+    end
+    autoSail.savedCollide = {}
+
+    if autoSail.activeSeat and autoSail.activeSeat.Parent and autoSail.savedMaxSpeed ~= nil then
+        pcall(function() autoSail.activeSeat.MaxSpeed = autoSail.savedMaxSpeed end)
+    end
+    autoSail.savedMaxSpeed = nil
+end
+
 function autoSail.clearBoatVel()
+    if autoSail.boatConn then
+        pcall(function() autoSail.boatConn:Disconnect() end)
+        autoSail.boatConn = nil
+    end
+    autoSail.restoreBoatOverrides()
     if autoSail.activeSeat and autoSail.activeSeat.Parent then
-        local oldBv = autoSail.activeSeat:FindFirstChild("CS_SailBV")
-        if oldBv then pcall(function() oldBv:Destroy() end) end
+        for _, nm in ipairs({ "CS_SailBV", "CS_SailBG" }) do
+            local oldObj = autoSail.activeSeat:FindFirstChild(nm)
+            if oldObj then pcall(function() oldObj:Destroy() end) end
+        end
     end
     autoSail.activeSeat = nil
+    autoSail.activeBoat = nil
+end
+
+function autoSail.attachBoatOverrides(seatPart)
+    if not seatPart or not seatPart.Parent then return end
+    local bModel = seatPart:FindFirstAncestorOfClass("Model")
+    if autoSail.activeSeat ~= seatPart then
+        autoSail.restoreBoatOverrides()
+        autoSail.activeSeat = seatPart
+        autoSail.activeBoat = bModel
+        pcall(function()
+            autoSail.savedMaxSpeed = seatPart.MaxSpeed
+            seatPart.MaxSpeed = math.max(seatPart.MaxSpeed or 100, 350)
+        end)
+
+        local rootScope = bModel or seatPart
+        for _, d in ipairs(rootScope:GetDescendants()) do
+            if d.Name ~= "CS_SailBV" and d.Name ~= "CS_SailBG" then
+                if d:IsA("BodyVelocity") or d:IsA("BodyPosition") then
+                    if not autoSail.savedMovers[d] then
+                        autoSail.savedMovers[d] = { kind = "force", val = d.MaxForce }
+                        pcall(function() d.MaxForce = Vector3.new(0, 0, 0) end)
+                    end
+                elseif d:IsA("BodyGyro") then
+                    if not autoSail.savedMovers[d] then
+                        autoSail.savedMovers[d] = { kind = "torque", val = d.MaxTorque }
+                        pcall(function() d.MaxTorque = Vector3.new(0, 0, 0) end)
+                    end
+                elseif d:IsA("LinearVelocity") or d:IsA("VectorForce") or d:IsA("AlignOrientation") or d:IsA("AlignPosition") then
+                    if not autoSail.savedMovers[d] then
+                        autoSail.savedMovers[d] = { kind = "enabled", val = d.Enabled }
+                        pcall(function() d.Enabled = false end)
+                    end
+                elseif d:IsA("BasePart") then
+                    if autoSail.savedCollide[d] == nil then
+                        autoSail.savedCollide[d] = d.CanCollide
+                    end
+                    if d.CanCollide then
+                        pcall(function() d.CanCollide = false end)
+                    end
+                end
+            end
+        end
+    end
+end
+
+function autoSail.setBoatPhysics(on, seatPart)
+    if not on then
+        autoSail.clearBoatVel()
+        return
+    end
+    autoSail.attachBoatOverrides(seatPart)
+    if autoSail.boatConn then return end
+
+    -- Lai thuyen muot 60Hz theo Heartbeat (CFrame glide + giu BV=0 chong song/keo lui -> nhanh & khong giat)
+    autoSail.boatConn = RunService.Heartbeat:Connect(function(dt)
+        if (not cfg.autoSail) or fruit.busy or melee.busy or boat.busy then
+            autoSail.clearBoatVel()
+            return
+        end
+        if (cfg.autoSeaBeast and seabeast.activeRef) or (cfg.autoTerrorShark and terrorshark.activeRef) or (cfg.autoPrehistoric and prehistoric.islandFound) or (cfg.autoDracoV13 and dracoV13.pauseSail) then
+            autoSail.clearBoatVel()
+            return
+        end
+
+        local ch = LP.Character
+        local hum = ch and ch:FindFirstChildOfClass("Humanoid")
+        local seat = hum and hum.SeatPart
+        if (not seat) or (not seat:IsA("VehicleSeat")) or (not hum) or hum.Health <= 0 then
+            autoSail.clearBoatVel()
+            return
+        end
+
+        if autoSail.activeSeat ~= seat then
+            autoSail.attachBoatOverrides(seat)
+        end
+
+        local bv = seat:FindFirstChild("CS_SailBV")
+        if not bv then
+            bv = Instance.new("BodyVelocity")
+            bv.Name = "CS_SailBV"
+            bv.MaxForce = Vector3.new(9e9, 9e9, 9e9)
+            bv.Velocity = Vector3.new(0, 0, 0)
+            bv.Parent = seat
+        end
+        bv.Velocity = Vector3.new(0, 0, 0)
+        seat.AssemblyLinearVelocity = Vector3.new(0, 0, 0)
+        seat.AssemblyAngularVelocity = Vector3.new(0, 0, 0)
+
+        local sea = getCurrentSea()
+        local targetPos = autoSail.seaTargets[sea] or autoSail.seaTargets[3]
+        local curCF = seat.CFrame
+        local curPos = curCF.Position
+        local flatDiff = Vector3.new(targetPos.X - curPos.X, 0, targetPos.Z - curPos.Z)
+        local dist = flatDiff.Magnitude
+
+        if dist < 400 then
+            autoSail.sailStatus = "Da ra bien! Dang cho Sea Event..."
+            return
+        end
+
+        local safeDt = math.clamp(dt or 0.016, 0.008, 0.04)
+        local dir = flatDiff.Unit
+        local spd = math.clamp(tonumber(cfg.sailSpeed) or 220, 60, 350)
+        local step = math.min(dist, spd * safeDt)
+
+        -- Giu cao do mat nuoc on dinh (khong nhay giat len xuong theo song)
+        local targetY = targetPos.Y
+        local dy = math.clamp(targetY - curPos.Y, -35 * safeDt, 35 * safeDt)
+        local nextPos = Vector3.new(curPos.X + dir.X * step, curPos.Y + dy, curPos.Z + dir.Z * step)
+
+        -- Xoay mui thuyen muot theo huong ra bien
+        local lookRot = CFrame.lookAt(nextPos, nextPos + dir).Rotation
+        local smoothRot = curCF.Rotation:Lerp(lookRot, math.clamp(safeDt * 10, 0.08, 0.35))
+        seat.CFrame = CFrame.new(nextPos) * smoothRot
+
+        autoSail.sailStatus = string.format("Dang lai ra bien (%dm | %d spd)", math.floor(dist), spd)
+    end)
 end
 
 function autoSail.clearCharPhysics()
@@ -8656,48 +9328,11 @@ function autoSail.step()
         return
     end
 
-    -- 1. Neu da ngoi tren ghe lai thuyen -> Lai thang ra bien (Sea Danger)
+    -- 1. Neu da ngoi tren ghe lai thuyen -> Kich hoat Heartbeat 60Hz luot muot ra bien (Sea Danger)
     local seatPart = hum.SeatPart
     if seatPart and seatPart:IsA("VehicleSeat") then
         autoSail.clearCharPhysics()
-        autoSail.activeSeat = seatPart
-
-        local sea = getCurrentSea()
-        local targetPos = autoSail.seaTargets[sea] or autoSail.seaTargets[3]
-        local curPos = seatPart.Position
-        local flatDiff = Vector3.new(targetPos.X - curPos.X, 0, targetPos.Z - curPos.Z)
-        local dist = flatDiff.Magnitude
-
-        if dist < 400 then
-            -- Da ra rat xa ngoai bien: giu thuyen on dinh tren mat nuoc cho Sea Event
-            local bv = seatPart:FindFirstChild("CS_SailBV")
-            if bv then bv.Velocity = Vector3.new(0, 0, 0) end
-            autoSail.sailStatus = "Da ra bien! Dang cho Sea Event..."
-            return
-        end
-
-        local dir = flatDiff.Unit
-        local spd = math.clamp(tonumber(cfg.sailSpeed) or 160, 60, 300)
-        local bv = seatPart:FindFirstChild("CS_SailBV")
-        if not bv then
-            bv = Instance.new("BodyVelocity")
-            bv.Name = "CS_SailBV"
-            bv.MaxForce = Vector3.new(9e9, 9e9, 9e9)
-            bv.Parent = seatPart
-        end
-        local yVel = (curPos.Y < 10) and 8 or ((curPos.Y > 24) and -6 or 0)
-        bv.Velocity = Vector3.new(dir.X * spd, yVel, dir.Z * spd)
-
-        -- Giu mui thuyen huong ra bien
-        local bModel = seatPart:FindFirstAncestorOfClass("Model")
-        if bModel and bModel.PrimaryPart then
-            pcall(function()
-                local lookCF = CFrame.lookAt(bModel.PrimaryPart.Position, bModel.PrimaryPart.Position + dir)
-                bModel.PrimaryPart.CFrame = bModel.PrimaryPart.CFrame:Lerp(lookCF, 0.15)
-            end)
-        end
-
-        autoSail.sailStatus = string.format("Dang lai ra bien (%dm | %d spd)", math.floor(dist), spd)
+        autoSail.setBoatPhysics(true, seatPart)
         return
     end
 
@@ -10250,6 +10885,12 @@ prehistoric = {
     notifiedSpawn = false,
     lastPromptAt = 0,
     lastSailTry = 0,
+    lastRockAtk = 0,
+    lastRockSkill = 0,
+    rockSkillIdx = 1,
+    curRockRef = nil,
+    curRockStart = 0,
+    rockBlacklist = {},
     whCb = nil
 }
 
@@ -10324,15 +10965,84 @@ function prehistoric.findIsland()
     return nil, nil
 end
 
-function prehistoric.findDragonEgg(islPos)
+function prehistoric.getIslandModel()
     local mp = workspace:FindFirstChild("Map")
-    local pre = mp and (mp:FindFirstChild("PrehistoricIsland") or mp:FindFirstChild("Prehistoric Island"))
+    if mp then
+        local direct = mp:FindFirstChild("PrehistoricIsland") or mp:FindFirstChild("Prehistoric Island")
+        if direct then return direct end
+        for _, obj in ipairs(mp:GetChildren()) do
+            if string.find(string.lower(obj.Name), "prehistoric", 1, true) then
+                return obj
+            end
+        end
+    end
+    for _, obj in ipairs(workspace:GetChildren()) do
+        if obj:IsA("Model") and string.find(string.lower(obj.Name), "prehistoric", 1, true) then
+            return obj
+        end
+    end
+    return nil
+end
+
+function prehistoric.getCorePos(islPos)
+    local pre = prehistoric.getIslandModel()
+    if pre then
+        local core = pre:FindFirstChild("Core")
+        if core then
+            local relic = core:FindFirstChild("PrehistoricRelic") or core:FindFirstChild("Relic")
+            if relic then
+                local p = relic:IsA("BasePart") and relic or (relic.PrimaryPart or relic:FindFirstChildWhichIsA("BasePart", true))
+                if p then return p.Position end
+            end
+            local cp = core:IsA("BasePart") and core or (core.PrimaryPart or core:FindFirstChildWhichIsA("BasePart", true))
+            if cp then return cp.Position end
+        end
+    end
+    return islPos
+end
+
+function prehistoric.triggerPrompt(pr, fallbackPart)
+    if not pr then return false end
+    pcall(function()
+        if pr.HoldDuration and pr.HoldDuration > 0 then
+            pr.HoldDuration = 0
+        end
+    end)
+    if type(fireproximityprompt) == "function" then
+        local okF = pcall(fireproximityprompt, pr)
+        if okF then return true end
+    end
+    if not UIS:GetFocusedTextBox() then
+        local okVim, vim = pcall(function() return game:GetService("VirtualInputManager") end)
+        if okVim and vim then
+            task.spawn(function()
+                pcall(function()
+                    vim:SendKeyEvent(true, Enum.KeyCode.E, false, game)
+                    task.wait(0.08)
+                    vim:SendKeyEvent(false, Enum.KeyCode.E, false, game)
+                end)
+            end)
+            return true
+        end
+    end
+    if fallbackPart and type(firetouchinterest) == "function" then
+        local ch = LP.Character; local root = ch and ch:FindFirstChild("HumanoidRootPart")
+        if root then
+            pcall(function() firetouchinterest(root, fallbackPart, 0); firetouchinterest(root, fallbackPart, 1) end)
+            return true
+        end
+    end
+    return false
+end
+
+function prehistoric.findDragonEgg(islPos)
+    local pre = prehistoric.getIslandModel()
     local searchRoot = pre or workspace
     for _, obj in ipairs(searchRoot:GetDescendants()) do
         local low = string.lower(obj.Name)
         if string.find(low, "dragonegg", 1, true) or string.find(low, "dragon egg", 1, true) then
             local p = obj:IsA("BasePart") and obj or (obj:IsA("Model") and (obj.PrimaryPart or obj:FindFirstChildWhichIsA("BasePart", true)))
-            if p and ((not islPos) or (p.Position - islPos).Magnitude <= 900) then
+            if p and p.Transparency < 0.95 and ((not islPos) or (p.Position - islPos).Magnitude <= 950) then
                 local pr = obj:FindFirstChildWhichIsA("ProximityPrompt", true)
                 return p, pr
             end
@@ -10342,19 +11052,289 @@ function prehistoric.findDragonEgg(islPos)
 end
 
 function prehistoric.findVolcanoPrompt(islPos)
-    local mp = workspace:FindFirstChild("Map")
-    local pre = mp and (mp:FindFirstChild("PrehistoricIsland") or mp:FindFirstChild("Prehistoric Island"))
+    local pre = prehistoric.getIslandModel()
     if not pre then return nil, nil end
-    for _, pr in ipairs(pre:GetDescendants()) do
-        if pr:IsA("ProximityPrompt") and pr.Enabled then
-            local par = pr.Parent
-            local p = (par and par:IsA("BasePart")) and par or (par and par:FindFirstChildWhichIsA("BasePart", true))
-            if p and ((not islPos) or (p.Position - islPos).Magnitude <= 900) then
-                return p, pr
+    -- Uu tien tim nut bat su kien tren PrehistoricRelic / Skull (khong nham voi DragonEgg)
+    local core = pre:FindFirstChild("Core")
+    local searchRoots = core and { core, pre } or { pre }
+    for _, sRoot in ipairs(searchRoots) do
+        for _, pr in ipairs(sRoot:GetDescendants()) do
+            if pr:IsA("ProximityPrompt") and pr.Enabled then
+                local par = pr.Parent
+                local fullLow = string.lower((par and par.Name or "") .. " " .. tostring(pr.ObjectText or "") .. " " .. tostring(pr.ActionText or ""))
+                if not string.find(fullLow, "egg", 1, true) then
+                    local p = (par and par:IsA("BasePart")) and par or (par and par:FindFirstChildWhichIsA("BasePart", true))
+                    if (not p) and par and par.Parent and par.Parent:IsA("BasePart") then p = par.Parent end
+                    if p and ((not islPos) or (p.Position - islPos).Magnitude <= 950) then
+                        return p, pr
+                    end
+                end
             end
         end
     end
     return nil, nil
+end
+
+-- Kiem tra 1 lo nut nui lua (VolcanoRock / volcanolava) co dang phut dung nham (can lap/va) hay khong
+function prehistoric.isRockLeaking(rockObj, lavaPart)
+    if (not rockObj) or (not rockObj.Parent) or (not lavaPart) or (not lavaPart.Parent) then return false end
+    if lavaPart.Transparency >= 0.95 then return false end
+
+    if rockObj:GetAttribute("IsFixed") == true or rockObj:GetAttribute("Fixed") == true or rockObj:GetAttribute("Plugged") == true then
+        return false
+    end
+    local rHum = rockObj:FindFirstChildOfClass("Humanoid")
+    if rHum and rHum.Health <= 0 then return false end
+    local rHp = rockObj:FindFirstChild("Health")
+    if rHp and tonumber(rHp.Value) and tonumber(rHp.Value) <= 0 then return false end
+
+    -- Blox Fruits: khi lo nui lua dang ho/phut dung nham -> volcanolava chuyen sang mau do/cam nong (R >= 0.45 va R > B + 0.12);
+    -- khi da lap xong -> chuyen ve den/xam toi (R=0,G=0,B=0 hoac xam trung tinh). Kiem tra theo Color hoat dong chuan ke ca khi bat Fix Lag!
+    local c = lavaPart.Color
+    if c.R >= 0.45 and (c.R - c.B) >= 0.12 then
+        return true
+    end
+    if lavaPart.Material == Enum.Material.Neon and (c.R + c.G + c.B) >= 0.55 then
+        return true
+    end
+    return false
+end
+
+-- Quet tat ca cac lo nut nui lua dang chay (PrehistoricIsland.Core.VolcanoRocks -> VolcanoRock -> volcanolava)
+function prehistoric.findLeakingVolcanoRock(islPos, myPos)
+    local pre = prehistoric.getIslandModel()
+    if not pre then return nil, nil, 0 end
+
+    local now = os.clock()
+    for ref, expAt in pairs(prehistoric.rockBlacklist) do
+        if (not ref) or (not ref.Parent) or now >= expAt then prehistoric.rockBlacklist[ref] = nil end
+    end
+
+    local core = pre:FindFirstChild("Core")
+    local vRocks = (core and core:FindFirstChild("VolcanoRocks")) or pre:FindFirstChild("VolcanoRocks", true)
+    local leaking = {}
+    local seen = {}
+
+    local function checkRockModel(rock)
+        if (not rock) or seen[rock] then return end
+        local lava = rock:FindFirstChild("volcanolava", true)
+        if (not lava) and rock:IsA("Model") then
+            for _, d in ipairs(rock:GetDescendants()) do
+                if d:IsA("BasePart") then
+                    local dn = string.lower(d.Name)
+                    if string.find(dn, "volcanolava", 1, true) or (string.find(dn, "lava", 1, true) and (not string.find(dn, "interior", 1, true))) then
+                        lava = d; break
+                    end
+                end
+            end
+        elseif (not lava) and rock:IsA("BasePart") then
+            local rn = string.lower(rock.Name)
+            if string.find(rn, "volcanolava", 1, true) or string.find(rn, "volcanorock", 1, true) then
+                lava = rock
+            end
+        end
+        if lava and lava:IsA("BasePart") and prehistoric.isRockLeaking(rock, lava) then
+            if (not islPos) or (lava.Position - islPos).Magnitude <= 950 then
+                seen[rock] = true
+                local dMe = myPos and (lava.Position - myPos).Magnitude or 0
+                table.insert(leaking, { rock = rock, lava = lava, dist = dMe })
+            end
+        end
+    end
+
+    if vRocks then
+        for _, child in ipairs(vRocks:GetChildren()) do
+            checkRockModel(child)
+        end
+    else
+        local scanScope = core or pre
+        for _, obj in ipairs(scanScope:GetDescendants()) do
+            local ln = string.lower(obj.Name)
+            if ln == "volcanorock" or ln == "volcanolava" then
+                local rockModel = (ln == "volcanolava" and obj.Parent and obj.Parent:IsA("Model")) and obj.Parent or obj
+                checkRockModel(rockModel)
+            end
+        end
+    end
+
+    if #leaking == 0 then
+        prehistoric.curRockRef = nil
+        prehistoric.curRockStart = 0
+        return nil, nil, 0
+    end
+
+    -- Uu tien tiep tuc lap lo dang lap do (neu con chay va chua bi blacklist) de tranh bay qua lai mat thoi gian
+    if prehistoric.curRockRef and (not prehistoric.rockBlacklist[prehistoric.curRockRef]) then
+        for _, rec in ipairs(leaking) do
+            if rec.rock == prehistoric.curRockRef then
+                return rec.rock, rec.lava, #leaking
+            end
+        end
+    end
+
+    table.sort(leaking, function(a, b) return a.dist < b.dist end)
+    for _, rec in ipairs(leaking) do
+        if not prehistoric.rockBlacklist[rec.rock] then
+            return rec.rock, rec.lava, #leaking
+        end
+    end
+    -- Neu tat ca deu bi tam blacklist thi reset blacklist va lay lo gan nhat
+    prehistoric.rockBlacklist = {}
+    return leaking[1].rock, leaking[1].lava, #leaking
+end
+
+-- Tinh vi tri dung ben ngoai lo nut nui lua (tranh ket vao loi lava & danh trung 100%)
+function prehistoric.getRockStandPos(lavaPart, islPos)
+    local corePos = prehistoric.getCorePos(islPos) or islPos or lavaPart.Position
+    local out = Vector3.new(lavaPart.Position.X - corePos.X, 0, lavaPart.Position.Z - corePos.Z)
+    local dir = (out.Magnitude > 1) and out.Unit or Vector3.new(0, 0, 1)
+    return lavaPart.Position + dir * 7.0 + Vector3.new(0, 1.5, 0)
+end
+
+-- Lap lo nut nui lua: xoay camera + nhan vat nhin thang vao volcanolava -> danh M1 + RegisterHit + skill Z/X/C
+function prehistoric.plugVolcanoRock(root, rockObj, lavaPart)
+    if (not root) or (not rockObj) or (not lavaPart) or (not lavaPart.Parent) then return end
+    local now = os.clock()
+
+    -- Theo doi thoi gian lap 1 lo -> qua 12s chua tat thi tam bo qua 5s chuyen lo khac tranh ket
+    if prehistoric.curRockRef ~= rockObj then
+        prehistoric.curRockRef = rockObj
+        prehistoric.curRockStart = now
+    elseif now - prehistoric.curRockStart >= 12.0 then
+        prehistoric.rockBlacklist[rockObj] = now + 5.0
+        prehistoric.curRockRef = nil
+        prehistoric.curRockStart = 0
+        return
+    end
+
+    -- Xoay than & camera nhin thang vao tam lo dung nham
+    pcall(function()
+        root.CFrame = CFrame.lookAt(root.Position, lavaPart.Position)
+    end)
+    local cam = workspace.CurrentCamera
+    if cam then
+        pcall(function()
+            cam.CFrame = CFrame.lookAt(cam.CFrame.Position, lavaPart.Position)
+        end)
+    end
+
+    -- Du phong neu lo co ProximityPrompt hoac ClickDetector
+    local pr = rockObj:FindFirstChildWhichIsA("ProximityPrompt", true)
+    if pr and pr.Enabled then
+        prehistoric.triggerPrompt(pr, lavaPart)
+    end
+    local cd = rockObj:FindFirstChildWhichIsA("ClickDetector", true)
+    if cd and type(fireclickdetector) == "function" then
+        pcall(fireclickdetector, cd)
+    end
+
+    -- Danh M1 + RegisterHit truc tiep len VolcanoRock / volcanolava de lap lo nut
+    if now - prehistoric.lastRockAtk >= 0.11 then
+        prehistoric.lastRockAtk = now
+        local tool = equipMeleeAndHaki()
+        local atkRem, hitRem = getNetRemotes()
+        if atkRem and hitRem then
+            pcall(function()
+                atkRem:FireServer(0)
+                hitRem:FireServer(lavaPart, { { rockObj, lavaPart } })
+            end)
+        end
+        if tool then
+            pcall(function() tool:Activate() end)
+        end
+        if not UIS:GetFocusedTextBox() then
+            pcall(function()
+                VirtualUser:CaptureController()
+                VirtualUser:Button1Down(Vector2.new(1280, 672))
+                VirtualUser:Button1Up(Vector2.new(1280, 672))
+            end)
+        end
+    end
+
+    -- Tung skill Z / X / C luan phien de lap lo nui lua cuc nhanh
+    if (now - prehistoric.lastRockSkill >= 0.55) and (not UIS:GetFocusedTextBox()) then
+        prehistoric.lastRockSkill = now
+        local keys = { Enum.KeyCode.Z, Enum.KeyCode.X, Enum.KeyCode.C }
+        local kc = keys[prehistoric.rockSkillIdx] or Enum.KeyCode.Z
+        prehistoric.rockSkillIdx = (prehistoric.rockSkillIdx % #keys) + 1
+        local okVim, vim = pcall(function() return game:GetService("VirtualInputManager") end)
+        if okVim and vim then
+            task.spawn(function()
+                pcall(function()
+                    vim:SendKeyEvent(true, kc, false, game)
+                    task.wait(0.06)
+                    vim:SendKeyEvent(false, kc, false, game)
+                end)
+            end)
+        end
+    end
+end
+
+-- Quy trinh xu ly Dao Nui Lua dung chung cho Auto San Dao Nui Lua + Draco V1-V3 + Draco V4
+-- Thu tu uu tien chuan: 1. Nhat Dragon Egg -> 2. Kich hoat su kien (Skull/Relic) -> 3. Lap lo nut Nui Lua -> 4. Danh Lava Golem -> 5. Cho tren dao
+function prehistoric.runIslandAction(root, islPos, hOff, prefix)
+    local now = os.clock()
+    local tag = prefix or "Nui Lua"
+
+    -- 1. Uu tien nhat Trung Rong (Dragon Egg) neu da spawn sau su kien
+    local eggPart, eggPrompt = prehistoric.findDragonEgg(islPos)
+    if eggPart then
+        local dEgg = (root.Position - eggPart.Position).Magnitude
+        if dEgg <= 14 and (now - prehistoric.lastPromptAt >= 0.5) then
+            prehistoric.lastPromptAt = now
+            if eggPrompt then
+                prehistoric.triggerPrompt(eggPrompt, eggPart)
+            elseif type(firetouchinterest) == "function" then
+                pcall(function()
+                    firetouchinterest(root, eggPart, 0)
+                    firetouchinterest(root, eggPart, 1)
+                end)
+            end
+        end
+        return eggPart.Position + Vector3.new(0, 3, 0), string.format("%s: Nhat Dragon Egg (%dm)", tag, math.floor(dEgg)), true
+    end
+
+    -- 2. Kich hoat su kien Nui Lua (Skull / PrehistoricRelic ProximityPrompt) neu chua bat dau
+    local pPart, pPrompt = prehistoric.findVolcanoPrompt(islPos)
+    if pPart and pPrompt then
+        local dP = (root.Position - pPart.Position).Magnitude
+        if dP <= 15 and (now - prehistoric.lastPromptAt >= 0.65) then
+            prehistoric.lastPromptAt = now
+            prehistoric.triggerPrompt(pPrompt, pPart)
+        end
+        return pPart.Position + Vector3.new(0, 3.5, 0), string.format("%s: Kich hoat su kien (%dm)", tag, math.floor(dP)), true
+    end
+
+    -- 3. UU TIEN CAO NHAT TRONG SU KIEN: LAP LO NUT NUI LUA (VOLCANO ROCKS) DE GIAM AP SUAT!
+    local rockObj, lavaPart, leakCnt = prehistoric.findLeakingVolcanoRock(islPos, root.Position)
+    if rockObj and lavaPart then
+        local standPos = prehistoric.getRockStandPos(lavaPart, islPos)
+        local dRock = (root.Position - lavaPart.Position).Magnitude
+        if dRock <= 20 then
+            prehistoric.plugVolcanoRock(root, rockObj, lavaPart)
+        end
+        return standPos, string.format("%s: Lap lo nut (%d lo | %dm)", tag, leakCnt, math.floor(dRock)), true
+    end
+
+    -- 4. Da lap het lo nut hien tai -> Danh quai Lava Golem bao ve Relic
+    local golem = prehistoric.findLavaGolem(islPos, root.Position)
+    if golem then
+        local gRoot = golem:FindFirstChild("HumanoidRootPart")
+        local gHead = golem:FindFirstChild("Head") or gRoot
+        local gHum = golem:FindFirstChildOfClass("Humanoid")
+        if gRoot and gHead and gHum and gHum.Health > 0 then
+            local hpPct = (gHum.MaxHealth > 0) and math.floor((gHum.Health / gHum.MaxHealth) * 100 + 0.5) or 100
+            if (root.Position - gHead.Position).Magnitude <= (hOff + 24) then
+                pcall(function() if gRoot.CanCollide then gRoot.CanCollide = false end end)
+                doSingleTargetAttack(golem)
+            end
+            return Vector3.new(gRoot.Position.X, gHead.Position.Y + hOff, gRoot.Position.Z), string.format("%s: Danh %s (%d%%)", tag, golem.Name, hpPct), true
+        end
+    end
+
+    -- 5. Khong co lo nut / Golem / Egg -> Bay cho tren dinh Core quan sat
+    local corePos = prehistoric.getCorePos(islPos) or islPos
+    return corePos + Vector3.new(0, 38, 0), tag .. ": Cho lo nut / Golem / Egg...", false
 end
 
 function prehistoric.findLavaGolem(islPos, myPos)
@@ -10443,62 +11423,10 @@ function prehistoric.step()
         return
     end
 
-    -- 1. Uu tien nhat Trung Rong (Dragon Egg) neu da spawn sau su kien
-    local eggPart, eggPrompt = prehistoric.findDragonEgg(islPos)
-    if eggPart then
-        prehistoric.desiredPos = eggPart.Position + Vector3.new(0, 3, 0)
-        local dEgg = (root.Position - eggPart.Position).Magnitude
-        prehistoric.status = string.format("Nui Lua: Nhat Dragon Egg (%dm)", math.floor(dEgg))
-        if dEgg <= 14 and (os.clock() - prehistoric.lastPromptAt >= 0.6) then
-            prehistoric.lastPromptAt = os.clock()
-            if eggPrompt and type(fireproximityprompt) == "function" then
-                pcall(fireproximityprompt, eggPrompt)
-            elseif type(firetouchinterest) == "function" then
-                pcall(function()
-                    firetouchinterest(root, eggPart, 0)
-                    firetouchinterest(root, eggPart, 1)
-                end)
-            end
-        end
-        return
-    end
-
-    -- 2. Danh quai Lava Golem bao ve loi Nui Lua
-    local golem = prehistoric.findLavaGolem(islPos, root.Position)
-    if golem then
-        local gRoot = golem:FindFirstChild("HumanoidRootPart")
-        local gHead = golem:FindFirstChild("Head") or gRoot
-        local gHum = golem:FindFirstChildOfClass("Humanoid")
-        if gRoot and gHead and gHum and gHum.Health > 0 then
-            local hpPct = (gHum.MaxHealth > 0) and math.floor((gHum.Health / gHum.MaxHealth) * 100 + 0.5) or 100
-            prehistoric.desiredPos = Vector3.new(gRoot.Position.X, gHead.Position.Y + hOff, gRoot.Position.Z)
-            prehistoric.status = string.format("Nui Lua: Danh %s (%d%%)", golem.Name, hpPct)
-            if (root.Position - gHead.Position).Magnitude <= (hOff + 24) then
-                pcall(function() if gRoot.CanCollide then gRoot.CanCollide = false end end)
-                doSingleTargetAttack(golem)
-            end
-            return
-        end
-    end
-
-    -- 3. Kich hoat su kien / Va vet nut Nui Lua (ProximityPrompt tren Dao)
-    local pPart, pPrompt = prehistoric.findVolcanoPrompt(islPos)
-    if pPart and pPrompt then
-        prehistoric.desiredPos = pPart.Position + Vector3.new(0, 4, 0)
-        local dP = (root.Position - pPart.Position).Magnitude
-        prehistoric.status = string.format("Nui Lua: Tuong tac loi/nut (%dm)", math.floor(dP))
-        if dP <= 16 and (os.clock() - prehistoric.lastPromptAt >= 0.7) then
-            prehistoric.lastPromptAt = os.clock()
-            if type(fireproximityprompt) == "function" then
-                pcall(fireproximityprompt, pPrompt)
-            end
-        end
-        return
-    end
-
-    -- 4. Dung tren cao tai tam Dao Nui Lua cho quai / Trung Rong
-    prehistoric.desiredPos = islPos + Vector3.new(0, 45, 0)
-    prehistoric.status = "Nui Lua: Dang o tren dao (Cho Golem / Egg)..."
+    -- Xu ly tron goi Dao Nui Lua: Nhat Egg -> Kich hoat su kien -> Lap lo nut Nui Lua -> Danh Lava Golem
+    local dstPos, stTxt = prehistoric.runIslandAction(root, islPos, hOff, "Nui Lua")
+    prehistoric.desiredPos = dstPos
+    prehistoric.status = stTxt
 end
 
 function prehistoric.init()
@@ -12004,46 +12932,10 @@ function dracoV4.step()
             dracoV4.status = string.format("Draco V4: Bay Dao Nui Lua (%dm)", math.floor(distPre))
             return
         end
-        local eggPart, eggPrompt = prehistoric.findDragonEgg(prePos)
-        if eggPart then
-            dracoV4.desiredPos = eggPart.Position + Vector3.new(0, 3, 0)
-            local dEgg = (root.Position - eggPart.Position).Magnitude
-            dracoV4.status = string.format("Draco V4: Nhat Dragon Egg (%dm)", math.floor(dEgg))
-            if dEgg <= 14 and (now - dracoV4.lastPromptAt >= 0.6) then
-                dracoV4.lastPromptAt = now
-                if eggPrompt and type(fireproximityprompt) == "function" then
-                    pcall(fireproximityprompt, eggPrompt)
-                elseif type(firetouchinterest) == "function" then
-                    pcall(function()
-                        firetouchinterest(root, eggPart, 0)
-                        firetouchinterest(root, eggPart, 1)
-                    end)
-                end
-            end
-            return
-        end
-        local golem = prehistoric.findLavaGolem(prePos, root.Position)
-        if golem then
-            local gRoot = golem:FindFirstChild("HumanoidRootPart")
-            local gHead = golem:FindFirstChild("Head") or gRoot
-            if gRoot and gHead then
-                dracoV4.desiredPos = Vector3.new(gRoot.Position.X, gHead.Position.Y + hOff, gRoot.Position.Z)
-                dracoV4.status = "Draco V4: Danh " .. golem.Name
-                if (root.Position - gHead.Position).Magnitude <= (hOff + 24) then
-                    pcall(function() if gRoot.CanCollide then gRoot.CanCollide = false end end)
-                    doSingleTargetAttack(golem)
-                end
-                return
-            end
-        end
-        local pPart, pPrompt = prehistoric.findVolcanoPrompt(prePos)
-        if pPart and pPrompt then
-            dracoV4.desiredPos = pPart.Position + Vector3.new(0, 4, 0)
-            dracoV4.status = "Draco V4: Tuong tac Dao Nui Lua..."
-            if (root.Position - pPart.Position).Magnitude <= 16 and (now - dracoV4.lastPromptAt >= 0.7) then
-                dracoV4.lastPromptAt = now
-                if type(fireproximityprompt) == "function" then pcall(fireproximityprompt, pPrompt) end
-            end
+        local dstPre, stPre, hasAct = prehistoric.runIslandAction(root, prePos, hOff, "Draco V4")
+        if hasAct then
+            dracoV4.desiredPos = dstPre
+            dracoV4.status = stPre
             return
         end
     end
@@ -12549,46 +13441,9 @@ function dracoV13.runStageV1(ch, root, hum, hOff)
             dracoV13.status = string.format("Draco V1: Bay Dao Nui Lua lay Egg (%dm)", math.floor(distPre))
             return
         end
-        local eggPart, eggPrompt = prehistoric.findDragonEgg(prePos)
-        if eggPart then
-            dracoV13.desiredPos = eggPart.Position + Vector3.new(0, 3, 0)
-            local dEgg = (root.Position - eggPart.Position).Magnitude
-            dracoV13.status = string.format("Draco V1: Nhat Dragon Egg (%dm)", math.floor(dEgg))
-            if dEgg <= 14 and (now - dracoV13.lastPromptAt >= 0.5) then
-                dracoV13.lastPromptAt = now
-                if eggPrompt and type(fireproximityprompt) == "function" then pcall(fireproximityprompt, eggPrompt) end
-                if type(firetouchinterest) == "function" then
-                    pcall(function() firetouchinterest(root, eggPart, 0); firetouchinterest(root, eggPart, 1) end)
-                end
-            end
-            return
-        end
-        local golem = prehistoric.findLavaGolem(prePos, root.Position)
-        if golem then
-            local gRoot = golem:FindFirstChild("HumanoidRootPart")
-            local gHead = golem:FindFirstChild("Head") or gRoot
-            if gRoot and gHead then
-                dracoV13.desiredPos = Vector3.new(gRoot.Position.X, gHead.Position.Y + hOff, gRoot.Position.Z)
-                dracoV13.status = "Draco V1: Danh " .. golem.Name .. " (Dao Nui Lua)"
-                if (root.Position - gHead.Position).Magnitude <= (hOff + 24) then
-                    pcall(function() if gRoot.CanCollide then gRoot.CanCollide = false end end)
-                    doSingleTargetAttack(golem)
-                end
-                return
-            end
-        end
-        local pPart, pPrompt = prehistoric.findVolcanoPrompt(prePos)
-        if pPart and pPrompt then
-            dracoV13.desiredPos = pPart.Position + Vector3.new(0, 4, 0)
-            dracoV13.status = "Draco V1: Tuong tac Dao Nui Lua..."
-            if (root.Position - pPart.Position).Magnitude <= 16 and (now - dracoV13.lastPromptAt >= 0.6) then
-                dracoV13.lastPromptAt = now
-                if type(fireproximityprompt) == "function" then pcall(fireproximityprompt, pPrompt) end
-            end
-            return
-        end
-        dracoV13.desiredPos = prePos + Vector3.new(0, 45, 0)
-        dracoV13.status = "Draco V1: Cho Golem / Dragon Egg..."
+        local dstPre, stPre = prehistoric.runIslandAction(root, prePos, hOff, "Draco V1")
+        dracoV13.desiredPos = dstPre
+        dracoV13.status = stPre
     else
         dracoV13.pauseSail = false
         dracoV13.setPhysics(false)
@@ -14063,6 +14918,13 @@ ui.wBox = mkInputCard(pgWebhook, "Link Webhook Discord (Tu dong luu dung chung)"
 ui.pBox = mkInputCard(pgWebhook, "ID Nguoi Ping (Trong = @everyone | 0 = Tat)", "VD: 1335462749009875004", cfg.ping)
 ui.actTestWh = mkActionCard(pgWebhook, "Test Webhook & Ping", "Gui tin nhan thu kem chi so & tien do V4", "Test >")
 
+mkSection(pgWebhook, "Webhook Leviathan & Mo Cong Draco (Chill Store)")
+ui.tgWhLevi         = mkToggleCard(pgWebhook, "Auto Webhook Ra Leviathan", "Tu gui Embed Chill Store khi ra Frozen Dimension / Leviathan")
+ui.tgWhDracoGate    = mkToggleCard(pgWebhook, "Auto Webhook Mo Cong Draco", "Tu gui Embed Chill Store khi Dong Bang Hydra / Mo Cong Draco")
+ui.tgWhLeviHeart    = mkToggleCard(pgWebhook, "Auto Webhook Keo Tim Levi (Hydra / Tiki)", "Tu gui Embed Chill Store khi keo tim Levi ve Hydra hoac Tiki thanh cong")
+ui.actTestLeviWh    = mkActionCard(pgWebhook, "Test Embed Levi / Draco (Chill Store)", "Gui thu Embed dep: O TK + Thong Tin Acc + Levi Hydra/Tiki + Phut san", "Test >")
+ui.actResetHuntTime = mkActionCard(pgWebhook, "Reset Bo Dem Phut San Levi", "Dat lai thoi gian san Leviathan ve 0 phut", "Reset >")
+
 -- === TAB 9: HOP SERVER + REJOIN + JOB ID + AUTO CHON PHE ===
 mkSection(ui.pgHop, "Thong tin server hien tai (Nguoi choi / Full Moon / Uptime)")
 do
@@ -14683,6 +15545,16 @@ local function syncUI()
         local curT = LP.Team and tostring(LP.Team.Name) or "Chua chon"
         ui.teamTitle.Text = "Auto Phe: " .. srv.getTeamLabel(cfg.autoTeam) .. "  |  Hien tai: " .. curT
     end
+    if ui.tgWhLevi then ui.tgWhLevi:set(cfg.whLeviSpawn) end
+    if ui.tgWhDracoGate then ui.tgWhDracoGate:set(cfg.whDracoGate) end
+    if ui.tgWhLeviHeart then
+        ui.tgWhLeviHeart:set(cfg.whLeviHeart)
+        ui.tgWhLeviHeart.subLbl.Text = (cfg.whLeviHeart and srv.leviWh.status) or "Tu gui Embed Chill Store khi keo tim Levi ve Hydra hoac Tiki thanh cong"
+    end
+    if ui.actResetHuntTime then
+        local _, hm, hsec = srv.leviWh.getHuntDuration()
+        ui.actResetHuntTime.subLbl.Text = string.format("Thoi gian da san hien tai: %d phut %02d giay (Bam Reset ve 0)", hm, hsec)
+    end
     if ui.actRejoin then
         ui.actRejoin.subLbl.Text = srv.busy and srv.status or ("Vao lai dung server hien tai (" .. string.sub(tostring(game.JobId or ""), 1, 14) .. "...)")
     end
@@ -14860,7 +15732,7 @@ local fpsConn = RunService.RenderStepped:Connect(function(dt)
 end)
 gui.AncestryChanged:Connect(function(_, p)
     if not p then
-        farm.stopAllFarmModes(); cfg.aimBody = false; setAimBodyLoop(false); stopFlyToPlayer(true); trial.stopAllModes(); setTrialPhysics(false); cfg.autoV3Follow = false; v3Sync.disconnectAll(); cfg.skillAutoFly = false; skillFly.cleanup(); freeFly.cleanup(); autoPvp.cleanup(); autoClick.cleanup(); skillMacro.cleanup(); weaponSwitch.cleanup(); skillCD.cleanup(); nearHit.cleanup(); autoHaki.cleanup(); upRace.cleanup(); flowerV2.cleanup(); questV3.cleanup(); dracoV4.cleanup(); dracoV13.cleanup(); tushita.cleanup(); yama.cleanup(); cdk.cleanup(); cyborg.cleanup(); seabeast.cleanup(); boat.cleanup(); autoSail.cleanup(); teleIsland.cleanup(); farmMat.cleanup(); autoGod.cleanup(); autoDragonTalon.cleanup(); autoEClaw.cleanup(); tyrant.cleanup(); terrorshark.cleanup(); prehistoric.cleanup(); farm39q.cleanup(); srv.cleanupFullMoon(); cfg.speedWalk = false; cfg.highJump = false; movement.cleanup(); moveCtrl.cleanup(); fruit.busy = false; fruit.cancel = true; fruit.clearPhysics(); melee.busy = false; melee.cancel = true; melee.clearPhysics(); cfg.autoChest = false; chest.setPhysics(false); cfg.autoRaid = false; raid.setPhysics(false)
+        farm.stopAllFarmModes(); cfg.aimBody = false; setAimBodyLoop(false); stopFlyToPlayer(true); trial.stopAllModes(); setTrialPhysics(false); cfg.autoV3Follow = false; v3Sync.disconnectAll(); cfg.skillAutoFly = false; skillFly.cleanup(); freeFly.cleanup(); autoPvp.cleanup(); autoClick.cleanup(); skillMacro.cleanup(); weaponSwitch.cleanup(); skillCD.cleanup(); nearHit.cleanup(); autoHaki.cleanup(); upRace.cleanup(); flowerV2.cleanup(); questV3.cleanup(); dracoV4.cleanup(); dracoV13.cleanup(); tushita.cleanup(); yama.cleanup(); cdk.cleanup(); cyborg.cleanup(); seabeast.cleanup(); boat.cleanup(); autoSail.cleanup(); teleIsland.cleanup(); farmMat.cleanup(); autoGod.cleanup(); autoDragonTalon.cleanup(); autoEClaw.cleanup(); tyrant.cleanup(); terrorshark.cleanup(); prehistoric.cleanup(); farm39q.cleanup(); srv.cleanupFullMoon(); srv.leviWh.cleanup(); cfg.speedWalk = false; cfg.highJump = false; movement.cleanup(); moveCtrl.cleanup(); fruit.busy = false; fruit.cancel = true; fruit.clearPhysics(); melee.busy = false; melee.cancel = true; melee.clearPhysics(); cfg.autoChest = false; chest.setPhysics(false); cfg.autoRaid = false; raid.setPhysics(false)
         if not cfg.render3D then pcall(function() RunService:Set3dRenderingEnabled(true) end) end
         if fpsConn then pcall(function() fpsConn:Disconnect() end) end
         if plrLeaveConn then pcall(function() plrLeaveConn:Disconnect() end) end
@@ -15534,6 +16406,7 @@ end)
 ui.tgAutoSail.hit.MouseButton1Click:Connect(function()
     cfg.autoSail = not cfg.autoSail
     if cfg.autoSail then
+        if not srv.leviWh.huntActive then srv.leviWh.resetHuntTimer() end
         if farm.isLoopActive() then farm.stopAllFarmModes() end
         if cfg.autoChest then cfg.autoChest = false; chest.setPhysics(false) end
         if cfg.autoRaid then cfg.autoRaid = false; raid.setPhysics(false) end
@@ -15548,12 +16421,12 @@ ui.tgAutoSail.hit.MouseButton1Click:Connect(function()
         cfg.autoSail and "Tu mua/len thuyen & lai thang ra bien!" or "Da tat Tu Lai Thuyen Ra Bien.")
 end)
 local function setSailSpd(v)
-    cfg.sailSpeed = math.clamp(math.floor(tonumber(v) or 160), 60, 300)
+    cfg.sailSpeed = math.clamp(math.floor(tonumber(v) or 220), 60, 350)
     syncUI(); saveAll()
 end
-ui.cSailDown.MouseButton1Click:Connect(function() setSailSpd((tonumber(cfg.sailSpeed) or 160) - 20) end)
-ui.cSailUp.MouseButton1Click:Connect(function() setSailSpd((tonumber(cfg.sailSpeed) or 160) + 20) end)
-ui.cSailVal.MouseButton1Click:Connect(function() setSailSpd(160) end)
+ui.cSailDown.MouseButton1Click:Connect(function() setSailSpd((tonumber(cfg.sailSpeed) or 220) - 20) end)
+ui.cSailUp.MouseButton1Click:Connect(function() setSailSpd((tonumber(cfg.sailSpeed) or 220) + 20) end)
+ui.cSailVal.MouseButton1Click:Connect(function() setSailSpd(220) end)
 local function cycleTeleIsland()
     local list = teleIsland.getList()
     teleIsland.selectedIdx = (teleIsland.selectedIdx % #list) + 1
@@ -16444,6 +17317,44 @@ ui.actTestWh.btn.MouseButton1Click:Connect(function()
         task.wait(2); if ui.actTestWh.btn and ui.actTestWh.btn.Parent then ui.actTestWh.btn.Text = "Test >" end
     end)
 end)
+ui.tgWhLevi.hit.MouseButton1Click:Connect(function()
+    cfg.whLeviSpawn = not cfg.whLeviSpawn
+    syncUI(); saveAll()
+    note("Webhook Ra Levi", cfg.whLeviSpawn and "ON: Tu gui Embed Chill Store khi ra Leviathan!" or "OFF")
+end)
+ui.tgWhDracoGate.hit.MouseButton1Click:Connect(function()
+    cfg.whDracoGate = not cfg.whDracoGate
+    syncUI(); saveAll()
+    note("Webhook Cong Draco", cfg.whDracoGate and "ON: Tu gui Embed Chill Store khi mo cong Draco!" or "OFF")
+end)
+ui.tgWhLeviHeart.hit.MouseButton1Click:Connect(function()
+    cfg.whLeviHeart = not cfg.whLeviHeart
+    syncUI(); saveAll()
+    note("Webhook Keo Tim Levi", cfg.whLeviHeart and "ON: Tu gui Embed Chill Store khi keo tim ve Hydra / Tiki!" or "OFF")
+end)
+ui.actTestLeviWh.btn.MouseButton1Click:Connect(function()
+    local w, pg = trim(ui.wBox.Text), trim(ui.pBox.Text)
+    if w == "" then w = cfg.wh end
+    if pg == "" then pg = cfg.ping end
+    ui.actTestLeviWh.btn.Text = "..."
+    task.spawn(function()
+        scanV4()
+        local okW, msgW = srv.leviWh.sendEmbed("heart", "Hydra", "Mau Embed Chill Store (Levi -> Hydra / Tiki & Cong Draco)", w, pg, true)
+        if okW then
+            cfg.wh = w; cfg.ping = pg; saveAll()
+            ui.actTestLeviWh.btn.Text = "OK!"
+        else
+            ui.actTestLeviWh.btn.Text = "Loi!"
+            note("Loi Webhook", tostring(msgW))
+        end
+        task.wait(2); if ui.actTestLeviWh.btn and ui.actTestLeviWh.btn.Parent then ui.actTestLeviWh.btn.Text = "Test >" end
+    end)
+end)
+ui.actResetHuntTime.btn.MouseButton1Click:Connect(function()
+    srv.leviWh.resetHuntTimer()
+    syncUI(); refresh()
+    note("Bo Dem San Levi", "Da dat lai thoi gian san Leviathan ve 0 phut 00 giay!")
+end)
 
 -- Tab 9 Hop Server & Auto Chon Phe actions
 ui.cTeamPir.MouseButton1Click:Connect(function()
@@ -16600,11 +17511,11 @@ ui.pClose.MouseButton1Click:Connect(function()
     if cfg.ord ~= "" or cfg.dis ~= "" or cfg.tgBeli > 0 or cfg.tgF > 0 or cfg.mCDK or cfg.mV4 or cfg.espOn or farm.isLoopActive() or cfg.autoChest or cfg.aimBody or cfg.speedWalk or cfg.highJump or cfg.autoV4 or cfg.autoV3Follow or cfg.autoBuyV4 or trial.isAnyActive() or flyPlr.active or fruit.busy or melee.busy then
         pop.Visible = false; bar.Visible = true; refresh()
     else
-        cfg.closed = true; farm.stopAllFarmModes(); cfg.autoChest = false; chest.setPhysics(false); cfg.autoRaid = false; cfg.autoBuyRaidChip = false; raid.setPhysics(false); cfg.aimBody = false; setAimBodyLoop(false); cfg.skillAutoFly = false; skillFly.cleanup(); freeFly.cleanup(); autoPvp.cleanup(); autoClick.cleanup(); skillMacro.cleanup(); weaponSwitch.cleanup(); skillCD.cleanup(); nearHit.cleanup(); autoHaki.cleanup(); upRace.cleanup(); flowerV2.cleanup(); questV3.cleanup(); dracoV4.cleanup(); dracoV13.cleanup(); tushita.cleanup(); yama.cleanup(); cdk.cleanup(); cyborg.cleanup(); seabeast.cleanup(); boat.cleanup(); autoSail.cleanup(); teleIsland.cleanup(); farmMat.cleanup(); autoGod.cleanup(); autoDragonTalon.cleanup(); autoEClaw.cleanup(); tyrant.cleanup(); terrorshark.cleanup(); prehistoric.cleanup(); farm39q.cleanup(); srv.cleanupFullMoon(); cfg.speedWalk = false; cfg.highJump = false; movement.cleanup(); moveCtrl.cleanup(); stopFlyToPlayer(true); trial.stopAllModes(); setTrialPhysics(false); fruit.busy = false; fruit.cancel = true; fruit.clearPhysics(); melee.busy = false; melee.cancel = true; melee.clearPhysics(); saveAll(); gui:Destroy()
+        cfg.closed = true; farm.stopAllFarmModes(); cfg.autoChest = false; chest.setPhysics(false); cfg.autoRaid = false; cfg.autoBuyRaidChip = false; raid.setPhysics(false); cfg.aimBody = false; setAimBodyLoop(false); cfg.skillAutoFly = false; skillFly.cleanup(); freeFly.cleanup(); autoPvp.cleanup(); autoClick.cleanup(); skillMacro.cleanup(); weaponSwitch.cleanup(); skillCD.cleanup(); nearHit.cleanup(); autoHaki.cleanup(); upRace.cleanup(); flowerV2.cleanup(); questV3.cleanup(); dracoV4.cleanup(); dracoV13.cleanup(); tushita.cleanup(); yama.cleanup(); cdk.cleanup(); cyborg.cleanup(); seabeast.cleanup(); boat.cleanup(); autoSail.cleanup(); teleIsland.cleanup(); farmMat.cleanup(); autoGod.cleanup(); autoDragonTalon.cleanup(); autoEClaw.cleanup(); tyrant.cleanup(); terrorshark.cleanup(); prehistoric.cleanup(); farm39q.cleanup(); srv.cleanupFullMoon(); srv.leviWh.cleanup(); cfg.speedWalk = false; cfg.highJump = false; movement.cleanup(); moveCtrl.cleanup(); stopFlyToPlayer(true); trial.stopAllModes(); setTrialPhysics(false); fruit.busy = false; fruit.cancel = true; fruit.clearPhysics(); melee.busy = false; melee.cancel = true; melee.clearPhysics(); saveAll(); gui:Destroy()
     end
 end)
 ui.xBtn.MouseButton1Click:Connect(function()
-    cfg.closed = true; farm.stopAllFarmModes(); cfg.aimBody = false; setAimBodyLoop(false); cfg.skillAutoFly = false; skillFly.cleanup(); freeFly.cleanup(); autoPvp.cleanup(); autoClick.cleanup(); skillMacro.cleanup(); weaponSwitch.cleanup(); skillCD.cleanup(); nearHit.cleanup(); autoHaki.cleanup(); upRace.cleanup(); flowerV2.cleanup(); questV3.cleanup(); dracoV4.cleanup(); dracoV13.cleanup(); tushita.cleanup(); yama.cleanup(); cdk.cleanup(); cyborg.cleanup(); seabeast.cleanup(); boat.cleanup(); autoSail.cleanup(); teleIsland.cleanup(); farmMat.cleanup(); autoGod.cleanup(); autoDragonTalon.cleanup(); autoEClaw.cleanup(); tyrant.cleanup(); terrorshark.cleanup(); prehistoric.cleanup(); farm39q.cleanup(); srv.cleanupFullMoon(); cfg.speedWalk = false; cfg.highJump = false; movement.cleanup(); moveCtrl.cleanup(); stopFlyToPlayer(true); trial.stopAllModes(); setTrialPhysics(false); fruit.busy = false; fruit.cancel = true; fruit.clearPhysics(); melee.busy = false; melee.cancel = true; melee.clearPhysics(); cfg.autoChest = false; chest.setPhysics(false); cfg.autoRaid = false; raid.setPhysics(false)
+    cfg.closed = true; farm.stopAllFarmModes(); cfg.aimBody = false; setAimBodyLoop(false); cfg.skillAutoFly = false; skillFly.cleanup(); freeFly.cleanup(); autoPvp.cleanup(); autoClick.cleanup(); skillMacro.cleanup(); weaponSwitch.cleanup(); skillCD.cleanup(); nearHit.cleanup(); autoHaki.cleanup(); upRace.cleanup(); flowerV2.cleanup(); questV3.cleanup(); dracoV4.cleanup(); dracoV13.cleanup(); tushita.cleanup(); yama.cleanup(); cdk.cleanup(); cyborg.cleanup(); seabeast.cleanup(); boat.cleanup(); autoSail.cleanup(); teleIsland.cleanup(); farmMat.cleanup(); autoGod.cleanup(); autoDragonTalon.cleanup(); autoEClaw.cleanup(); tyrant.cleanup(); terrorshark.cleanup(); prehistoric.cleanup(); farm39q.cleanup(); srv.cleanupFullMoon(); srv.leviWh.cleanup(); cfg.speedWalk = false; cfg.highJump = false; movement.cleanup(); moveCtrl.cleanup(); stopFlyToPlayer(true); trial.stopAllModes(); setTrialPhysics(false); fruit.busy = false; fruit.cancel = true; fruit.clearPhysics(); melee.busy = false; melee.cancel = true; melee.clearPhysics(); cfg.autoChest = false; chest.setPhysics(false); cfg.autoRaid = false; raid.setPhysics(false)
     if not cfg.render3D then pcall(function() RunService:Set3dRenderingEnabled(true) end) end
     saveAll(); gui:Destroy()
 end)
@@ -16646,6 +17557,7 @@ tyrant.init()
 terrorshark.init()
 farm39q.init()
 srv.initFullMoon(function() syncUI(); ui.rebuildFMServerList(); refresh() end)
+srv.leviWh.init()
 if cfg.speedWalk then movement.applyWalkSpeed() end
 if cfg.highJump then movement.applyHighJump() end
 
