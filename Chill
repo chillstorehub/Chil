@@ -23,6 +23,7 @@ env.CS_HOP = false; _G.CS_HOP = false
 
 local GUI_NAME = "ChillStore_OrderHUD"
 local gui = nil
+local cr, st, mkDrag
 local WH_FILE = "ChillStore_WH.txt"
 local PING_FILE = "ChillStore_Ping.txt"
 local LAG_FILE = "ChillStore_FixLag.txt"
@@ -9499,11 +9500,11 @@ if type(gethui) == "function" then local okH, h = pcall(gethui); if okH and h th
 if not attached then attached = pcall(function() gui.Parent = game:GetService("CoreGui") end) end
 if not attached then gui.Parent = LP:WaitForChild("PlayerGui") end
 
-local function cr(o, r) local c = Instance.new("UICorner"); c.CornerRadius = UDim.new(0, r); c.Parent = o; return c end
-local function st(o, col, th, tr) local s = Instance.new("UIStroke"); s.Color = col; s.Thickness = th or 1; s.Transparency = tr or 0.45; s.Parent = o; return s end
+cr = function(o, r) local c = Instance.new("UICorner"); c.CornerRadius = UDim.new(0, r); c.Parent = o; return c end
+st = function(o, col, th, tr) local s = Instance.new("UIStroke"); s.Color = col; s.Thickness = th or 1; s.Transparency = tr or 0.45; s.Parent = o; return s end
 local function addGrad(o, c1, c2, rot) local g = Instance.new("UIGradient"); g.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, c1), ColorSequenceKeypoint.new(1, c2) }); g.Rotation = rot or 90; g.Parent = o; return g end
 local function addSheen(pFrame) local l = Instance.new("Frame"); l.Size = UDim2.new(1, -20, 0, 2); l.Position = UDim2.new(0, 10, 0, 0); l.BackgroundColor3 = Color3.fromRGB(56, 155, 255); l.BackgroundTransparency = 0.22; l.BorderSizePixel = 0; l.Parent = pFrame; cr(l, 2) end
-local function mkDrag(h, tgt)
+mkDrag = function(h, tgt)
     local drag, ds, sp = false, nil, nil
     h.InputBegan:Connect(function(i)
         if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then
