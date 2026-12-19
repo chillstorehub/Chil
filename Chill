@@ -91,7 +91,7 @@ local cfg = {
     ord = "", dis = "", wh = "", ping = "", beliRaw = "", fRaw = "", tgBeli = 0, tgF = 0,
     mBeli = true, mF = false, mCDK = false, mV4 = false,
     sentBeli = false, sentF = false, sentCDK = false, sentV4 = false,
-    startTs = os.time(), closed = false, fixLag = true, espOn = false, aimBody = false, skillAutoFly = false, autoPvp = false, autoClickM1 = false, autoHitNear = false, nearPlrRange = 10, autoKen = false, autoBuso = false, autoRaceV2V3 = false, autoTushita = false, autoYama = false, autoCDK = false, autoCyborg = false, cyborgFarmLaw = false, autoSeaBeast = false, sbUseF = false, boatName = "Guardian", autoTyrant = false, autoTerrorShark = false, autoFarm39Q = false, farm39QDone = 0, freeFly = false, freeFlySpeed = 80, speedWalk = false, walkSpeedVal = 16, highJump = false, jumpVal = 50, glassMode = 1,
+    startTs = os.time(), closed = false, fixLag = true, espOn = false, espBox = false, espHp = false, lang = "vi", aimBody = false, aimFovOn = true, aimFovRadius = 180, aimTeamCheck = true, aimWallCheck = false, aimTargetLock = false, aimMode = "center", skillAutoFly = false, autoPvp = false, autoClickM1 = false, macroSkill = false, macroFruit = true, macroSword = true, macroMelee = true, macroUseF = false, macroDelayMs = 220, weaponSwitchBar = false, skillCooldownHud = false, autoHitNear = false, nearPlrRange = 10, autoKen = false, autoBuso = false, autoRaceV2V3 = false, autoTushita = false, autoYama = false, autoCDK = false, autoCyborg = false, cyborgFarmLaw = false, autoSeaBeast = false, sbUseF = false, boatName = "Guardian", autoTyrant = false, autoTerrorShark = false, autoFarm39Q = false, farm39QDone = 0, freeFly = false, freeFlySpeed = 80, speedWalk = false, walkSpeedVal = 16, highJump = false, jumpVal = 50, moveCtrlOn = false, jumpCtrlOn = false, dashCtrlOn = false, dashPower = 85, moveSpeedBoost = false, dodgeAssistOn = false, dodgeRange = 24, glassMode = 1,
     -- Skill Auto Fly
     SkillKeys = {
         [Enum.KeyCode.Z] = true,
@@ -112,7 +112,7 @@ local cfg = {
     killTrialPlr = true, killTrialNow = false, killUseSkill = true, autoResetTrial = false,
     autoChest = false, chestStopRare = false, chestAutoHop = false, chestHopLimit = 20, chestHopMode = "low",
     farmMastery = false, masteryHpPct = 20, masteryTarget = "Blox Fruit", masteryUseF = false,
-    autoRaid = false, raidAutoNext = true, raidAutoAwaken = false,
+    autoRaid = false, raidAutoNext = true, raidAutoAwaken = false, raidChip = "Flame", autoBuyRaidChip = false,
     autoTeam = "Pirates",
     autoHopFM = false,
     hopNearFM = true
@@ -152,10 +152,27 @@ pcall(function()
                     cfg.closed = (d.cl == true)
                     if d.fl ~= nil then cfg.fixLag = (d.fl == true) end
                     if d.esp ~= nil then cfg.espOn = (d.esp == true) end
+                    if d.espb ~= nil then cfg.espBox = (d.espb == true) end
+                    if d.esph ~= nil then cfg.espHp = (d.esph == true) end
+                    if d.lng == "en" or d.lng == "vi" then cfg.lang = d.lng end
                     if d.aim ~= nil then cfg.aimBody = (d.aim == true) end
+                    if d.afov ~= nil then cfg.aimFovOn = (d.afov == true) end
+                    if tonumber(d.afovr) then cfg.aimFovRadius = math.clamp(math.floor(tonumber(d.afovr)), 40, 500) end
+                    if d.atc ~= nil then cfg.aimTeamCheck = (d.atc == true) end
+                    if d.awc ~= nil then cfg.aimWallCheck = (d.awc == true) end
+                    if d.atlk ~= nil then cfg.aimTargetLock = (d.atlk == true) end
+                    if d.amod == "nearest" or d.amod == "center" then cfg.aimMode = d.amod end
                     if d.saf ~= nil then cfg.skillAutoFly = (d.saf == true) end
                     if d.apvp ~= nil then cfg.autoPvp = (d.apvp == true) end
                     if d.aclk ~= nil then cfg.autoClickM1 = (d.aclk == true) end
+                    if d.macOn ~= nil then cfg.macroSkill = (d.macOn == true) end
+                    if d.macFr ~= nil then cfg.macroFruit = (d.macFr == true) end
+                    if d.macSw ~= nil then cfg.macroSword = (d.macSw == true) end
+                    if d.macMl ~= nil then cfg.macroMelee = (d.macMl == true) end
+                    if d.macF ~= nil then cfg.macroUseF = (d.macF == true) end
+                    if tonumber(d.macDl) then cfg.macroDelayMs = math.clamp(math.floor(tonumber(d.macDl)), 80, 1000) end
+                    if d.wsb ~= nil then cfg.weaponSwitchBar = (d.wsb == true) end
+                    if d.scdh ~= nil then cfg.skillCooldownHud = (d.scdh == true) end
                     if d.ahn ~= nil then cfg.autoHitNear = (d.ahn == true) end
                     if tonumber(d.nhr) then cfg.nearPlrRange = math.clamp(math.floor(tonumber(d.nhr)), 2, 50) end
                     if d.aken ~= nil then cfg.autoKen = (d.aken == true) end
@@ -179,6 +196,13 @@ pcall(function()
                     if tonumber(d.wsv) then cfg.walkSpeedVal = math.clamp(math.floor(tonumber(d.wsv) * 10 + 0.5) / 10, 16, 150) end
                     if d.hjp ~= nil then cfg.highJump = (d.hjp == true) end
                     if tonumber(d.jvv) then cfg.jumpVal = math.clamp(math.floor(tonumber(d.jvv) * 10 + 0.5) / 10, 7.2, 150) end
+                    if d.mcon ~= nil then cfg.moveCtrlOn = (d.mcon == true) end
+                    if d.jcon ~= nil then cfg.jumpCtrlOn = (d.jcon == true) end
+                    if d.dcon ~= nil then cfg.dashCtrlOn = (d.dcon == true) end
+                    if tonumber(d.dpwr) then cfg.dashPower = math.clamp(math.floor(tonumber(d.dpwr)), 40, 180) end
+                    if d.msbst ~= nil then cfg.moveSpeedBoost = (d.msbst == true) end
+                    if d.dgst ~= nil then cfg.dodgeAssistOn = (d.dgst == true) end
+                    if tonumber(d.dgrng) then cfg.dodgeRange = math.clamp(math.floor(tonumber(d.dgrng)), 15, 60) end
                     if d.av4 ~= nil then cfg.autoV4 = (d.av4 == true) end
                     if d.abv4 ~= nil then cfg.autoBuyV4 = (d.abv4 == true) end
                     if d.atr ~= nil then cfg.autoTrial = (d.atr == true) end
@@ -227,6 +251,8 @@ pcall(function()
                     if d.ar ~= nil then cfg.autoRaid = (d.ar == true) end
                     if d.ran ~= nil then cfg.raidAutoNext = (d.ran == true) end
                     if d.raw ~= nil then cfg.raidAutoAwaken = (d.raw == true) end
+                    if type(d.rchip) == "string" and d.rchip ~= "" then cfg.raidChip = d.rchip end
+                    if d.rabchip ~= nil then cfg.autoBuyRaidChip = (d.rabchip == true) end
                     if type(d.atm) == "string" and (d.atm == "Pirates" or d.atm == "Marines" or d.atm == "Off") then cfg.autoTeam = d.atm end
                     if d.ahfm ~= nil then cfg.autoHopFM = (d.ahfm == true) end
                     if d.hnfm ~= nil then cfg.hopNearFM = (d.hnfm == true) end
@@ -250,8 +276,8 @@ local function saveAll()
             writefile(SAVE_FILE, HttpService:JSONEncode({
                 o = cfg.ord, d = cfg.dis, w = cfg.wh, pg = cfg.ping, br = cfg.beliRaw, fr = cfg.fRaw, tb = cfg.tgBeli, tf = cfg.tgF,
                 mb = cfg.mBeli, mf = cfg.mF, mc = cfg.mCDK, mv = cfg.mV4, sb = cfg.sentBeli, sf = cfg.sentF, sc = cfg.sentCDK, sv = cfg.sentV4,
-                ts = cfg.startTs, cl = cfg.closed, fl = cfg.fixLag, esp = cfg.espOn, aim = cfg.aimBody, saf = cfg.skillAutoFly, apvp = cfg.autoPvp, aclk = cfg.autoClickM1, ahn = cfg.autoHitNear, nhr = cfg.nearPlrRange, aken = cfg.autoKen, abuso = cfg.autoBuso, ar23 = cfg.autoRaceV2V3, atush = cfg.autoTushita, ayama = cfg.autoYama, acdk = cfg.autoCDK, acyb = cfg.autoCyborg, cyblaw = cfg.cyborgFarmLaw, asb = cfg.autoSeaBeast, sbf = cfg.sbUseF, bnm = cfg.boatName, atyr = cfg.autoTyrant, ats = cfg.autoTerrorShark, af39q = cfg.autoFarm39Q, f39qd = cfg.farm39QDone, ffly = cfg.freeFly, ffsp = cfg.freeFlySpeed, swk = cfg.speedWalk, wsv = cfg.walkSpeedVal, hjp = cfg.highJump, jvv = cfg.jumpVal, av4 = cfg.autoV4, abv4 = cfg.autoBuyV4, atr = cfg.autoTrial, atvr = cfg.autoTrainV4Rage, av3f = cfg.autoV3Follow, v3fn = cfg.v3FollowName, v4at = cfg.v4AutoTrain, v4isl = cfg.v4TrainIsland, ff = cfg.flyFollow, sl = cfg.showLogo, arf = cfg.autoRandomFruit, asf = cfg.autoStoreFruit, ae = cfg.autoExec, aeu = cfg.autoExecUrl, mbf = cfg.meleeBackFarm, ktp = cfg.killTrialPlr, kus = cfg.killUseSkill, artr = cfg.autoResetTrial, ach = cfg.autoChest, csr = cfg.chestStopRare, chh = cfg.chestAutoHop, chl = cfg.chestHopLimit, chm = cfg.chestHopMode, fsp = cfg.flySpeed, fms = cfg.farmMastery, mhp = cfg.masteryHpPct, mt = cfg.masteryTarget, muf = cfg.masteryUseF, gm = cfg.glassMode,
-                fo = cfg.farmOn, fi = cfg.farmIsland, aq = cfg.autoQuest, gmb = cfg.gatherMobs, aball = cfg.autoBossAll, stf = cfg.stackFarm, sdk = cfg.stackDoughKing, sri = cfg.stackRipIndra, sel = cfg.stackElite, fh = cfg.farmHeight, wt = cfg.weaponType, ar = cfg.autoRaid, ran = cfg.raidAutoNext, raw = cfg.raidAutoAwaken, atm = cfg.autoTeam, ahfm = cfg.autoHopFM, hnfm = cfg.hopNearFM, scv = cfg.uiScale, v9 = true
+                ts = cfg.startTs, cl = cfg.closed, fl = cfg.fixLag, esp = cfg.espOn, espb = cfg.espBox, esph = cfg.espHp, lng = cfg.lang, aim = cfg.aimBody, afov = cfg.aimFovOn, afovr = cfg.aimFovRadius, atc = cfg.aimTeamCheck, awc = cfg.aimWallCheck, atlk = cfg.aimTargetLock, amod = cfg.aimMode, saf = cfg.skillAutoFly, apvp = cfg.autoPvp, aclk = cfg.autoClickM1, macOn = cfg.macroSkill, macFr = cfg.macroFruit, macSw = cfg.macroSword, macMl = cfg.macroMelee, macF = cfg.macroUseF, macDl = cfg.macroDelayMs, wsb = cfg.weaponSwitchBar, scdh = cfg.skillCooldownHud, ahn = cfg.autoHitNear, nhr = cfg.nearPlrRange, aken = cfg.autoKen, abuso = cfg.autoBuso, ar23 = cfg.autoRaceV2V3, atush = cfg.autoTushita, ayama = cfg.autoYama, acdk = cfg.autoCDK, acyb = cfg.autoCyborg, cyblaw = cfg.cyborgFarmLaw, asb = cfg.autoSeaBeast, sbf = cfg.sbUseF, bnm = cfg.boatName, atyr = cfg.autoTyrant, ats = cfg.autoTerrorShark, af39q = cfg.autoFarm39Q, f39qd = cfg.farm39QDone, ffly = cfg.freeFly, ffsp = cfg.freeFlySpeed, swk = cfg.speedWalk, wsv = cfg.walkSpeedVal, hjp = cfg.highJump, jvv = cfg.jumpVal, mcon = cfg.moveCtrlOn, jcon = cfg.jumpCtrlOn, dcon = cfg.dashCtrlOn, dpwr = cfg.dashPower, msbst = cfg.moveSpeedBoost, dgst = cfg.dodgeAssistOn, dgrng = cfg.dodgeRange, av4 = cfg.autoV4, abv4 = cfg.autoBuyV4, atr = cfg.autoTrial, atvr = cfg.autoTrainV4Rage, av3f = cfg.autoV3Follow, v3fn = cfg.v3FollowName, v4at = cfg.v4AutoTrain, v4isl = cfg.v4TrainIsland, ff = cfg.flyFollow, sl = cfg.showLogo, arf = cfg.autoRandomFruit, asf = cfg.autoStoreFruit, ae = cfg.autoExec, aeu = cfg.autoExecUrl, mbf = cfg.meleeBackFarm, ktp = cfg.killTrialPlr, kus = cfg.killUseSkill, artr = cfg.autoResetTrial, ach = cfg.autoChest, csr = cfg.chestStopRare, chh = cfg.chestAutoHop, chl = cfg.chestHopLimit, chm = cfg.chestHopMode, fsp = cfg.flySpeed, fms = cfg.farmMastery, mhp = cfg.masteryHpPct, mt = cfg.masteryTarget, muf = cfg.masteryUseF, gm = cfg.glassMode,
+                fo = cfg.farmOn, fi = cfg.farmIsland, aq = cfg.autoQuest, gmb = cfg.gatherMobs, aball = cfg.autoBossAll, stf = cfg.stackFarm, sdk = cfg.stackDoughKing, sri = cfg.stackRipIndra, sel = cfg.stackElite, fh = cfg.farmHeight, wt = cfg.weaponType, ar = cfg.autoRaid, ran = cfg.raidAutoNext, raw = cfg.raidAutoAwaken, rchip = cfg.raidChip, rabchip = cfg.autoBuyRaidChip, atm = cfg.autoTeam, ahfm = cfg.autoHopFM, hnfm = cfg.hopNearFM, scv = cfg.uiScale, v9 = true
             }))
         end
     end)
@@ -817,9 +843,8 @@ local function smoothFlyStep(ch, root, hum, tgtPos, dt, bvName, maxSpeed)
     local dist = diff.Magnitude
     local safeDt = math.clamp(dt or 0.016, 0.008, 0.04)
 
-    -- Khi da vao sat diem dung: giu yen tuyet doi, khong quet tuong, khong giat rung
-    if dist <= 0.85 then
-        root.CFrame = CFrame.new(tgtPos)
+    -- Khi da vao sat diem dung: de BodyVelocity giu yen tuyet doi, KHONG ghi de CFrame 60Hz gay giat rung khi cho quai hoi sinh
+    if dist <= 2.2 then
         return true, dist
     end
 
@@ -832,10 +857,12 @@ local function smoothFlyStep(ch, root, hum, tgtPos, dt, bvName, maxSpeed)
     local userSpd = math.clamp(tonumber(cfg.flySpeed) or 200, 60, 350)
     local spd = userSpd
     if dist < 26 then
-        spd = math.min(spd, math.clamp(dist * 4.8, 22, 120))
+        spd = math.min(spd, math.clamp(dist * 4.2, 18, 110))
     end
     local step = math.min(dist, spd * safeDt)
-    root.CFrame = CFrame.new(curPos + dir * step)
+    local nextPos = curPos + dir * step
+    -- Giu nguyen goc xoay nhan vat khi bay de tranh giat camera/than
+    root.CFrame = CFrame.new(nextPos) * root.CFrame.Rotation
     return (dist <= 16), dist
 end
 
@@ -1943,11 +1970,16 @@ local function farmTick()
     else
         resetFarmTarget()
         if spotPos then
-            farm.desiredPos = spotPos + Vector3.new(0, hOff, 0)
-            farm.status = "Bay toi bai: " .. (priMob or modeLabel)
+            local waitPos = spotPos + Vector3.new(0, math.max(hOff, 10), 0)
+            if (not farm.desiredPos) or (farm.desiredPos - waitPos).Magnitude > 3 then
+                farm.desiredPos = waitPos
+            end
+            farm.status = "Cho quai hoi sinh: " .. (priMob or modeLabel)
         else
-            farm.desiredPos = root.Position
-            farm.status = modeLabel .. ": Tim quai..."
+            if not farm.desiredPos then
+                farm.desiredPos = root.Position + Vector3.new(0, 6, 0)
+            end
+            farm.status = modeLabel .. ": Cho quai hoi sinh..."
         end
     end
 end
@@ -4518,8 +4550,62 @@ end
 -- ================= AUTO RAID (DAO 1 -> 5 + AUTO QUA DAO + AUTO AWAKEN) =================
 local raid = {
     status = "Tat", desiredPos = nil, noclipConn = nil, holdConn = nil,
-    curIsland = 0, lastAwk = 0
+    curIsland = 0, lastAwk = 0,
+    chipStatus = "San sang", lastChipBuy = 0, buyingChip = false,
+    chips = { "Flame", "Ice", "Quake", "Light", "Dark", "Spider", "Rumble", "Magma", "Buddha", "Sand", "Phoenix", "Dough" }
 }
+
+function raid.hasChip()
+    return checkToolOwned("Special Microchip")
+end
+
+function raid.buyChip(manual, onUpd)
+    if raid.buyingChip then return false end
+    if getCurrentSea() == 1 then
+        raid.chipStatus = "Can Sea 2 hoac Sea 3"
+        if manual then note("Mua Chip Raid", "Hay qua Sea 2 hoac Sea 3 de mua Chip Raid!") end
+        if onUpd then pcall(onUpd) end
+        return false
+    end
+    if raid.hasChip() then
+        raid.chipStatus = "Da co Special Microchip trong tui!"
+        if manual then note("Mua Chip Raid", "Ban dang co san Special Microchip trong tui roi!") end
+        if onUpd then pcall(onUpd) end
+        return false
+    end
+    local now = os.clock()
+    if (not manual) and (now - raid.lastChipBuy < 6.0) then return false end
+    raid.lastChipBuy = now
+
+    local comm = getCommF()
+    if not comm then
+        raid.chipStatus = "Khong tim thay Remote!"
+        if manual then note("Mua Chip Raid", "Khong tim thay Remote game!") end
+        if onUpd then pcall(onUpd) end
+        return false
+    end
+
+    local chipName = tostring(cfg.raidChip or "Flame")
+    raid.buyingChip = true
+    raid.chipStatus = "Dang mua chip " .. chipName .. "..."
+    if onUpd then pcall(onUpd) end
+
+    task.spawn(function()
+        local okR, resR = pcall(function() return comm:InvokeServer("RaidsNpc", "Select", chipName) end)
+        task.wait(0.35)
+        if raid.hasChip() then
+            raid.chipStatus = "Da mua: Chip " .. chipName
+            note("Mua Chip Raid OK!", "Da mua thanh cong Chip Raid: " .. chipName .. "!")
+        else
+            local msg = (okR and type(resR) == "string" and resR ~= "") and resR or ("Chua mua duoc " .. chipName .. " (Kiem tra 100k Beli / Cooldown 2h)")
+            raid.chipStatus = string.sub(msg, 1, 36)
+            if manual then note("Mua Chip Raid", msg) end
+        end
+        raid.buyingChip = false
+        if onUpd then pcall(onUpd) end
+    end)
+    return true
+end
 
 function raid.getCurrentIsland()
     local wo = workspace:FindFirstChild("_WorldOrigin")
@@ -4637,7 +4723,12 @@ function raid.tick()
     raid.curIsland = islIdx
     if islIdx == 0 then
         raid.setPhysics(false)
-        raid.status = "Raid: Cho vao phong Raid (Dao 1-5)..."
+        if cfg.autoBuyRaidChip and (not raid.hasChip()) then
+            raid.buyChip(false)
+            raid.status = "Raid: " .. raid.chipStatus
+        else
+            raid.status = "Raid: Cho vao phong Raid (Dao 1-5)..."
+        end
         return
     end
 
@@ -5467,6 +5558,9 @@ local aim = {
     targetDist = 0,
     targetPos = nil,
     targetChar = nil,
+    lockedPlr = nil,
+    fovRing = nil,
+    fovStroke = nil,
     conn = nil,
     keyConn = nil,
     hookInstalled = false,
@@ -5483,39 +5577,152 @@ local AIM_SKILL_KEYS = {
 
 local function isEnemyPlayer(plr)
     if not plr or plr == LP then return false end
-    if LP.Team and plr.Team then
-        local a, b = string.lower(tostring(LP.Team.Name or "")), string.lower(tostring(plr.Team.Name or ""))
-        if string.find(a, "marine") and string.find(b, "marine") then return false end
+    if cfg.aimTeamCheck ~= false then
+        if LP.Team and plr.Team then
+            if plr.Team == LP.Team then return false end
+            local a, b = string.lower(tostring(LP.Team.Name or "")), string.lower(tostring(plr.Team.Name or ""))
+            if string.find(a, "marine") and string.find(b, "marine") then return false end
+        end
     end
     return true
+end
+
+local function aimHasLineOfSight(targetChar, targetPart)
+    if not cfg.aimWallCheck then return true end
+    local cam = workspace.CurrentCamera
+    local myCh = LP.Character
+    if not cam or not targetPart then return true end
+    local origin = cam.CFrame.Position
+    local dir = targetPart.Position - origin
+    if dir.Magnitude < 0.5 then return true end
+
+    local rp = RaycastParams.new()
+    rp.FilterType = Enum.RaycastFilterType.Exclude
+    local ign = {}
+    if myCh then table.insert(ign, myCh) end
+    if targetChar then table.insert(ign, targetChar) end
+    rp.FilterDescendantsInstances = ign
+    rp.IgnoreWater = true
+
+    local res = workspace:Raycast(origin, dir, rp)
+    if not res then return true end
+    return res.Instance and targetChar and res.Instance:IsDescendantOf(targetChar)
+end
+
+local function updateAimFovRing()
+    local show = (cfg.aimBody == true) and (cfg.aimFovOn == true) and (gui ~= nil and gui.Parent ~= nil)
+    if not show then
+        if aim.fovRing then aim.fovRing.Visible = false end
+        return
+    end
+    if not aim.fovRing or not aim.fovRing.Parent then
+        local ring = Instance.new("Frame")
+        ring.Name = "CS_AimFovRing"
+        ring.AnchorPoint = Vector2.new(0.5, 0.5)
+        ring.Position = UDim2.new(0.5, 0, 0.5, 0)
+        ring.BackgroundTransparency = 1
+        ring.BorderSizePixel = 0
+        ring.ZIndex = 1
+        ring.Parent = gui
+        local uic = Instance.new("UICorner")
+        uic.CornerRadius = UDim.new(1, 0)
+        uic.Parent = ring
+        local uis = Instance.new("UIStroke")
+        uis.Color = Color3.fromRGB(72, 185, 255)
+        uis.Thickness = 1.5
+        uis.Transparency = 0.30
+        uis.Parent = ring
+        aim.fovRing = ring
+        aim.fovStroke = uis
+    end
+    local r = math.clamp(tonumber(cfg.aimFovRadius) or 180, 40, 500)
+    aim.fovRing.Size = UDim2.new(0, r * 2, 0, r * 2)
+    aim.fovRing.Visible = true
+    if aim.fovStroke then
+        aim.fovStroke.Color = (aim.targetPos ~= nil) and Color3.fromRGB(90, 240, 155) or Color3.fromRGB(72, 185, 255)
+    end
+end
+
+local function getAimBodyPart(ch)
+    if not ch then return nil end
+    return ch:FindFirstChild("UpperTorso") or ch:FindFirstChild("Torso") or ch:FindFirstChild("HumanoidRootPart")
 end
 
 local function findNearestAimPlayer(maxDist)
     local myCh = LP.Character; local myRoot = myCh and myCh:FindFirstChild("HumanoidRootPart")
     if not myRoot then return nil, nil, 0 end
     local cap = maxDist or 750
+    local cam = workspace.CurrentCamera
+    local vpCenter = cam and Vector2.new(cam.ViewportSize.X * 0.5, cam.ViewportSize.Y * 0.5) or Vector2.new(640, 360)
+    local fovR = math.clamp(tonumber(cfg.aimFovRadius) or 180, 40, 500)
 
-    -- Uu tien khoa vao nguoi choi da chon neu con song & trong tam
+    -- 1. Target Lock: giu nguyen muc tieu da khoa cho den khi chet / roi SV / vuot tam
+    if cfg.aimTargetLock and aim.lockedPlr and aim.lockedPlr.Parent == Players and isEnemyPlayer(aim.lockedPlr) then
+        local lCh = getOtherPlayerChar(aim.lockedPlr)
+        local lHum = lCh and lCh:FindFirstChildOfClass("Humanoid")
+        local lBody = getAimBodyPart(lCh)
+        if lHum and lBody and lHum.Health > 0 then
+            local ld = (lBody.Position - myRoot.Position).Magnitude
+            if ld < cap and aimHasLineOfSight(lCh, lBody) then
+                return aim.lockedPlr, lBody, ld
+            end
+        end
+        aim.lockedPlr = nil
+    end
+
+    -- 2. Uu tien nguoi choi da chon trong danh sach PvP neu con song & hop le
     local sel = findSelectedPlayer()
-    if sel then
+    if sel and isEnemyPlayer(sel) then
         local sCh = getOtherPlayerChar(sel); local sHum = sCh and sCh:FindFirstChildOfClass("Humanoid")
-        local sBody = sCh and (sCh:FindFirstChild("UpperTorso") or sCh:FindFirstChild("Torso") or sCh:FindFirstChild("HumanoidRootPart"))
+        local sBody = getAimBodyPart(sCh)
         if sHum and sBody and sHum.Health > 0 then
             local sd = (sBody.Position - myRoot.Position).Magnitude
-            if sd < cap then return sel, sBody, sd end
+            if sd < cap and aimHasLineOfSight(sCh, sBody) then
+                if cfg.aimTargetLock then aim.lockedPlr = sel end
+                return sel, sBody, sd
+            end
         end
     end
 
+    -- 3. Quet danh sach nguoi choi theo Aim Mode (center = gan tam man hinh | nearest = gan nhat 3D) + FOV + Wall Check
     local bestPlr, bestPart, bestDist = nil, nil, cap
+    local bestScore = math.huge
+    local useCenter = (cfg.aimMode ~= "nearest")
+
     for _, plr in ipairs(Players:GetPlayers()) do
         if isEnemyPlayer(plr) then
             local ch = getOtherPlayerChar(plr); local hum = ch and ch:FindFirstChildOfClass("Humanoid")
-            local body = ch and (ch:FindFirstChild("UpperTorso") or ch:FindFirstChild("Torso") or ch:FindFirstChild("HumanoidRootPart"))
+            local body = getAimBodyPart(ch)
             if hum and body and hum.Health > 0 then
-                local d = (body.Position - myRoot.Position).Magnitude
-                if d < bestDist then bestPlr = plr; bestPart = body; bestDist = d end
+                local d3 = (body.Position - myRoot.Position).Magnitude
+                if d3 < cap then
+                    local passFov = true
+                    local scrDist = math.huge
+                    if cam then
+                        local sp, onScr = cam:WorldToViewportPoint(body.Position)
+                        if onScr and sp.Z > 0 then
+                            scrDist = (Vector2.new(sp.X, sp.Y) - vpCenter).Magnitude
+                        end
+                    end
+                    if cfg.aimFovOn then
+                        passFov = (scrDist <= fovR)
+                    end
+                    if passFov and aimHasLineOfSight(ch, body) then
+                        local score = useCenter and scrDist or d3
+                        if score < bestScore then
+                            bestScore = score
+                            bestPlr = plr
+                            bestPart = body
+                            bestDist = d3
+                        end
+                    end
+                end
             end
         end
+    end
+
+    if bestPlr and cfg.aimTargetLock then
+        aim.lockedPlr = bestPlr
     end
     return bestPlr, bestPart, bestDist
 end
@@ -5563,31 +5770,32 @@ end
 local function setAimBodyLoop(on)
     if on then
         installAimSkillHook()
+        updateAimFovRing()
         if not aim.conn then
-            aim.conn = RunService.RenderStepped:Connect(function()
+            aim.conn = RunService.Heartbeat:Connect(function()
                 if not cfg.aimBody then return end
-                local cam = workspace.CurrentCamera; if not cam then return end
                 local plr, body, dist = findNearestAimPlayer(750)
                 if plr and body then
                     aim.targetName = plr.Name
                     aim.targetDist = math.floor(dist)
                     aim.targetPos = body.Position
                     aim.targetChar = body.Parent
-                    cam.CFrame = cam.CFrame:Lerp(CFrame.lookAt(cam.CFrame.Position, body.Position), 0.92)
                 else
                     aim.targetName = ""; aim.targetDist = 0; aim.targetPos = nil; aim.targetChar = nil
                 end
+                updateAimFovRing()
             end)
         end
         if not aim.keyConn then
             aim.keyConn = UIS.InputBegan:Connect(function(input, gp)
                 if gp or UIS:GetFocusedTextBox() or (not cfg.aimBody) then return end
-                if AIM_SKILL_KEYS[input.KeyCode] and aim.targetPos then
-                    local cam = workspace.CurrentCamera
-                    if cam then
-                        pcall(function()
-                            cam.CFrame = CFrame.lookAt(cam.CFrame.Position, aim.targetPos)
-                        end)
+                if AIM_SKILL_KEYS[input.KeyCode] then
+                    local plr, body, dist = findNearestAimPlayer(750)
+                    if plr and body then
+                        aim.targetName = plr.Name
+                        aim.targetDist = math.floor(dist)
+                        aim.targetPos = body.Position
+                        aim.targetChar = body.Parent
                     end
                 end
             end)
@@ -5595,7 +5803,8 @@ local function setAimBodyLoop(on)
     else
         if aim.conn then pcall(function() aim.conn:Disconnect() end); aim.conn = nil end
         if aim.keyConn then pcall(function() aim.keyConn:Disconnect() end); aim.keyConn = nil end
-        aim.targetName = ""; aim.targetDist = 0; aim.targetPos = nil; aim.targetChar = nil
+        aim.targetName = ""; aim.targetDist = 0; aim.targetPos = nil; aim.targetChar = nil; aim.lockedPlr = nil
+        if aim.fovRing then aim.fovRing.Visible = false end
     end
 end
 
@@ -5879,6 +6088,442 @@ function autoClick.cleanup()
     if autoClick.loopThread then
         pcall(task.cancel, autoClick.loopThread)
         autoClick.loopThread = nil
+    end
+end
+
+-- ================= MACRO XAI CHIEU (FRUIT / KIEM / MELEE) =================
+local skillMacro = {
+    loopThread = nil,
+    runningOnce = false,
+    status = "Tat"
+}
+
+function skillMacro.findToolByTip(tipName)
+    local ch = LP.Character
+    if ch then
+        for _, t in ipairs(ch:GetChildren()) do
+            if t:IsA("Tool") and t.ToolTip == tipName then return t, true end
+        end
+    end
+    local bp = LP:FindFirstChild("Backpack")
+    if bp then
+        for _, t in ipairs(bp:GetChildren()) do
+            if t:IsA("Tool") and t.ToolTip == tipName then return t, false end
+        end
+    end
+    return nil, false
+end
+
+function skillMacro.pressKey(kc)
+    local okVim, vim = pcall(function() return game:GetService("VirtualInputManager") end)
+    if okVim and vim then
+        pcall(function()
+            vim:SendKeyEvent(true, kc, false, game)
+            task.wait(0.05)
+            vim:SendKeyEvent(false, kc, false, game)
+        end)
+    end
+end
+
+function skillMacro.runOneCombo(ignoreToggle)
+    if UIS:GetFocusedTextBox() then return false end
+    local ch = LP.Character
+    local hum = ch and ch:FindFirstChildOfClass("Humanoid")
+    if not ch or not hum or hum.Health <= 0 then
+        skillMacro.status = "Cho hoi sinh..."
+        return false
+    end
+
+    local queue = {}
+    if cfg.macroMelee then
+        table.insert(queue, { tip = "Melee", lbl = "Melee", keys = { Enum.KeyCode.Z, Enum.KeyCode.X, Enum.KeyCode.C } })
+    end
+    if cfg.macroFruit then
+        local fKeys = cfg.macroUseF
+            and { Enum.KeyCode.Z, Enum.KeyCode.X, Enum.KeyCode.C, Enum.KeyCode.V, Enum.KeyCode.F }
+            or  { Enum.KeyCode.Z, Enum.KeyCode.X, Enum.KeyCode.C, Enum.KeyCode.V }
+        table.insert(queue, { tip = "Blox Fruit", lbl = "Fruit", keys = fKeys })
+    end
+    if cfg.macroSword then
+        table.insert(queue, { tip = "Sword", lbl = "Kiem", keys = { Enum.KeyCode.Z, Enum.KeyCode.X } })
+    end
+
+    if #queue == 0 then
+        skillMacro.status = "Chua chon vu khi!"
+        return false
+    end
+
+    local delaySec = math.clamp(tonumber(cfg.macroDelayMs) or 220, 80, 1000) / 1000
+    for _, step in ipairs(queue) do
+        if (not ignoreToggle) and (not cfg.macroSkill) then return false end
+        if UIS:GetFocusedTextBox() then return false end
+        ch = LP.Character
+        hum = ch and ch:FindFirstChildOfClass("Humanoid")
+        if not ch or not hum or hum.Health <= 0 then return false end
+
+        local tool, equipped = skillMacro.findToolByTip(step.tip)
+        if tool then
+            if not equipped then
+                pcall(function() hum:EquipTool(tool) end)
+                task.wait(0.07)
+            end
+            for _, kc in ipairs(step.keys) do
+                if (not ignoreToggle) and (not cfg.macroSkill) then return false end
+                if UIS:GetFocusedTextBox() then return false end
+                skillMacro.status = "Macro: " .. step.lbl .. " [" .. kc.Name .. "]"
+                skillMacro.pressKey(kc)
+                task.wait(delaySec)
+            end
+        end
+    end
+    return true
+end
+
+function skillMacro.triggerOnce(onUpd)
+    if skillMacro.runningOnce then return end
+    skillMacro.runningOnce = true
+    skillMacro.status = "Dang xa 1 combo..."
+    if onUpd then pcall(onUpd) end
+    task.spawn(function()
+        pcall(skillMacro.runOneCombo, true)
+        skillMacro.runningOnce = false
+        skillMacro.status = cfg.macroSkill and "Dang chay Macro..." or "San sang"
+        if onUpd then pcall(onUpd) end
+    end)
+end
+
+function skillMacro.init()
+    if skillMacro.loopThread then return end
+    skillMacro.loopThread = task.spawn(function()
+        while gui and gui.Parent do
+            if cfg.macroSkill and (not skillMacro.runningOnce) then
+                skillMacro.runOneCombo(false)
+                task.wait(0.10)
+            else
+                if not skillMacro.runningOnce then skillMacro.status = "Tat" end
+                task.wait(0.25)
+            end
+        end
+    end)
+end
+
+function skillMacro.cleanup()
+    cfg.macroSkill = false
+    skillMacro.runningOnce = false
+    skillMacro.status = "Tat"
+    if skillMacro.loopThread then
+        pcall(task.cancel, skillMacro.loopThread)
+        skillMacro.loopThread = nil
+    end
+end
+
+-- ================= WEAPON SWITCH (CHUYEN VU KHI NHANH) + SKILL COOLDOWN (HOI CHIEU) =================
+local weaponSwitch = {
+    bar = nil,
+    btns = {},
+    loopThread = nil,
+    slots = {
+        { tip = "Melee",      short = "Melee", col = Color3.fromRGB(255, 165, 65) },
+        { tip = "Blox Fruit", short = "Fruit", col = Color3.fromRGB(165, 110, 255) },
+        { tip = "Sword",      short = "Sword", col = Color3.fromRGB(75, 185, 255) },
+        { tip = "Gun",        short = "Gun",   col = Color3.fromRGB(90, 230, 145) }
+    }
+}
+
+function weaponSwitch.equipTip(tipName)
+    local ch = LP.Character
+    local hum = ch and ch:FindFirstChildOfClass("Humanoid")
+    if not ch or not hum or hum.Health <= 0 then return false end
+    for _, t in ipairs(ch:GetChildren()) do
+        if t:IsA("Tool") and t.ToolTip == tipName then
+            return true
+        end
+    end
+    local bp = LP:FindFirstChild("Backpack")
+    if bp then
+        for _, t in ipairs(bp:GetChildren()) do
+            if t:IsA("Tool") and t.ToolTip == tipName then
+                pcall(function() hum:EquipTool(t) end)
+                return true
+            end
+        end
+    end
+    note("Weapon Switch", "Khong tim thay vu khi loai: " .. tostring(tipName))
+    return false
+end
+
+function weaponSwitch.ensureBar()
+    if weaponSwitch.bar and weaponSwitch.bar.Parent then return weaponSwitch.bar end
+    if not gui or not gui.Parent then return nil end
+
+    local f = Instance.new("Frame")
+    f.Name = "CS_WeaponSwitchBar"
+    f.AnchorPoint = Vector2.new(0.5, 1)
+    f.Position = UDim2.new(0.5, 0, 1, -86)
+    f.Size = UDim2.new(0, 286, 0, 42)
+    f.BackgroundColor3 = Color3.fromRGB(13, 17, 26)
+    f.BackgroundTransparency = 0.12
+    f.BorderSizePixel = 0
+    f.Visible = cfg.weaponSwitchBar
+    f.Parent = gui
+    cr(f, 9)
+    st(f, Color3.fromRGB(56, 152, 255), 1.2, 0.30)
+    mkDrag(f, f)
+
+    local lay = Instance.new("UIListLayout")
+    lay.FillDirection = Enum.FillDirection.Horizontal
+    lay.HorizontalAlignment = Enum.HorizontalAlignment.Center
+    lay.VerticalAlignment = Enum.VerticalAlignment.Center
+    lay.Padding = UDim.new(0, 5)
+    lay.Parent = f
+
+    weaponSwitch.btns = {}
+    for _, sl in ipairs(weaponSwitch.slots) do
+        local b = Instance.new("TextButton")
+        b.Size = UDim2.new(0, 65, 0, 30)
+        b.BackgroundColor3 = Color3.fromRGB(22, 28, 42)
+        b.BackgroundTransparency = 0.12
+        b.Text = sl.short
+        b.TextColor3 = Color3.fromRGB(225, 236, 255)
+        b.Font = Enum.Font.GothamBold
+        b.TextSize = 11
+        b.AutoButtonColor = true
+        b.Parent = f
+        cr(b, 7)
+        local bst = st(b, sl.col, 1, 0.55)
+        b.MouseButton1Click:Connect(function()
+            weaponSwitch.equipTip(sl.tip)
+        end)
+        weaponSwitch.btns[sl.tip] = { btn = b, stroke = bst, col = sl.col }
+    end
+
+    weaponSwitch.bar = f
+    return f
+end
+
+function weaponSwitch.update()
+    local f = weaponSwitch.ensureBar()
+    if not f then return end
+    f.Visible = (cfg.weaponSwitchBar == true)
+    if not f.Visible then return end
+
+    local ch = LP.Character
+    local held = ch and ch:FindFirstChildOfClass("Tool")
+    local heldTip = held and tostring(held.ToolTip or "") or ""
+    for tip, rec in pairs(weaponSwitch.btns) do
+        local isAct = (heldTip == tip)
+        rec.btn.BackgroundColor3 = isAct and rec.col or Color3.fromRGB(22, 28, 42)
+        rec.btn.TextColor3 = isAct and Color3.fromRGB(12, 16, 24) or Color3.fromRGB(225, 236, 255)
+        rec.stroke.Transparency = isAct and 0.05 or 0.55
+    end
+end
+
+function weaponSwitch.init()
+    weaponSwitch.ensureBar()
+    if weaponSwitch.loopThread then return end
+    weaponSwitch.loopThread = task.spawn(function()
+        while gui and gui.Parent do
+            if cfg.weaponSwitchBar then
+                pcall(weaponSwitch.update)
+                task.wait(0.18)
+            else
+                if weaponSwitch.bar then weaponSwitch.bar.Visible = false end
+                task.wait(0.4)
+            end
+        end
+    end)
+end
+
+function weaponSwitch.cleanup()
+    cfg.weaponSwitchBar = false
+    if weaponSwitch.loopThread then
+        pcall(task.cancel, weaponSwitch.loopThread)
+        weaponSwitch.loopThread = nil
+    end
+    if weaponSwitch.bar then
+        pcall(function() weaponSwitch.bar:Destroy() end)
+        weaponSwitch.bar = nil
+    end
+end
+
+local skillCD = {
+    hud = nil,
+    titleLbl = nil,
+    slots = {},
+    loopThread = nil,
+    keys = { "Z", "X", "C", "V", "F" }
+}
+
+function skillCD.ensureHud()
+    if skillCD.hud and skillCD.hud.Parent then return skillCD.hud end
+    if not gui or not gui.Parent then return nil end
+
+    local f = Instance.new("Frame")
+    f.Name = "CS_SkillCDHud"
+    f.AnchorPoint = Vector2.new(0.5, 1)
+    f.Position = UDim2.new(0.5, 0, 1, -134)
+    f.Size = UDim2.new(0, 290, 0, 56)
+    f.BackgroundColor3 = Color3.fromRGB(13, 17, 26)
+    f.BackgroundTransparency = 0.12
+    f.BorderSizePixel = 0
+    f.Visible = cfg.skillCooldownHud
+    f.Parent = gui
+    cr(f, 9)
+    st(f, Color3.fromRGB(56, 152, 255), 1.2, 0.30)
+    mkDrag(f, f)
+
+    local tl = Instance.new("TextLabel")
+    tl.Size = UDim2.new(1, -12, 0, 15)
+    tl.Position = UDim2.new(0, 6, 0, 3)
+    tl.BackgroundTransparency = 1
+    tl.Text = "Skill Cooldown"
+    tl.TextColor3 = Color3.fromRGB(155, 210, 255)
+    tl.Font = Enum.Font.GothamBold
+    tl.TextSize = 10
+    tl.TextXAlignment = Enum.TextXAlignment.Left
+    tl.TextTruncate = Enum.TextTruncate.AtEnd
+    tl.Parent = f
+    skillCD.titleLbl = tl
+
+    local row = Instance.new("Frame")
+    row.Size = UDim2.new(1, -10, 0, 32)
+    row.Position = UDim2.new(0, 5, 0, 20)
+    row.BackgroundTransparency = 1
+    row.Parent = f
+    local lay = Instance.new("UIListLayout")
+    lay.FillDirection = Enum.FillDirection.Horizontal
+    lay.HorizontalAlignment = Enum.HorizontalAlignment.Center
+    lay.VerticalAlignment = Enum.VerticalAlignment.Center
+    lay.Padding = UDim.new(0, 4)
+    lay.Parent = row
+
+    skillCD.slots = {}
+    for _, k in ipairs(skillCD.keys) do
+        local box = Instance.new("Frame")
+        box.Size = UDim2.new(0, 52, 0, 30)
+        box.BackgroundColor3 = Color3.fromRGB(20, 26, 38)
+        box.BackgroundTransparency = 0.10
+        box.BorderSizePixel = 0
+        box.Parent = row
+        cr(box, 6)
+        local bst = st(box, Color3.fromRGB(60, 215, 130), 1, 0.35)
+
+        local fill = Instance.new("Frame")
+        fill.Size = UDim2.new(0, 0, 1, 0)
+        fill.BackgroundColor3 = Color3.fromRGB(235, 95, 75)
+        fill.BackgroundTransparency = 0.55
+        fill.BorderSizePixel = 0
+        fill.Parent = box
+        cr(fill, 6)
+
+        local kl = Instance.new("TextLabel")
+        kl.Size = UDim2.new(1, 0, 0, 14)
+        kl.Position = UDim2.new(0, 0, 0, 2)
+        kl.BackgroundTransparency = 1
+        kl.Text = k
+        kl.TextColor3 = Color3.fromRGB(245, 250, 255)
+        kl.Font = Enum.Font.GothamBold
+        kl.TextSize = 11
+        kl.ZIndex = 2
+        kl.Parent = box
+
+        local vl = Instance.new("TextLabel")
+        vl.Size = UDim2.new(1, 0, 0, 12)
+        vl.Position = UDim2.new(0, 0, 0, 16)
+        vl.BackgroundTransparency = 1
+        vl.Text = "OK"
+        vl.TextColor3 = Color3.fromRGB(95, 240, 155)
+        vl.Font = Enum.Font.GothamBold
+        vl.TextSize = 9
+        vl.ZIndex = 2
+        vl.Parent = box
+
+        skillCD.slots[k] = { box = box, stroke = bst, fill = fill, val = vl }
+    end
+
+    skillCD.hud = f
+    return f
+end
+
+function skillCD.update()
+    local f = skillCD.ensureHud()
+    if not f then return end
+    f.Visible = (cfg.skillCooldownHud == true)
+    if not f.Visible then return end
+
+    local ch = LP.Character
+    local tool = ch and ch:FindFirstChildOfClass("Tool")
+    local toolName = tool and tool.Name or ""
+    if skillCD.titleLbl then
+        skillCD.titleLbl.Text = (toolName ~= "") and ("CD: " .. toolName) or "Skill Cooldown (Chua cam vu khi)"
+    end
+
+    local pg = LP:FindFirstChild("PlayerGui")
+    local main = pg and pg:FindFirstChild("Main")
+    local skillsGui = main and main:FindFirstChild("Skills")
+    local toolFrame = (skillsGui and toolName ~= "") and skillsGui:FindFirstChild(toolName) or nil
+
+    for _, k in ipairs(skillCD.keys) do
+        local rec = skillCD.slots[k]
+        local skFrame = toolFrame and toolFrame:FindFirstChild(k) or nil
+        if not skFrame then
+            rec.box.Visible = (toolFrame == nil)
+            rec.fill.Size = UDim2.new(0, 0, 1, 0)
+            rec.val.Text = "-"
+            rec.val.TextColor3 = Color3.fromRGB(150, 165, 190)
+            rec.stroke.Color = Color3.fromRGB(70, 85, 110)
+        else
+            rec.box.Visible = true
+            local cdObj = skFrame:FindFirstChild("Cooldown")
+            local ratio = 0
+            if cdObj and cdObj:IsA("GuiObject") and cdObj.Visible then
+                local sx = math.clamp(cdObj.Size.X.Scale, 0, 1)
+                local sy = math.clamp(cdObj.Size.Y.Scale, 0, 1)
+                ratio = (sx > 0.01 and sx < 0.999) and sx or ((sy > 0.01 and sy < 0.999) and sy or 0)
+                if ratio == 0 and skFrame.AbsoluteSize.X > 0 and cdObj.AbsoluteSize.X > 1 then
+                    ratio = math.clamp(cdObj.AbsoluteSize.X / skFrame.AbsoluteSize.X, 0, 1)
+                end
+            end
+            if ratio > 0.02 then
+                rec.fill.Size = UDim2.new(ratio, 0, 1, 0)
+                rec.val.Text = tostring(math.floor(ratio * 100 + 0.5)) .. "%"
+                rec.val.TextColor3 = Color3.fromRGB(255, 185, 90)
+                rec.stroke.Color = Color3.fromRGB(235, 115, 75)
+            else
+                rec.fill.Size = UDim2.new(0, 0, 1, 0)
+                rec.val.Text = "OK"
+                rec.val.TextColor3 = Color3.fromRGB(95, 240, 155)
+                rec.stroke.Color = Color3.fromRGB(60, 215, 130)
+            end
+        end
+    end
+end
+
+function skillCD.init()
+    skillCD.ensureHud()
+    if skillCD.loopThread then return end
+    skillCD.loopThread = task.spawn(function()
+        while gui and gui.Parent do
+            if cfg.skillCooldownHud then
+                pcall(skillCD.update)
+                task.wait(0.10)
+            else
+                if skillCD.hud then skillCD.hud.Visible = false end
+                task.wait(0.35)
+            end
+        end
+    end)
+end
+
+function skillCD.cleanup()
+    cfg.skillCooldownHud = false
+    if skillCD.loopThread then
+        pcall(task.cancel, skillCD.loopThread)
+        skillCD.loopThread = nil
+    end
+    if skillCD.hud then
+        pcall(function() skillCD.hud:Destroy() end)
+        skillCD.hud = nil
     end
 end
 
@@ -8689,6 +9334,159 @@ function movement.bindRespawn()
     end)
 end
 
+-- ================= MOVEMENT / JUMP / DASH CONTROL + MOVEMENT SPEED + DODGE ASSISTANCE =================
+local moveCtrl = {
+    stepConn = nil,
+    jumpConn = nil,
+    keyConn = nil,
+    lastDash = 0,
+    lastDodge = 0,
+    dodgeSide = 1
+}
+
+function moveCtrl.doDash(dirOverride, powerOverride)
+    local now = os.clock()
+    if now - moveCtrl.lastDash < 0.35 then return false end
+    local ch = LP.Character
+    local root = ch and ch:FindFirstChild("HumanoidRootPart")
+    local hum = ch and ch:FindFirstChildOfClass("Humanoid")
+    if not root or not hum or hum.Health <= 0 then return false end
+
+    moveCtrl.lastDash = now
+    local dir = dirOverride
+    if not dir or dir.Magnitude < 0.05 then
+        if hum.MoveDirection.Magnitude > 0.05 then
+            dir = hum.MoveDirection
+        else
+            local cam = workspace.CurrentCamera
+            dir = cam and Vector3.new(cam.CFrame.LookVector.X, 0, cam.CFrame.LookVector.Z) or root.CFrame.LookVector
+        end
+    end
+    if dir.Magnitude < 0.05 then return false end
+    dir = dir.Unit
+
+    local pwr = math.clamp(tonumber(powerOverride) or tonumber(cfg.dashPower) or 85, 40, 180)
+    pcall(function()
+        root.AssemblyLinearVelocity = Vector3.new(dir.X * pwr, math.max(root.AssemblyLinearVelocity.Y, 14), dir.Z * pwr)
+    end)
+    return true
+end
+
+function moveCtrl.tryDodgeAssist(root, hum)
+    local now = os.clock()
+    if now - moveCtrl.lastDodge < 1.35 then return end
+    local rng = math.clamp(tonumber(cfg.dodgeRange) or 24, 15, 60)
+
+    local threatPos, threatDist = nil, rng
+    for _, plr in ipairs(Players:GetPlayers()) do
+        if isEnemyPlayer(plr) then
+            local tCh = getOtherPlayerChar(plr)
+            local tHum = tCh and tCh:FindFirstChildOfClass("Humanoid")
+            local tRoot = tCh and tCh:FindFirstChild("HumanoidRootPart")
+            if tCh and tHum and tRoot and tHum.Health > 0 and (not tCh:FindFirstChildOfClass("ForceField")) then
+                local d = (tRoot.Position - root.Position).Magnitude
+                if d <= threatDist then
+                    threatDist = d
+                    threatPos = tRoot.Position
+                end
+            end
+        end
+    end
+
+    if not threatPos then return end
+    moveCtrl.lastDodge = now
+    moveCtrl.dodgeSide = -moveCtrl.dodgeSide
+
+    local away = Vector3.new(root.Position.X - threatPos.X, 0, root.Position.Z - threatPos.Z)
+    if away.Magnitude < 0.1 then away = root.CFrame.LookVector end
+    away = away.Unit
+    local side = Vector3.new(-away.Z * moveCtrl.dodgeSide, 0, away.X * moveCtrl.dodgeSide)
+    local dodgeDir = (away * 0.65 + side * 0.75).Unit
+    local pwr = math.clamp(tonumber(cfg.dashPower) or 85, 60, 150)
+
+    pcall(function()
+        root.AssemblyLinearVelocity = Vector3.new(dodgeDir.X * pwr, 42, dodgeDir.Z * pwr)
+    end)
+end
+
+function moveCtrl.init()
+    if not moveCtrl.stepConn then
+        moveCtrl.stepConn = RunService.Heartbeat:Connect(function(dt)
+            if not (cfg.moveCtrlOn or cfg.moveSpeedBoost or cfg.dodgeAssistOn) then return end
+            if cfg.freeFly or farm.isLoopActive() or flyPlr.active or trial.isAnyActive() then return end
+
+            local ch = LP.Character
+            local root = ch and ch:FindFirstChild("HumanoidRootPart")
+            local hum = ch and ch:FindFirstChildOfClass("Humanoid")
+            if not root or not hum or hum.Health <= 0 then return end
+
+            local md = hum.MoveDirection
+            -- Movement Speed (CFrame/Velocity assist khi server ghi de WalkSpeed)
+            if cfg.moveSpeedBoost and md.Magnitude > 0.05 then
+                local wantSpd = math.clamp(tonumber(cfg.walkSpeedVal) or 45, 16, 150)
+                local extra = math.max(0, wantSpd - (hum.WalkSpeed or 16))
+                if extra > 1 then
+                    local step = math.min(extra * math.clamp(dt or 0.016, 0.008, 0.04), 4.5)
+                    pcall(function() root.CFrame = root.CFrame + (md.Unit * step) end)
+                end
+            end
+
+            -- Movement Control (dieu khien di chuyen muot, giam truot & giu huong tren khong)
+            if cfg.moveCtrlOn then
+                if md.Magnitude > 0.05 then
+                    local spd = math.max(hum.WalkSpeed or 16, cfg.speedWalk and (tonumber(cfg.walkSpeedVal) or 16) or 16)
+                    local curV = root.AssemblyLinearVelocity
+                    root.AssemblyLinearVelocity = Vector3.new(md.Unit.X * spd, curV.Y, md.Unit.Z * spd)
+                else
+                    local curV = root.AssemblyLinearVelocity
+                    root.AssemblyLinearVelocity = Vector3.new(curV.X * 0.6, curV.Y, curV.Z * 0.6)
+                end
+            end
+
+            -- Dodge Assistance (ho tro ne don tu dong khi dich ap sat)
+            if cfg.dodgeAssistOn then
+                moveCtrl.tryDodgeAssist(root, hum)
+            end
+        end)
+    end
+
+    if not moveCtrl.jumpConn then
+        moveCtrl.jumpConn = UIS.JumpRequest:Connect(function()
+            if not cfg.jumpCtrlOn then return end
+            local ch = LP.Character
+            local root = ch and ch:FindFirstChild("HumanoidRootPart")
+            local hum = ch and ch:FindFirstChildOfClass("Humanoid")
+            if not root or not hum or hum.Health <= 0 then return end
+            local jp = cfg.highJump and math.clamp(tonumber(cfg.jumpVal) or 50, 20, 150) or 55
+            pcall(function()
+                hum:ChangeState(Enum.HumanoidStateType.Jumping)
+                local curV = root.AssemblyLinearVelocity
+                root.AssemblyLinearVelocity = Vector3.new(curV.X, math.max(jp, 50), curV.Z)
+            end)
+        end)
+    end
+
+    if not moveCtrl.keyConn then
+        moveCtrl.keyConn = UIS.InputBegan:Connect(function(input, gp)
+            if gp or UIS:GetFocusedTextBox() then return end
+            if cfg.dashCtrlOn and input.KeyCode == Enum.KeyCode.Q then
+                moveCtrl.doDash()
+            end
+        end)
+    end
+end
+
+function moveCtrl.cleanup()
+    cfg.moveCtrlOn = false
+    cfg.jumpCtrlOn = false
+    cfg.dashCtrlOn = false
+    cfg.moveSpeedBoost = false
+    cfg.dodgeAssistOn = false
+    if moveCtrl.stepConn then pcall(function() moveCtrl.stepConn:Disconnect() end); moveCtrl.stepConn = nil end
+    if moveCtrl.jumpConn then pcall(function() moveCtrl.jumpConn:Disconnect() end); moveCtrl.jumpConn = nil end
+    if moveCtrl.keyConn then pcall(function() moveCtrl.keyConn:Disconnect() end); moveCtrl.keyConn = nil end
+end
+
 -- ================= GIAO DIEN CHILL STORE - BANANA HUB BLUE EDITION =================
 pcall(function() if type(gethui) == "function" then local h = gethui(); if h and h:FindFirstChild(GUI_NAME) then h[GUI_NAME]:Destroy() end end end)
 pcall(function() local cg = game:GetService("CoreGui"); if cg and cg:FindFirstChild(GUI_NAME) then cg[GUI_NAME]:Destroy() end end)
@@ -8734,19 +9532,39 @@ local function getEspColor(plr)
     end
     return Color3.fromRGB(0, 255, 210)
 end
-local function removePlayerESP(uid) local rec = esp.map[uid]; if rec and rec.bb then pcall(function() rec.bb:Destroy() end) end; esp.map[uid] = nil end
+local function removePlayerESP(uid)
+    local rec = esp.map[uid]
+    if rec then
+        if rec.bb then pcall(function() rec.bb:Destroy() end) end
+        if rec.box then pcall(function() rec.box:Destroy() end) end
+    end
+    esp.map[uid] = nil
+end
 local function clearAllESP() for uid, _ in pairs(esp.map) do removePlayerESP(uid) end; esp.count = 0 end
 local function getOrCreateESP(plr)
-    local uid = plr.UserId; local rec = esp.map[uid]; if rec and rec.bb and rec.bb.Parent then return rec end
+    local uid = plr.UserId; local rec = esp.map[uid]; if rec and rec.bb and rec.bb.Parent and rec.box and rec.box.Parent and rec.hpBg and rec.hpBg.Parent then return rec end
+    removePlayerESP(uid)
     local bb = Instance.new("BillboardGui"); bb.Name = "ESP_" .. tostring(uid); bb.AlwaysOnTop = true; bb.MaxDistance = 0
-    bb.Size = UDim2.new(0, 175, 0, 42); bb.StudsOffset = Vector3.new(0, 3.2, 0); bb.LightInfluence = 0; bb.Parent = esp.folder
-    local nl = Instance.new("TextLabel"); nl.Size = UDim2.new(1, 0, 0, 17); nl.BackgroundTransparency = 1; nl.TextColor3 = Color3.fromRGB(255, 255, 255); nl.TextStrokeColor3 = Color3.fromRGB(0, 0, 0); nl.TextStrokeTransparency = 0.25; nl.Font = Enum.Font.GothamBold; nl.TextSize = 12; nl.Text = plr.Name; nl.Parent = bb
-    local il = Instance.new("TextLabel"); il.Size = UDim2.new(1, 0, 0, 14); il.Position = UDim2.new(0, 0, 0, 16); il.BackgroundTransparency = 1; il.TextColor3 = Color3.fromRGB(255, 240, 145); il.TextStrokeColor3 = Color3.fromRGB(0, 0, 0); il.TextStrokeTransparency = 0.25; il.Font = Enum.Font.GothamBold; il.TextSize = 11; il.Text = ""; il.Parent = bb
-    local dt = Instance.new("Frame"); dt.AnchorPoint = Vector2.new(0.5, 0); dt.Position = UDim2.new(0.5, 0, 0, 32); dt.Size = UDim2.new(0, 8, 0, 8); dt.BackgroundColor3 = Color3.fromRGB(0, 255, 210); dt.BorderSizePixel = 0; dt.Parent = bb; cr(dt, 4); st(dt, Color3.fromRGB(0, 0, 0), 1, 0.1)
-    rec = { bb = bb, nameLbl = nl, infoLbl = il, dot = dt }; esp.map[uid] = rec; return rec
+    bb.Size = UDim2.new(0, 175, 0, 56); bb.StudsOffset = Vector3.new(0, 3.4, 0); bb.LightInfluence = 0; bb.Parent = esp.folder
+    local nl = Instance.new("TextLabel"); nl.Size = UDim2.new(1, 0, 0, 16); nl.BackgroundTransparency = 1; nl.TextColor3 = Color3.fromRGB(255, 255, 255); nl.TextStrokeColor3 = Color3.fromRGB(0, 0, 0); nl.TextStrokeTransparency = 0.25; nl.Font = Enum.Font.GothamBold; nl.TextSize = 12; nl.Text = plr.Name; nl.Parent = bb
+    local il = Instance.new("TextLabel"); il.Size = UDim2.new(1, 0, 0, 13); il.Position = UDim2.new(0, 0, 0, 15); il.BackgroundTransparency = 1; il.TextColor3 = Color3.fromRGB(255, 240, 145); il.TextStrokeColor3 = Color3.fromRGB(0, 0, 0); il.TextStrokeTransparency = 0.25; il.Font = Enum.Font.GothamBold; il.TextSize = 11; il.Text = ""; il.Parent = bb
+    local hpBg = Instance.new("Frame"); hpBg.AnchorPoint = Vector2.new(0.5, 0); hpBg.Position = UDim2.new(0.5, 0, 0, 30); hpBg.Size = UDim2.new(0, 108, 0, 12); hpBg.BackgroundColor3 = Color3.fromRGB(16, 18, 24); hpBg.BackgroundTransparency = 0.15; hpBg.BorderSizePixel = 0; hpBg.Visible = false; hpBg.Parent = bb; cr(hpBg, 4); st(hpBg, Color3.fromRGB(0, 0, 0), 1, 0.1)
+    local hpFill = Instance.new("Frame"); hpFill.Size = UDim2.new(1, 0, 1, 0); hpFill.BackgroundColor3 = Color3.fromRGB(45, 225, 115); hpFill.BorderSizePixel = 0; hpFill.Parent = hpBg; cr(hpFill, 4)
+    local hpLbl = Instance.new("TextLabel"); hpLbl.Size = UDim2.new(1, 0, 1, 0); hpLbl.BackgroundTransparency = 1; hpLbl.TextColor3 = Color3.fromRGB(255, 255, 255); hpLbl.TextStrokeColor3 = Color3.fromRGB(0, 0, 0); hpLbl.TextStrokeTransparency = 0.2; hpLbl.Font = Enum.Font.GothamBold; hpLbl.TextSize = 9; hpLbl.Text = "100%"; hpLbl.ZIndex = 2; hpLbl.Parent = hpBg
+    local dt = Instance.new("Frame"); dt.AnchorPoint = Vector2.new(0.5, 0); dt.Position = UDim2.new(0.5, 0, 0, 45); dt.Size = UDim2.new(0, 8, 0, 8); dt.BackgroundColor3 = Color3.fromRGB(0, 255, 210); dt.BorderSizePixel = 0; dt.Parent = bb; cr(dt, 4); st(dt, Color3.fromRGB(0, 0, 0), 1, 0.1)
+    local box = Instance.new("BoxHandleAdornment")
+    box.Name = "ESPBox_" .. tostring(uid)
+    box.AlwaysOnTop = true
+    box.ZIndex = 5
+    box.Size = Vector3.new(4, 5.5, 2.5)
+    box.Transparency = 0.62
+    box.Color3 = Color3.fromRGB(0, 255, 210)
+    box.Visible = false
+    box.Parent = esp.folder
+    rec = { bb = bb, nameLbl = nl, infoLbl = il, dot = dt, box = box, hpBg = hpBg, hpFill = hpFill, hpLbl = hpLbl }; esp.map[uid] = rec; return rec
 end
 local function updateAllESP()
-    if not cfg.espOn then if esp.count > 0 then clearAllESP() end; return end
+    if (not cfg.espOn) and (not cfg.espBox) and (not cfg.espHp) then if esp.count > 0 then clearAllESP() end; return end
     local myCh = getPlayerChar(LP); local myRoot = myCh and (myCh:FindFirstChild("HumanoidRootPart") or myCh:FindFirstChild("Head"))
     local alive, cnt = {}, 0
     for _, plr in ipairs(Players:GetPlayers()) do
@@ -8755,14 +9573,42 @@ local function updateAllESP()
             local ch = getPlayerChar(plr); local root = ch and (ch:FindFirstChild("HumanoidRootPart") or ch:FindFirstChild("Head") or ch.PrimaryPart)
             if ch and root then
                 cnt = cnt + 1; local rec = getOrCreateESP(plr); local col = getEspColor(plr)
-                rec.bb.Adornee = root; rec.bb.Enabled = true; rec.nameLbl.TextColor3 = col; rec.dot.BackgroundColor3 = col
-                local dt = plr:FindFirstChild("Data"); local lvV = dt and dt:FindFirstChild("Level")
-                local lvT = (lvV and tonumber(lvV.Value)) and (" [Lv." .. tostring(math.floor(tonumber(lvV.Value))) .. "]") or ""
-                local distT = myRoot and (tostring(math.floor((myRoot.Position - root.Position).Magnitude)) .. "m") or "?m"
                 local hum = ch:FindFirstChildOfClass("Humanoid")
-                local hpT = (hum and hum.MaxHealth > 0) and (" | " .. tostring(math.clamp(math.floor((hum.Health / hum.MaxHealth) * 100 + 0.5), 0, 100)) .. "%") or ""
-                rec.nameLbl.Text = plr.Name .. lvT; rec.infoLbl.Text = distT .. hpT
-            else local rec = esp.map[uid]; if rec and rec.bb then rec.bb.Enabled = false end end
+                rec.bb.Adornee = root; rec.bb.Enabled = (cfg.espOn or cfg.espHp)
+                rec.nameLbl.Visible = cfg.espOn; rec.infoLbl.Visible = cfg.espOn; rec.dot.Visible = cfg.espOn
+                rec.nameLbl.TextColor3 = col; rec.dot.BackgroundColor3 = col
+                rec.box.Adornee = root; rec.box.Visible = cfg.espBox; rec.box.Color3 = col
+                rec.hpBg.Visible = cfg.espHp
+                if cfg.espOn then
+                    local dt = plr:FindFirstChild("Data"); local lvV = dt and dt:FindFirstChild("Level")
+                    local lvT = (lvV and tonumber(lvV.Value)) and (" [Lv." .. tostring(math.floor(tonumber(lvV.Value))) .. "]") or ""
+                    local distT = myRoot and (tostring(math.floor((myRoot.Position - root.Position).Magnitude)) .. "m") or "?m"
+                    local hpT = (hum and hum.MaxHealth > 0) and (" | " .. tostring(math.clamp(math.floor((hum.Health / hum.MaxHealth) * 100 + 0.5), 0, 100)) .. "%") or ""
+                    rec.nameLbl.Text = plr.Name .. lvT; rec.infoLbl.Text = distT .. hpT
+                end
+                if cfg.espHp then
+                    local hp = (hum and tonumber(hum.Health)) or 0
+                    local maxHp = (hum and tonumber(hum.MaxHealth)) or 100
+                    if maxHp <= 0 then maxHp = 100 end
+                    local ratio = math.clamp(hp / maxHp, 0, 1)
+                    local pct = math.floor(ratio * 100 + 0.5)
+                    rec.hpFill.Size = UDim2.new(ratio, 0, 1, 0)
+                    if ratio > 0.55 then
+                        rec.hpFill.BackgroundColor3 = Color3.fromRGB(45, 225, 115)
+                    elseif ratio > 0.25 then
+                        rec.hpFill.BackgroundColor3 = Color3.fromRGB(245, 200, 50)
+                    else
+                        rec.hpFill.BackgroundColor3 = Color3.fromRGB(235, 65, 75)
+                    end
+                    rec.hpLbl.Text = fmtNum(hp) .. " / " .. fmtNum(maxHp) .. " (" .. tostring(pct) .. "%)"
+                end
+            else
+                local rec = esp.map[uid]
+                if rec then
+                    if rec.bb then rec.bb.Enabled = false end
+                    if rec.box then rec.box.Visible = false end
+                end
+            end
         end
     end
     for uid, _ in pairs(esp.map) do if not alive[uid] then removePlayerESP(uid) end end; esp.count = cnt
@@ -8854,7 +9700,7 @@ side.BackgroundColor3 = Color3.fromRGB(11, 13, 19); side.BackgroundTransparency 
 side.BorderSizePixel = 0; side.ScrollBarThickness = 3; side.ScrollBarImageColor3 = Color3.fromRGB(56, 152, 255)
 side.CanvasSize = UDim2.new(0, 0, 0, 0); side.AutomaticCanvasSize = Enum.AutomaticSize.Y
 side.Parent = pop
-local sLay = Instance.new("UIListLayout"); sLay.Padding = UDim.new(0, 4); sLay.Parent = side
+local sLay = Instance.new("UIListLayout"); sLay.Padding = UDim.new(0, 4); sLay.SortOrder = Enum.SortOrder.LayoutOrder; sLay.Parent = side
 local sPad = Instance.new("UIPadding"); sPad.PaddingTop = UDim.new(0, 8); sPad.PaddingBottom = UDim.new(0, 8); sPad.PaddingLeft = UDim.new(0, 8); sPad.PaddingRight = UDim.new(0, 8); sPad.Parent = side
 
 local sideDiv = Instance.new("Frame")
@@ -8903,16 +9749,25 @@ local function mkSidebarTab(idx, iconTxt, nameTxt)
     return pg
 end
 
--- 9 Tab giong bo cuc anh tham khao, day du tinh nang Chill Store
+-- Sap xep lai 9 Tab ro rang: Farm -> PVP -> Hop SV -> Setting -> Race V4 -> Fruits -> Melee -> Don Hang -> Webhook
 local pgOrder   = mkSidebarTab(1, "DH", "Don Hang")
-local pgFarm    = mkSidebarTab(2, "FM", "Farm / Quest")
+local pgFarm    = mkSidebarTab(2, "FM", "Farm")
 local pgFruits  = mkSidebarTab(3, "FR", "Fruits")
 local pgMelee   = mkSidebarTab(4, "VO", "Vo / Melee")
 local pgPvP     = mkSidebarTab(5, "PP", "PVP")
-local pgEsp     = mkSidebarTab(6, "ES", "Esp & Cai Dat")
+local pgEsp     = mkSidebarTab(6, "ST", "Setting")
 local pgRace    = mkSidebarTab(7, "V4", "Upgrade Race")
 local pgWebhook = mkSidebarTab(8, "WH", "Webhook")
 ui.pgHop        = mkSidebarTab(9, "SV", "Hop Server")
+ui.tabBtns[2].btn.LayoutOrder = 1 -- Farm
+ui.tabBtns[5].btn.LayoutOrder = 2 -- PVP
+ui.tabBtns[9].btn.LayoutOrder = 3 -- Hop Server
+ui.tabBtns[6].btn.LayoutOrder = 4 -- Setting (ESP & Cai Dat)
+ui.tabBtns[7].btn.LayoutOrder = 5 -- Upgrade Race
+ui.tabBtns[3].btn.LayoutOrder = 6 -- Fruits
+ui.tabBtns[4].btn.LayoutOrder = 7 -- Vo / Melee
+ui.tabBtns[1].btn.LayoutOrder = 8 -- Don Hang
+ui.tabBtns[8].btn.LayoutOrder = 9 -- Webhook
 
 -- ================= HELPER TAO SECTION, CARD, TOGGLE PILL & INPUT CHUAN ANH =================
 local cardOrder = 0
@@ -9141,7 +9996,10 @@ ui.tgFarm39Q   = mkToggleCard(pgFarm, "Auto Farm 39 Quest", "Tu nhan NV & danh q
 mkSection(pgFarm, "Auto Raid (Dao 1 - 5)")
 ui.tgRaid     = mkToggleCard(pgFarm, "Auto Raid (Dao 1 -> 5)", "Tu dong danh quai & bay qua Dao 1 -> 5 trong Raid")
 ui.tgRaidNext = mkToggleCard(pgFarm, "Tu Qua Dao Tiep Theo (1 -> 5)", "Het quai tu dong bay sang dao Raid tiep theo")
-ui.tgRaidAwk  = mkToggleCard(pgFarm, "Auto Thuc Tinh (Awaken)", "Tu dong goi Awaken khi xong Dao 5 (neu du F)")
+ui.tgRaidAwk     = mkToggleCard(pgFarm, "Auto Thuc Tinh (Awaken)", "Tu dong goi Awaken khi xong Dao 5 (neu du F)")
+ui.actRaidChip   = mkActionCard(pgFarm, "Chon Chip Raid", "Bam de doi loai Chip Raid muon mua (Flame, Ice, Buddha, Dough...)", tostring(cfg.raidChip or "Flame") .. " >")
+ui.actBuyChip    = mkActionCard(pgFarm, "Mua Chip Raid Ngay", "Tu mua Special Microchip loai da chon (Sea 2 / Sea 3)", "Mua >")
+ui.tgAutoBuyChip = mkToggleCard(pgFarm, "Auto Mua Chip Raid", "Tu dong mua Chip Raid khi o ngoai phong Raid va chua co chip trong tui")
 
 -- === TAB 3: FRUITS (RANDOM FRUITS + AUTO RANDOM + STORE FRUITS) ===
 mkSection(pgFruits, "Random Fruits (Bay den NPC -> Roll -> Quay lai Farm)")
@@ -9196,10 +10054,38 @@ local plPad = Instance.new("UIPadding"); plPad.PaddingTop = UDim.new(0, 3); plPa
 mkSection(pgPvP, "Ho tro PVP")
 ui.tgFlyPlr = mkToggleCard(pgPvP, "Bay Den Nguoi Choi", "Bay thang den muc tieu da chon trong danh sach")
 ui.tgFlyFol = mkToggleCard(pgPvP, "Che Do Bam Theo", "Bat = Bam theo lien tuc | Tat = Bay 1 lan roi dung")
-ui.tgAim      = mkToggleCard(pgPvP, "Aim Body Nguoi Choi", "Khoa tam camera muot vao than nguoi choi gan nhat")
+ui.tgAim       = mkToggleCard(pgPvP, "Aim Body Nguoi Choi", "Chi chuyen huong skill (Vector3/CFrame), khong keo camera")
+ui.actAimMode  = mkActionCard(pgPvP, "Aim Mode (Che Do Chon Muc Tieu)", "Gan tam man hinh (Center) hoac Gan nhat 3D (Nearest)", "Gan Tam >")
+ui.tgAimFov    = mkToggleCard(pgPvP, "FOV (Gioi Han Vung Chon Muc Tieu)", "Chi chon muc tieu nam trong vong tron FOV giua man hinh")
+do
+    local fvCard = mkBaseCard(pgPvP, 50, "fov ban kinh vong tron aim radius muc tieu")
+    mkCardLabels(fvCard, "Ban Kinh FOV (Radius)", "Chinh 40 - 500 px (Mac dinh: 180 | Bam giua de reset)", 126)
+    ui.cFovDown, ui.sFovDown = mkMiniSeg(fvCard, 1, -124, 0, 28, 12, "-")
+    ui.cFovVal, ui.sFovVal   = mkMiniSeg(fvCard, 1, -92, 0, 52, 12, tostring(cfg.aimFovRadius) .. "px")
+    ui.cFovUp, ui.sFovUp     = mkMiniSeg(fvCard, 1, -36, 0, 28, 12, "+")
+end
+ui.tgAimTeam   = mkToggleCard(pgPvP, "Team Check (Bo Qua Dong Doi)", "Tu dong bo qua nguoi choi cung phe / cung Team")
+ui.tgAimWall   = mkToggleCard(pgPvP, "Wall Check (Kiem Tra Tam Nhin)", "Chi aim muc tieu khong bi tuong / vat can che khuat")
+ui.tgAimLock   = mkToggleCard(pgPvP, "Target Lock (Khoa Muc Tieu)", "Giu khoa chat 1 muc tieu cho den khi chet hoac vuot tam")
 ui.tgSkillFly = mkToggleCard(pgPvP, "Skill Auto Fly", "Dung skill (Z/X/C/V/F) tu bay ve nguoi choi gan nhat")
 ui.tgAutoPvp  = mkToggleCard(pgPvP, "Auto Bat PvP Khi Die", "Tu dong bat lai PvP ngay sau khi chet / hoi sinh")
 ui.tgAutoClick = mkToggleCard(pgPvP, "Auto Click (Melee / Kiem)", "Tu dong danh thuong (M1) khi dang cam Vo (Melee) hoac Kiem (Sword)")
+ui.tgWepSwitch = mkToggleCard(pgPvP, "Weapon Switch (Chuyen Vu Khi Nhanh)", "Hien thanh chuyen nhanh Melee / Fruit / Sword / Gun keo tha tren man hinh")
+ui.tgSkillCD   = mkToggleCard(pgPvP, "Skill Cooldown (Hien Thi Hoi Chieu)", "Hien bang theo doi hoi chieu Z / X / C / V / F cua vu khi dang cam")
+mkSection(pgPvP, "Macro Xai Chieu (Fruit / Kiem / Melee)")
+ui.tgMacroSkill = mkToggleCard(pgPvP, "Macro Xai Chieu (Combo Lien Tuc)", "Tu dong doi Melee / Fruit / Kiem va spam chieu Z/X/C/V lien tuc")
+ui.actMacroOnce = mkActionCard(pgPvP, "Xa 1 Combo Ngay", "Tu doi qua cac vu khi da chon va xa het 1 luot chieu roi dung", "Xa >")
+ui.tgMacroFruit = mkToggleCard(pgPvP, "Macro: Dung Trai (Blox Fruit)", "Bam chieu Z / X / C / V cua Trai Ac Quy")
+ui.tgMacroSword = mkToggleCard(pgPvP, "Macro: Dung Kiem (Sword)", "Bam chieu Z / X cua Kiem (Sword)")
+ui.tgMacroMelee = mkToggleCard(pgPvP, "Macro: Dung Vo (Melee)", "Bam chieu Z / X / C cua Vo (Melee)")
+ui.tgMacroF     = mkToggleCard(pgPvP, "Macro: Dung Them Skill F (Fruit)", "Bat neu Trai co chieu F gay dame (Tat de tranh bay lung tung)")
+do
+    local mcCard = mkBaseCard(pgPvP, 50, "toc do macro delay xai chieu fruit kiem melee combo")
+    mkCardLabels(mcCard, "Toc Do Macro (Delay)", "Chinh 80ms - 1000ms (Mac dinh: 220ms | Bam giua de reset)", 126)
+    ui.cMacDown, ui.sMacDown   = mkMiniSeg(mcCard, 1, -124, 0, 28, 12, "-")
+    ui.cMacDelay, ui.sMacDelay = mkMiniSeg(mcCard, 1, -92, 0, 52, 12, tostring(cfg.macroDelayMs) .. "ms")
+    ui.cMacUp, ui.sMacUp       = mkMiniSeg(mcCard, 1, -36, 0, 28, 12, "+")
+end
 ui.tgNearHit   = mkToggleCard(pgPvP, "Auto Danh Nguoi Lai Gan", "Co nguoi khac lai gan trong tam (mac dinh 10 studs ~ 2m) tu dong danh ngay")
 do
     local nhCard = mkBaseCard(pgPvP, 50, "tam danh nguoi lai gan 1m 2m kill aura range")
@@ -9223,6 +10109,26 @@ local function mkMiniValBox(parent, xs, xo, ws, wo, y, txt)
     return bx, st(bx, Color3.fromRGB(175, 220, 255), 1, 0.55)
 end
 
+ui.tgMoveCtrl  = mkToggleCard(pgPvP, "Dieu Khien Di Chuyen (Movement Control)", "Di chuyen muot, giam truot & giu huong kiem soat tren khong")
+ui.tgJumpCtrl  = mkToggleCard(pgPvP, "Dieu Khien Nhay (Jump Control)", "Nhay vo han tren khong (Air Jump / Infinite Jump)")
+ui.tgDashCtrl  = mkToggleCard(pgPvP, "Dieu Khien Dash (Dash Control)", "Bam phim Q hoac nut [Dash >] de luot nhanh theo huong di chuyen")
+ui.actDashNow  = mkActionCard(pgPvP, "Luot Nhanh (Dash)", "Bam de Dash ngay lap tuc (Ho tro Mobile & PC)", "Dash >")
+do
+    local dsCard = mkBaseCard(pgPvP, 50, "luc dash power control luot nhanh")
+    mkCardLabels(dsCard, "Luc Dash (Dash Power)", "Chinh 40 - 180 (Mac dinh: 85 | Bam giua de reset)", 126)
+    ui.cDashDown, ui.sDashDown = mkMiniSeg(dsCard, 1, -124, 0, 28, 12, "-")
+    ui.cDashVal, ui.sDashVal   = mkMiniSeg(dsCard, 1, -92, 0, 52, 12, tostring(cfg.dashPower))
+    ui.cDashUp, ui.sDashUp     = mkMiniSeg(dsCard, 1, -36, 0, 28, 12, "+")
+end
+ui.tgMoveBoost = mkToggleCard(pgPvP, "Toc Do Di Chuyen (Movement Speed)", "Tang toc di chuyen muot (chong bi server reset WalkSpeed)")
+ui.tgDodgeAst  = mkToggleCard(pgPvP, "Ho Tro Ne Don (Dodge Assistance)", "Tu dong luot ne sang ben & nhay len khi dich ap sat trong tam")
+do
+    local dgCard = mkBaseCard(pgPvP, 50, "tam ne don dodge assistance range")
+    mkCardLabels(dgCard, "Tam Ne Don (Dodge Range)", "Chinh 15 - 60 studs (Mac dinh: 24 | Bam giua de reset)", 126)
+    ui.cDgDown, ui.sDgDown = mkMiniSeg(dgCard, 1, -124, 0, 28, 12, "-")
+    ui.cDgVal, ui.sDgVal   = mkMiniSeg(dgCard, 1, -92, 0, 52, 12, tostring(cfg.dodgeRange) .. "m")
+    ui.cDgUp, ui.sDgUp     = mkMiniSeg(dgCard, 1, -36, 0, 28, 12, "+")
+end
 ui.tgSpeedWalk = mkToggleCard(pgPvP, "Chay Nhanh (Speed Walk)", "Ap dung toc do chay WalkSpeed tuy chinh (16 - 150)")
 do
     local wsCard = mkBaseCard(pgPvP, 50, "chay nhanh speed walk walkspeed toc do chay")
@@ -9257,7 +10163,10 @@ ui.aeBox      = mkInputCard(pgEsp, "Link Raw / Lenh Auto Script (De trong = Tu l
 ui.actSaveAE  = mkActionCard(pgEsp, "Luu & Kich Hoat Auto Script", "Luu Link Raw hoac tu luu file chillstore_hud.lua & nap queue", "Luu >")
 ui.tgLogo     = mkToggleCard(pgEsp, "Nut Logo Noi (Bat/Tat Menu)", "Hien nut logo Chill Store keo tha de mo/dong Menu nhanh")
 mkSection(pgEsp, "Hien thi & Chong lag")
-ui.tgEsp   = mkToggleCard(pgEsp, "ESP Nguoi Choi Toan Map", "Hien ten, Level, khoang cach va % HP xuyen map")
+ui.tgEsp    = mkToggleCard(pgEsp, "ESP Nguoi Choi Toan Map", "Hien ten, Level, khoang cach va % HP xuyen map")
+ui.tgEspBox = mkToggleCard(pgEsp, "Khoi Vuong Player (Box ESP 3D)", "Hien khoi vuong 3D bao quanh nguoi choi xuyen tuong toan map")
+ui.tgEspHp  = mkToggleCard(pgEsp, "ESP Mau Player (HP Bar)", "Hien thanh mau & chi so HP cua nguoi choi xuyen tuong toan map")
+ui.actLang  = mkActionCard(pgEsp, "Ngon Ngu / Language", "Chuyen doi giao dien giua Tieng Viet va English", "Tieng Viet >")
 ui.tgLag   = mkToggleCard(pgEsp, "Fix Lag Manh", "Tat hieu ung, bong, giam do hoa sieu muot FPS")
 ui.tg3D    = mkToggleCard(pgEsp, "Tat Render 3D (Treo AFK)", "Giam toi da tai GPU/CPU khi treo may lau")
 ui.actGlass = mkActionCard(pgEsp, "Do Trong Suot Kinh", "Chuyen 3 muc kinh mo (Trong vua / Sieu trong / Dam)", "Kinh 1 >")
@@ -9538,6 +10447,84 @@ local function applyGlassTheme()
     applyUIScale()
 end
 
+local function applyLanguage()
+    local isEn = (cfg.lang == "en")
+    local tabNames = isEn
+        and { "Orders", "Farm", "Fruits", "Melee", "PVP", "Settings", "Race V4", "Webhook", "Hop Server" }
+        or  { "Don Hang", "Farm", "Fruits", "Vo / Melee", "PVP", "Setting", "Upgrade Race", "Webhook", "Hop Server" }
+    for i, nm in ipairs(tabNames) do
+        if ui.tabBtns[i] and ui.tabBtns[i].lbl then
+            ui.tabBtns[i].lbl.Text = nm
+        end
+    end
+    if ui.searchBox then
+        ui.searchBox.PlaceholderText = isEn and "Search features..." or "Tim tinh nang..."
+    end
+    local function setLbl(cardObj, viT, enT, viS, enS)
+        if not cardObj then return end
+        if cardObj.titleLbl then cardObj.titleLbl.Text = isEn and enT or viT end
+        if cardObj.subLbl and viS and enS then cardObj.subLbl.Text = isEn and enS or viS end
+    end
+    -- Setting / ESP
+    setLbl(ui.tgEsp, "ESP Nguoi Choi Toan Map", "Player ESP (Map-wide)", "Hien ten, Level, khoang cach va % HP xuyen map", "Show Name, Level, distance and HP% across map")
+    setLbl(ui.tgEspBox, "Khoi Vuong Player (Box ESP 3D)", "Player Box ESP (3D)", "Hien khoi vuong 3D bao quanh nguoi choi xuyen tuong toan map", "Draw 3D box around players through walls")
+    setLbl(ui.tgEspHp, "ESP Mau Player (HP Bar)", "Player HP Bar ESP", "Hien thanh mau & chi so HP cua nguoi choi xuyen tuong toan map", "Show live health bar & HP value above players")
+    setLbl(ui.actLang, "Ngon Ngu / Language", "Language / Ngon Ngu", "Chuyen doi giao dien giua Tieng Viet va English", "Switch UI language between English and Vietnamese")
+    setLbl(ui.tgLag, "Fix Lag Manh", "Strong FPS Boost", "Tat hieu ung, bong, giam do hoa sieu muot FPS", "Disable effects & shadows for maximum FPS")
+    setLbl(ui.tg3D, "Tat Render 3D (Treo AFK)", "Disable 3D Rendering (AFK)", "Giam toi da tai GPU/CPU khi treo may lau", "Minimize GPU/CPU usage during long AFK")
+    setLbl(ui.actGlass, "Do Trong Suot Kinh", "UI Transparency", "Chuyen 3 muc kinh mo (Trong vua / Sieu trong / Dam)", "Cycle 3 dark transparency levels")
+    setLbl(ui.actZoom, "Phong To Giao Dien", "UI Scale", "Dieu chinh ti le hien thi Menu & HUD (85% - 145%)", "Adjust Menu & HUD display scale (85% - 145%)")
+    setLbl(ui.tgLogo, "Nut Logo Noi (Bat/Tat Menu)", "Floating Toggle Logo", "Hien nut logo Chill Store keo tha de mo/dong Menu nhanh", "Show draggable logo button to open/close Menu")
+    -- Farm
+    setLbl(ui.tgFarm, "Auto Farm (Dung Yen 60Hz)", "Auto Farm (Smooth 60Hz)", "Ho tro gom quai tu chay vao giua hoac danh don tung con", "Supports mob gathering or single-target farming")
+    setLbl(ui.tgGather, "Gom Quai (Tag -> Bay Giua)", "Bring / Gather Mobs", "Danh keo tung con roi bay chinh giua cho quai tu chay vao", "Tag nearby mobs then hover center to group them")
+    setLbl(ui.tgAutoQ, "Auto Nhan Nhiem Vu", "Auto Accept Quest", "Tu nhan NV theo dao/Lv, chua hoi sinh danh quai phu", "Auto take quest by Level/Island")
+    setLbl(ui.actWep, "Vu Khi Su Dung", "Weapon Type", "Tu dong cam vu khi & bat Haki Buso", "Auto equip weapon & enable Buso Haki")
+    setLbl(ui.tgBossAll, "Auto Danh Boss All SV", "Auto Kill All Bosses", "Tu dong bay san & danh tat ca Boss dang spawn", "Auto hunt & defeat all spawned bosses")
+    setLbl(ui.tgStackFarm, "Stack Farm (Uu Tien Boss -> Ve Farm)", "Stack Farm (Boss Priority)", "Tu dong san Dough King / rip_indra / Elite roi quay lai Farm", "Auto hunt Dough King / rip_indra / Elite then resume Farm")
+    setLbl(ui.tgChest, "Auto Nhat Ruong (Auto Chest)", "Auto Collect Chests", "Bat len tu dong bay xuyen tuong nhat tat ca ruong", "Auto fly & collect chests across islands")
+    setLbl(ui.tgRaid, "Auto Raid (Dao 1 -> 5)", "Auto Raid (Island 1 -> 5)", "Tu dong danh quai & bay qua Dao 1 -> 5 trong Raid", "Auto clear mobs & advance through Raid Islands 1-5")
+    setLbl(ui.actRaidChip, "Chon Chip Raid", "Select Raid Chip", "Bam de doi loai Chip Raid muon mua (Flame, Ice, Buddha, Dough...)", "Click to cycle Raid Chip type to buy")
+    setLbl(ui.actBuyChip, "Mua Chip Raid Ngay", "Buy Raid Chip Now", "Tu mua Special Microchip loai da chon (Sea 2 / Sea 3)", "Buy selected Special Microchip immediately (Sea 2/3)")
+    setLbl(ui.tgAutoBuyChip, "Auto Mua Chip Raid", "Auto Buy Raid Chip", "Tu dong mua Chip Raid khi o ngoai phong Raid va chua co chip trong tui", "Automatically buy Raid Chip when outside Raid")
+    -- PVP
+    setLbl(ui.tgFlyPlr, "Bay Den Nguoi Choi", "Fly To Player", "Bay thang den muc tieu da chon trong danh sach", "Fly directly to the selected player")
+    setLbl(ui.tgAim, "Aim Body Nguoi Choi", "Skill Aimbot (No Cam Lock)", "Chi chuyen huong skill (Vector3/CFrame), khong keo camera", "Redirect skills only (Vector3/CFrame), no camera pull")
+    setLbl(ui.actAimMode, "Aim Mode (Che Do Chon Muc Tieu)", "Aim Mode (Target Selection)", "Gan tam man hinh (Center) hoac Gan nhat 3D (Nearest)", "Closest to screen center (Center) or 3D distance (Nearest)")
+    setLbl(ui.tgAimFov, "FOV (Gioi Han Vung Chon Muc Tieu)", "FOV Circle (Target Area)", "Chi chon muc tieu nam trong vong tron FOV giua man hinh", "Only target players inside the center FOV circle")
+    setLbl(ui.tgAimTeam, "Team Check (Bo Qua Dong Doi)", "Team Check (Ignore Allies)", "Tu dong bo qua nguoi choi cung phe / cung Team", "Automatically skip teammates / same team")
+    setLbl(ui.tgAimWall, "Wall Check (Kiem Tra Tam Nhin)", "Wall Check (Line of Sight)", "Chi aim muc tieu khong bi tuong / vat can che khuat", "Only target players visible without walls blocking")
+    setLbl(ui.tgAimLock, "Target Lock (Khoa Muc Tieu)", "Target Lock", "Giu khoa chat 1 muc tieu cho den khi chet hoac vuot tam", "Keep locking onto current target until defeated or out of range")
+    setLbl(ui.tgSkillFly, "Skill Auto Fly", "Skill Auto Fly", "Dung skill (Z/X/C/V/F) tu bay ve nguoi choi gan nhat", "Fly toward nearest player when casting Z/X/C/V/F")
+    setLbl(ui.tgAutoPvp, "Auto Bat PvP Khi Die", "Auto Enable PvP on Respawn", "Tu dong bat lai PvP ngay sau khi chet / hoi sinh", "Automatically re-enable PvP after dying")
+    setLbl(ui.tgAutoClick, "Auto Click (Melee / Kiem)", "Auto Click (Melee / Sword)", "Tu dong danh thuong (M1) khi dang cam Vo (Melee) hoac Kiem (Sword)", "Auto M1 attack while holding Melee or Sword")
+    setLbl(ui.tgWepSwitch, "Weapon Switch (Chuyen Vu Khi Nhanh)", "Weapon Switch (Quick Bar)", "Hien thanh chuyen nhanh Melee / Fruit / Sword / Gun keo tha tren man hinh", "Show draggable quick-switch bar for Melee / Fruit / Sword / Gun")
+    setLbl(ui.tgSkillCD, "Skill Cooldown (Hien Thi Hoi Chieu)", "Skill Cooldown HUD", "Hien bang theo doi hoi chieu Z / X / C / V / F cua vu khi dang cam", "Show live Z / X / C / V / F skill cooldown overlay")
+    setLbl(ui.tgMacroSkill, "Macro Xai Chieu (Combo Lien Tuc)", "Skill Macro (Auto Combo Loop)", "Tu dong doi Melee / Fruit / Kiem va spam chieu Z/X/C/V lien tuc", "Auto cycle Melee / Fruit / Sword and cast skills")
+    setLbl(ui.actMacroOnce, "Xa 1 Combo Ngay", "Cast 1 Combo Now", "Tu doi qua cac vu khi da chon va xa het 1 luot chieu roi dung", "Execute one full combo rotation then stop")
+    setLbl(ui.tgNearHit, "Auto Danh Nguoi Lai Gan", "Kill Aura (Nearby Players)", "Co nguoi khac lai gan trong tam (mac dinh 10 studs ~ 2m) tu dong danh ngay", "Auto attack enemy players within set range")
+    setLbl(ui.tgAutoKen, "Auto Bat Haki Quan Sat (Ken)", "Auto Observation Haki (Ken)", "Tu dong bat & duy tri Haki Quan Sat lien tuc (ke ca sau khi hoi sinh)", "Keep Observation Haki active automatically")
+    setLbl(ui.tgAutoBuso, "Auto Bat Haki Vu Trang (Buso)", "Auto Buso Haki", "Tu dong bat Haki Vu Trang khi chua bat hoac sau khi hoi sinh", "Auto enable Buso Haki when off or respawned")
+    setLbl(ui.tgMoveCtrl, "Dieu Khien Di Chuyen (Movement Control)", "Movement Control", "Di chuyen muot, giam truot & giu huong kiem soat tren khong", "Responsive movement with reduced slip & crisp air control")
+    setLbl(ui.tgJumpCtrl, "Dieu Khien Nhay (Jump Control)", "Jump Control (Air Jump)", "Nhay vo han tren khong (Air Jump / Infinite Jump)", "Infinite mid-air jump control")
+    setLbl(ui.tgDashCtrl, "Dieu Khien Dash (Dash Control)", "Dash Control (Key Q)", "Bam phim Q hoac nut [Dash >] de luot nhanh theo huong di chuyen", "Press Q or [Dash >] for quick directional dash")
+    setLbl(ui.actDashNow, "Luot Nhanh (Dash)", "Quick Dash", "Bam de Dash ngay lap tuc (Ho tro Mobile & PC)", "Tap to dash immediately (Mobile & PC)")
+    setLbl(ui.tgMoveBoost, "Toc Do Di Chuyen (Movement Speed)", "Movement Speed Boost", "Tang toc di chuyen muot (chong bi server reset WalkSpeed)", "Smooth CFrame movement speed boost (anti WalkSpeed reset)")
+    setLbl(ui.tgDodgeAst, "Ho Tro Ne Don (Dodge Assistance)", "Dodge Assistance", "Tu dong luot ne sang ben & nhay len khi dich ap sat trong tam", "Auto sidestep & hop dodge when enemies close in")
+    setLbl(ui.tgSpeedWalk, "Chay Nhanh (Speed Walk)", "Speed Walk", "Ap dung toc do chay WalkSpeed tuy chinh (16 - 150)", "Apply custom WalkSpeed (16 - 150)")
+    setLbl(ui.tgHighJump, "Nhay Cao (High Jump)", "High Jump", "Tu thich ung JumpPower / JumpHeight (7.2 - 150)", "Apply custom JumpPower / JumpHeight (7.2 - 150)")
+    setLbl(ui.tgFreeFly, "Bay Tu Do (Fly)", "Free Fly", "Bay tu do theo huong camera (WASD/Space/Ctrl & Mobile)", "Fly freely toward camera direction (PC & Mobile)")
+    -- Hop Server
+    setLbl(ui.actRejoin, "Rejoin Server Dang O", "Rejoin Current Server", nil, nil)
+    setLbl(ui.actHopRand, "Hop Server Ngau Nhien", "Hop Random Server", "Chuyen ngau nhien sang server khac con cho trong", "Join a random available server")
+    setLbl(ui.actHopLow, "Hop Server It Nguoi", "Hop Low-Player Server", "Quet va chuyen sang server it nguoi choi nhat", "Scan and join the lowest-population server")
+    setLbl(ui.tgHopFM, "Auto Hop SV Full Moon", "Auto Hop Full Moon", "Tu dong Hop SV lien tuc den khi tim thay server Full Moon", "Keep hopping servers until Full Moon is found")
+    setLbl(ui.actHopFMNow, "Hop SV Tim Full Moon Ngay", "Hop For Full Moon Now", "Kiem tra pha trang -> Chua Full Moon se Hop ngay", "Check moon phase and hop immediately if not FM")
+    setLbl(ui.actScanFMSV, "Quet All SV (Hien FM / Near FM)", "Scan Servers (FM / Near FM)", "Quet danh sach SV & hien thi cac SV Full Moon / Near FM ben duoi", "Scan public servers & list FM / Near FM servers")
+    setLbl(ui.actJoinJob, "Join Theo ID Server", "Join By JobId", "Bay thang vao server theo JobId ban vua nhap", "Teleport directly to the entered JobId")
+    if ui.actLang then ui.actLang.btn.Text = isEn and "English >" or "Tieng Viet >" end
+end
+
 local function syncUI()
     local function stSeg(btn, sObj, on)
         btn.BackgroundColor3 = on and Color3.fromRGB(37, 130, 246) or Color3.fromRGB(26, 31, 44)
@@ -9608,6 +10595,15 @@ local function syncUI()
     end
     if ui.tgRaidNext then ui.tgRaidNext:set(cfg.raidAutoNext) end
     if ui.tgRaidAwk then ui.tgRaidAwk:set(cfg.raidAutoAwaken) end
+    if ui.actRaidChip then ui.actRaidChip.btn.Text = tostring(cfg.raidChip or "Flame") .. " >" end
+    if ui.actBuyChip then
+        ui.actBuyChip.btn.Text = raid.buyingChip and "..." or "Mua >"
+        ui.actBuyChip.subLbl.Text = (raid.chipStatus ~= "San sang") and raid.chipStatus or ("Mua Special Microchip: " .. tostring(cfg.raidChip or "Flame") .. " (Sea 2 / Sea 3)")
+    end
+    if ui.tgAutoBuyChip then
+        ui.tgAutoBuyChip:set(cfg.autoBuyRaidChip)
+        ui.tgAutoBuyChip.subLbl.Text = cfg.autoBuyRaidChip and ("Tu mua Chip " .. tostring(cfg.raidChip or "Flame") .. " | " .. raid.chipStatus) or "Tu dong mua Chip Raid khi o ngoai phong Raid va chua co chip trong tui"
+    end
     if ui.tgTushita then
         ui.tgTushita:set(cfg.autoTushita)
         ui.tgTushita.subLbl.Text = cfg.autoTushita and tushita.status or "Tu vao cua Hydra (khi co rip_indra) -> Dot 5 duoc -> Ha Longma"
@@ -9670,9 +10666,32 @@ local function syncUI()
     ui.tgFlyPlr:set(flyPlr.active)
     ui.tgFlyFol:set(cfg.flyFollow)
     ui.tgAim:set(cfg.aimBody)
+    if ui.actAimMode then
+        local isEn = (cfg.lang == "en")
+        ui.actAimMode.btn.Text = (cfg.aimMode == "nearest") and (isEn and "Nearest >" or "Gan Nhat >") or (isEn and "Center >" or "Gan Tam >")
+    end
+    if ui.tgAimFov then ui.tgAimFov:set(cfg.aimFovOn) end
+    if ui.cFovVal then ui.cFovVal.Text = tostring(cfg.aimFovRadius) .. "px" end
+    if ui.tgAimTeam then ui.tgAimTeam:set(cfg.aimTeamCheck) end
+    if ui.tgAimWall then ui.tgAimWall:set(cfg.aimWallCheck) end
+    if ui.tgAimLock then ui.tgAimLock:set(cfg.aimTargetLock) end
     if ui.tgSkillFly then ui.tgSkillFly:set(cfg.skillAutoFly) end
     if ui.tgAutoPvp then ui.tgAutoPvp:set(cfg.autoPvp) end
     if ui.tgAutoClick then ui.tgAutoClick:set(cfg.autoClickM1) end
+    if ui.tgWepSwitch then ui.tgWepSwitch:set(cfg.weaponSwitchBar) end
+    if ui.tgSkillCD then ui.tgSkillCD:set(cfg.skillCooldownHud) end
+    if ui.tgMacroSkill then
+        ui.tgMacroSkill:set(cfg.macroSkill)
+        ui.tgMacroSkill.subLbl.Text = cfg.macroSkill and skillMacro.status or "Tu dong doi Melee / Fruit / Kiem va spam chieu Z/X/C/V lien tuc"
+    end
+    if ui.actMacroOnce then
+        ui.actMacroOnce.btn.Text = skillMacro.runningOnce and "Dang xa" or "Xa >"
+    end
+    if ui.tgMacroFruit then ui.tgMacroFruit:set(cfg.macroFruit) end
+    if ui.tgMacroSword then ui.tgMacroSword:set(cfg.macroSword) end
+    if ui.tgMacroMelee then ui.tgMacroMelee:set(cfg.macroMelee) end
+    if ui.tgMacroF then ui.tgMacroF:set(cfg.macroUseF) end
+    if ui.cMacDelay then ui.cMacDelay.Text = tostring(cfg.macroDelayMs) .. "ms" end
     if ui.tgNearHit then
         ui.tgNearHit:set(cfg.autoHitNear)
         ui.tgNearHit.subLbl.Text = cfg.autoHitNear
@@ -9690,6 +10709,13 @@ local function syncUI()
         ui.actUpV2V3.btn.Text = upRace.busy and "Huy" or "Up >"
         ui.actUpV2V3.subLbl.Text = upRace.busy and upRace.status or "Bay Alchemist (neu can) & goi nang cap V2 / V3 ngay lap tuc"
     end
+    if ui.tgMoveCtrl then ui.tgMoveCtrl:set(cfg.moveCtrlOn) end
+    if ui.tgJumpCtrl then ui.tgJumpCtrl:set(cfg.jumpCtrlOn) end
+    if ui.tgDashCtrl then ui.tgDashCtrl:set(cfg.dashCtrlOn) end
+    if ui.cDashVal then ui.cDashVal.Text = tostring(cfg.dashPower) end
+    if ui.tgMoveBoost then ui.tgMoveBoost:set(cfg.moveSpeedBoost) end
+    if ui.tgDodgeAst then ui.tgDodgeAst:set(cfg.dodgeAssistOn) end
+    if ui.cDgVal then ui.cDgVal.Text = tostring(cfg.dodgeRange) .. "m" end
     if ui.tgSpeedWalk then
         ui.tgSpeedWalk:set(cfg.speedWalk)
         ui.tgSpeedWalk.subLbl.Text = cfg.speedWalk and ("WalkSpeed: " .. movement.fmtVal(cfg.walkSpeedVal)) or "Ap dung toc do chay WalkSpeed tuy chinh (16 - 150)"
@@ -9729,6 +10755,9 @@ local function syncUI()
         ui.logoHeadBtn.TextColor3 = cfg.showLogo and Color3.fromRGB(145, 240, 255) or Color3.fromRGB(185, 210, 235)
     end
     ui.tgEsp:set(cfg.espOn)
+    if ui.tgEspBox then ui.tgEspBox:set(cfg.espBox) end
+    if ui.tgEspHp then ui.tgEspHp:set(cfg.espHp) end
+    if ui.actLang then ui.actLang.btn.Text = (cfg.lang == "en") and "English >" or "Tieng Viet >" end
     ui.tgLag:set(cfg.fixLag)
     ui.tg3D:set(not cfg.render3D)
 
@@ -9959,7 +10988,7 @@ local fpsConn = RunService.RenderStepped:Connect(function(dt)
 end)
 gui.AncestryChanged:Connect(function(_, p)
     if not p then
-        farm.stopAllFarmModes(); cfg.aimBody = false; setAimBodyLoop(false); stopFlyToPlayer(true); trial.stopAllModes(); setTrialPhysics(false); cfg.autoV3Follow = false; v3Sync.disconnectAll(); cfg.skillAutoFly = false; skillFly.cleanup(); freeFly.cleanup(); autoPvp.cleanup(); autoClick.cleanup(); nearHit.cleanup(); autoHaki.cleanup(); upRace.cleanup(); tushita.cleanup(); yama.cleanup(); cdk.cleanup(); cyborg.cleanup(); seabeast.cleanup(); boat.cleanup(); tyrant.cleanup(); terrorshark.cleanup(); farm39q.cleanup(); srv.cleanupFullMoon(); cfg.speedWalk = false; cfg.highJump = false; movement.cleanup(); fruit.busy = false; fruit.cancel = true; fruit.clearPhysics(); melee.busy = false; melee.cancel = true; melee.clearPhysics(); cfg.autoChest = false; chest.setPhysics(false); cfg.autoRaid = false; raid.setPhysics(false)
+        farm.stopAllFarmModes(); cfg.aimBody = false; setAimBodyLoop(false); stopFlyToPlayer(true); trial.stopAllModes(); setTrialPhysics(false); cfg.autoV3Follow = false; v3Sync.disconnectAll(); cfg.skillAutoFly = false; skillFly.cleanup(); freeFly.cleanup(); autoPvp.cleanup(); autoClick.cleanup(); skillMacro.cleanup(); weaponSwitch.cleanup(); skillCD.cleanup(); nearHit.cleanup(); autoHaki.cleanup(); upRace.cleanup(); tushita.cleanup(); yama.cleanup(); cdk.cleanup(); cyborg.cleanup(); seabeast.cleanup(); boat.cleanup(); tyrant.cleanup(); terrorshark.cleanup(); farm39q.cleanup(); srv.cleanupFullMoon(); cfg.speedWalk = false; cfg.highJump = false; movement.cleanup(); moveCtrl.cleanup(); fruit.busy = false; fruit.cancel = true; fruit.clearPhysics(); melee.busy = false; melee.cancel = true; melee.clearPhysics(); cfg.autoChest = false; chest.setPhysics(false); cfg.autoRaid = false; raid.setPhysics(false)
         if not cfg.render3D then pcall(function() RunService:Set3dRenderingEnabled(true) end) end
         if fpsConn then pcall(function() fpsConn:Disconnect() end) end
         if plrLeaveConn then pcall(function() plrLeaveConn:Disconnect() end) end
@@ -10697,6 +11726,32 @@ ui.tgRaidAwk.hit.MouseButton1Click:Connect(function()
     cfg.raidAutoAwaken = not cfg.raidAutoAwaken; syncUI(); saveAll()
     note("Auto Awaken", cfg.raidAutoAwaken and "ON: Xong Dao 5 tu dong goi Awaken" or "OFF")
 end)
+local function cycleRaidChip()
+    local cur = tostring(cfg.raidChip or "Flame")
+    local nextIdx = 1
+    for i, nm in ipairs(raid.chips) do
+        if nm == cur then nextIdx = (i % #raid.chips) + 1; break end
+    end
+    cfg.raidChip = raid.chips[nextIdx] or "Flame"
+    syncUI(); saveAll()
+    note("Chon Chip Raid", "Da chon Chip Raid: " .. cfg.raidChip)
+end
+ui.actRaidChip.btn.MouseButton1Click:Connect(cycleRaidChip)
+ui.actRaidChip.hit.MouseButton1Click:Connect(cycleRaidChip)
+local function triggerBuyRaidChip()
+    raid.buyChip(true, function() syncUI(); refresh() end)
+end
+ui.actBuyChip.btn.MouseButton1Click:Connect(triggerBuyRaidChip)
+ui.actBuyChip.hit.MouseButton1Click:Connect(triggerBuyRaidChip)
+ui.tgAutoBuyChip.hit.MouseButton1Click:Connect(function()
+    cfg.autoBuyRaidChip = not cfg.autoBuyRaidChip
+    syncUI(); saveAll()
+    note(cfg.autoBuyRaidChip and "Auto Mua Chip Raid: ON" or "Auto Mua Chip Raid: OFF",
+        cfg.autoBuyRaidChip and ("Se tu mua Chip " .. tostring(cfg.raidChip or "Flame") .. " khi chua co chip trong tui!") or "Da tat Auto Mua Chip Raid.")
+    if cfg.autoBuyRaidChip and raid.getCurrentIsland() == 0 then
+        raid.buyChip(false, function() syncUI(); refresh() end)
+    end
+end)
 ui.actRollFruit.btn.MouseButton1Click:Connect(triggerManualRandomFruit)
 ui.actRollFruit.hit.MouseButton1Click:Connect(triggerManualRandomFruit)
 ui.tgAutoRoll.hit.MouseButton1Click:Connect(function()
@@ -10730,6 +11785,36 @@ ui.tgFlyFol.hit.MouseButton1Click:Connect(function()
     cfg.flyFollow = not cfg.flyFollow; syncUI(); saveAll(); note("Che Do Bay", cfg.flyFollow and "Bam theo lien tuc" or "Bay 1 lan roi dung")
 end)
 ui.tgAim.hit.MouseButton1Click:Connect(toggleAimBody)
+local function cycleAimMode()
+    cfg.aimMode = (cfg.aimMode == "nearest") and "center" or "nearest"
+    aim.lockedPlr = nil; syncUI(); saveAll()
+    note("Aim Mode", cfg.aimMode == "nearest" and "Chon muc tieu gan nhat (3D Nearest)" or "Chon muc tieu gan tam man hinh (Screen Center)")
+end
+ui.actAimMode.btn.MouseButton1Click:Connect(cycleAimMode)
+ui.actAimMode.hit.MouseButton1Click:Connect(cycleAimMode)
+local function setAimFovVal(val)
+    cfg.aimFovRadius = math.clamp(math.floor(tonumber(val) or 180), 40, 500)
+    updateAimFovRing(); syncUI(); saveAll()
+end
+ui.tgAimFov.hit.MouseButton1Click:Connect(function()
+    cfg.aimFovOn = not cfg.aimFovOn; updateAimFovRing(); syncUI(); saveAll()
+    note(cfg.aimFovOn and "Aim FOV: ON" or "Aim FOV: OFF", cfg.aimFovOn and ("Gioi han chon muc tieu trong vong " .. tostring(cfg.aimFovRadius) .. "px!") or "Da tat gioi han FOV.")
+end)
+ui.cFovDown.MouseButton1Click:Connect(function() setAimFovVal((tonumber(cfg.aimFovRadius) or 180) - 20) end)
+ui.cFovUp.MouseButton1Click:Connect(function() setAimFovVal((tonumber(cfg.aimFovRadius) or 180) + 20) end)
+ui.cFovVal.MouseButton1Click:Connect(function() setAimFovVal(180) end)
+ui.tgAimTeam.hit.MouseButton1Click:Connect(function()
+    cfg.aimTeamCheck = not cfg.aimTeamCheck; aim.lockedPlr = nil; syncUI(); saveAll()
+    note(cfg.aimTeamCheck and "Team Check: ON" or "Team Check: OFF", cfg.aimTeamCheck and "Bo qua nguoi choi cung Team!" or "Aim tat ca nguoi choi.")
+end)
+ui.tgAimWall.hit.MouseButton1Click:Connect(function()
+    cfg.aimWallCheck = not cfg.aimWallCheck; aim.lockedPlr = nil; syncUI(); saveAll()
+    note(cfg.aimWallCheck and "Wall Check: ON" or "Wall Check: OFF", cfg.aimWallCheck and "Chi aim muc tieu trong tam nhin (khong bi tuong chan)!" or "Aim xuyen tuong.")
+end)
+ui.tgAimLock.hit.MouseButton1Click:Connect(function()
+    cfg.aimTargetLock = not cfg.aimTargetLock; if not cfg.aimTargetLock then aim.lockedPlr = nil end; syncUI(); saveAll()
+    note(cfg.aimTargetLock and "Target Lock: ON" or "Target Lock: OFF", cfg.aimTargetLock and "Khoa chat muc tieu dang aim!" or "Da tat khoa muc tieu.")
+end)
 ui.tgSkillFly.hit.MouseButton1Click:Connect(function()
     cfg.skillAutoFly = not cfg.skillAutoFly
     if not cfg.skillAutoFly then skillFly.stop() end
@@ -10758,6 +11843,43 @@ ui.tgAutoClick.hit.MouseButton1Click:Connect(function()
         cfg.autoClickM1 and "Tu dong danh thuong khi cam Melee hoac Kiem!" or "Da tat Auto Click.")
     refresh()
 end)
+ui.tgWepSwitch.hit.MouseButton1Click:Connect(function()
+    cfg.weaponSwitchBar = not cfg.weaponSwitchBar
+    weaponSwitch.update(); syncUI(); saveAll()
+    note(cfg.weaponSwitchBar and "Weapon Switch: ON" or "Weapon Switch: OFF",
+        cfg.weaponSwitchBar and "Da bat thanh chuyen vu khi nhanh!" or "Da an thanh chuyen vu khi nhanh.")
+end)
+ui.tgSkillCD.hit.MouseButton1Click:Connect(function()
+    cfg.skillCooldownHud = not cfg.skillCooldownHud
+    skillCD.update(); syncUI(); saveAll()
+    note(cfg.skillCooldownHud and "Skill Cooldown: ON" or "Skill Cooldown: OFF",
+        cfg.skillCooldownHud and "Da bat bang hien thi hoi chieu Z/X/C/V/F!" or "Da tat bang hien thi hoi chieu.")
+end)
+local function setMacroDelay(val)
+    cfg.macroDelayMs = math.clamp(math.floor(tonumber(val) or 220), 80, 1000)
+    syncUI(); saveAll()
+    note("Toc Do Macro", "Delay giua cac chieu: " .. tostring(cfg.macroDelayMs) .. "ms")
+end
+ui.tgMacroSkill.hit.MouseButton1Click:Connect(function()
+    cfg.macroSkill = not cfg.macroSkill
+    if not cfg.macroSkill then skillMacro.status = "Tat" end
+    syncUI(); saveAll()
+    note(cfg.macroSkill and "Macro Xai Chieu: ON" or "Macro Xai Chieu: OFF",
+        cfg.macroSkill and "Tu dong doi Melee / Fruit / Kiem va spam chieu!" or "Da tat Macro Xai Chieu.")
+    refresh()
+end)
+local function doMacroOnce()
+    skillMacro.triggerOnce(function() syncUI(); refresh() end)
+end
+ui.actMacroOnce.btn.MouseButton1Click:Connect(doMacroOnce)
+ui.actMacroOnce.hit.MouseButton1Click:Connect(doMacroOnce)
+ui.tgMacroFruit.hit.MouseButton1Click:Connect(function() cfg.macroFruit = not cfg.macroFruit; syncUI(); saveAll() end)
+ui.tgMacroSword.hit.MouseButton1Click:Connect(function() cfg.macroSword = not cfg.macroSword; syncUI(); saveAll() end)
+ui.tgMacroMelee.hit.MouseButton1Click:Connect(function() cfg.macroMelee = not cfg.macroMelee; syncUI(); saveAll() end)
+ui.tgMacroF.hit.MouseButton1Click:Connect(function() cfg.macroUseF = not cfg.macroUseF; syncUI(); saveAll() end)
+ui.cMacDown.MouseButton1Click:Connect(function() setMacroDelay((tonumber(cfg.macroDelayMs) or 220) - 20) end)
+ui.cMacUp.MouseButton1Click:Connect(function() setMacroDelay((tonumber(cfg.macroDelayMs) or 220) + 20) end)
+ui.cMacDelay.MouseButton1Click:Connect(function() setMacroDelay(220) end)
 local function setNearHitRange(val)
     cfg.nearPlrRange = math.clamp(math.floor(tonumber(val) or 10), 2, 50)
     syncUI(); saveAll(); refresh()
@@ -10812,6 +11934,43 @@ local function setJumpVal(raw, fromBox)
     if cfg.highJump then movement.applyHighJump() end
     syncUI(); saveAll(); refresh()
 end
+ui.tgMoveCtrl.hit.MouseButton1Click:Connect(function()
+    cfg.moveCtrlOn = not cfg.moveCtrlOn; syncUI(); saveAll()
+    note(cfg.moveCtrlOn and "Movement Control: ON" or "Movement Control: OFF", cfg.moveCtrlOn and "Da bat dieu khien di chuyen muot!" or "Da tat Movement Control.")
+end)
+ui.tgJumpCtrl.hit.MouseButton1Click:Connect(function()
+    cfg.jumpCtrlOn = not cfg.jumpCtrlOn; syncUI(); saveAll()
+    note(cfg.jumpCtrlOn and "Jump Control: ON" or "Jump Control: OFF", cfg.jumpCtrlOn and "Da bat nhay vo han tren khong!" or "Da tat Jump Control.")
+end)
+ui.tgDashCtrl.hit.MouseButton1Click:Connect(function()
+    cfg.dashCtrlOn = not cfg.dashCtrlOn; syncUI(); saveAll()
+    note(cfg.dashCtrlOn and "Dash Control: ON" or "Dash Control: OFF", cfg.dashCtrlOn and "Bam Q hoac nut [Dash >] de luot nhanh!" or "Da tat Dash Control.")
+end)
+local function triggerDashBtn() moveCtrl.doDash() end
+ui.actDashNow.btn.MouseButton1Click:Connect(triggerDashBtn)
+ui.actDashNow.hit.MouseButton1Click:Connect(triggerDashBtn)
+local function setDashPwr(v)
+    cfg.dashPower = math.clamp(math.floor(tonumber(v) or 85), 40, 180)
+    syncUI(); saveAll()
+end
+ui.cDashDown.MouseButton1Click:Connect(function() setDashPwr((tonumber(cfg.dashPower) or 85) - 10) end)
+ui.cDashUp.MouseButton1Click:Connect(function() setDashPwr((tonumber(cfg.dashPower) or 85) + 10) end)
+ui.cDashVal.MouseButton1Click:Connect(function() setDashPwr(85) end)
+ui.tgMoveBoost.hit.MouseButton1Click:Connect(function()
+    cfg.moveSpeedBoost = not cfg.moveSpeedBoost; syncUI(); saveAll()
+    note(cfg.moveSpeedBoost and "Movement Speed: ON" or "Movement Speed: OFF", cfg.moveSpeedBoost and "Da bat tang toc di chuyen muot!" or "Da tat Movement Speed.")
+end)
+ui.tgDodgeAst.hit.MouseButton1Click:Connect(function()
+    cfg.dodgeAssistOn = not cfg.dodgeAssistOn; syncUI(); saveAll()
+    note(cfg.dodgeAssistOn and "Dodge Assistance: ON" or "Dodge Assistance: OFF", cfg.dodgeAssistOn and ("Tu dong luot ne khi dich lai gan trong " .. tostring(cfg.dodgeRange) .. "m!") or "Da tat Ho Tro Ne Don.")
+end)
+local function setDodgeRng(v)
+    cfg.dodgeRange = math.clamp(math.floor(tonumber(v) or 24), 15, 60)
+    syncUI(); saveAll()
+end
+ui.cDgDown.MouseButton1Click:Connect(function() setDodgeRng((tonumber(cfg.dodgeRange) or 24) - 3) end)
+ui.cDgUp.MouseButton1Click:Connect(function() setDodgeRng((tonumber(cfg.dodgeRange) or 24) + 3) end)
+ui.cDgVal.MouseButton1Click:Connect(function() setDodgeRng(24) end)
 ui.tgSpeedWalk.hit.MouseButton1Click:Connect(function()
     cfg.speedWalk = not cfg.speedWalk
     movement.applyWalkSpeed()
@@ -10882,8 +12041,29 @@ ui.tgLogo.hit.MouseButton1Click:Connect(function()
 end)
 ui.tgEsp.hit.MouseButton1Click:Connect(function()
     cfg.espOn = not cfg.espOn; syncUI(); saveAll()
-    if cfg.espOn then updateAllESP(); note("ESP: ON", "Hien nguoi choi toan map!") else clearAllESP(); note("ESP: OFF", "Da tat ESP.") end; refresh()
+    if cfg.espOn or cfg.espBox or cfg.espHp then updateAllESP() else clearAllESP() end
+    note(cfg.espOn and "ESP: ON" or "ESP: OFF", cfg.espOn and "Hien nguoi choi toan map!" or "Da tat ESP chu.")
+    refresh()
 end)
+ui.tgEspBox.hit.MouseButton1Click:Connect(function()
+    cfg.espBox = not cfg.espBox; syncUI(); saveAll()
+    if cfg.espOn or cfg.espBox or cfg.espHp then updateAllESP() else clearAllESP() end
+    note(cfg.espBox and "Khoi Vuong Player: ON" or "Khoi Vuong Player: OFF", cfg.espBox and "Da bat khoi vuong 3D bao quanh nguoi choi!" or "Da tat khoi vuong Player.")
+    refresh()
+end)
+ui.tgEspHp.hit.MouseButton1Click:Connect(function()
+    cfg.espHp = not cfg.espHp; syncUI(); saveAll()
+    if cfg.espOn or cfg.espBox or cfg.espHp then updateAllESP() else clearAllESP() end
+    note(cfg.espHp and "ESP Mau Player: ON" or "ESP Mau Player: OFF", cfg.espHp and "Da bat thanh mau (HP Bar) nguoi choi!" or "Da tat ESP Mau Player.")
+    refresh()
+end)
+local function toggleLanguage()
+    cfg.lang = (cfg.lang == "vi") and "en" or "vi"
+    applyLanguage(); syncUI(); saveAll()
+    note("Language / Ngon Ngu", cfg.lang == "en" and "Switched to English!" or "Da chuyen sang Tieng Viet!")
+end
+ui.actLang.btn.MouseButton1Click:Connect(toggleLanguage)
+ui.actLang.hit.MouseButton1Click:Connect(toggleLanguage)
 ui.tgLag.hit.MouseButton1Click:Connect(function()
     cfg.fixLag = not cfg.fixLag; syncUI(); saveAll()
     if cfg.fixLag then applyStrongFixLag(false) else stopFixLag(); note("Fix Lag: OFF", "Da tat fix lag.") end
@@ -11288,11 +12468,11 @@ ui.pClose.MouseButton1Click:Connect(function()
     if cfg.ord ~= "" or cfg.dis ~= "" or cfg.tgBeli > 0 or cfg.tgF > 0 or cfg.mCDK or cfg.mV4 or cfg.espOn or farm.isLoopActive() or cfg.autoChest or cfg.aimBody or cfg.speedWalk or cfg.highJump or cfg.autoV4 or cfg.autoV3Follow or cfg.autoBuyV4 or trial.isAnyActive() or flyPlr.active or fruit.busy or melee.busy then
         pop.Visible = false; bar.Visible = true; refresh()
     else
-        cfg.closed = true; farm.stopAllFarmModes(); cfg.autoChest = false; chest.setPhysics(false); cfg.autoRaid = false; raid.setPhysics(false); cfg.aimBody = false; setAimBodyLoop(false); cfg.skillAutoFly = false; skillFly.cleanup(); freeFly.cleanup(); autoPvp.cleanup(); autoClick.cleanup(); nearHit.cleanup(); autoHaki.cleanup(); upRace.cleanup(); tushita.cleanup(); yama.cleanup(); cdk.cleanup(); cyborg.cleanup(); seabeast.cleanup(); boat.cleanup(); tyrant.cleanup(); terrorshark.cleanup(); farm39q.cleanup(); srv.cleanupFullMoon(); cfg.speedWalk = false; cfg.highJump = false; movement.cleanup(); stopFlyToPlayer(true); trial.stopAllModes(); setTrialPhysics(false); fruit.busy = false; fruit.cancel = true; fruit.clearPhysics(); melee.busy = false; melee.cancel = true; melee.clearPhysics(); saveAll(); gui:Destroy()
+        cfg.closed = true; farm.stopAllFarmModes(); cfg.autoChest = false; chest.setPhysics(false); cfg.autoRaid = false; cfg.autoBuyRaidChip = false; raid.setPhysics(false); cfg.aimBody = false; setAimBodyLoop(false); cfg.skillAutoFly = false; skillFly.cleanup(); freeFly.cleanup(); autoPvp.cleanup(); autoClick.cleanup(); skillMacro.cleanup(); weaponSwitch.cleanup(); skillCD.cleanup(); nearHit.cleanup(); autoHaki.cleanup(); upRace.cleanup(); tushita.cleanup(); yama.cleanup(); cdk.cleanup(); cyborg.cleanup(); seabeast.cleanup(); boat.cleanup(); tyrant.cleanup(); terrorshark.cleanup(); farm39q.cleanup(); srv.cleanupFullMoon(); cfg.speedWalk = false; cfg.highJump = false; movement.cleanup(); moveCtrl.cleanup(); stopFlyToPlayer(true); trial.stopAllModes(); setTrialPhysics(false); fruit.busy = false; fruit.cancel = true; fruit.clearPhysics(); melee.busy = false; melee.cancel = true; melee.clearPhysics(); saveAll(); gui:Destroy()
     end
 end)
 ui.xBtn.MouseButton1Click:Connect(function()
-    cfg.closed = true; farm.stopAllFarmModes(); cfg.aimBody = false; setAimBodyLoop(false); cfg.skillAutoFly = false; skillFly.cleanup(); freeFly.cleanup(); autoPvp.cleanup(); autoClick.cleanup(); nearHit.cleanup(); autoHaki.cleanup(); upRace.cleanup(); tushita.cleanup(); yama.cleanup(); cdk.cleanup(); cyborg.cleanup(); seabeast.cleanup(); boat.cleanup(); tyrant.cleanup(); terrorshark.cleanup(); farm39q.cleanup(); srv.cleanupFullMoon(); cfg.speedWalk = false; cfg.highJump = false; movement.cleanup(); stopFlyToPlayer(true); trial.stopAllModes(); setTrialPhysics(false); fruit.busy = false; fruit.cancel = true; fruit.clearPhysics(); melee.busy = false; melee.cancel = true; melee.clearPhysics(); cfg.autoChest = false; chest.setPhysics(false); cfg.autoRaid = false; raid.setPhysics(false)
+    cfg.closed = true; farm.stopAllFarmModes(); cfg.aimBody = false; setAimBodyLoop(false); cfg.skillAutoFly = false; skillFly.cleanup(); freeFly.cleanup(); autoPvp.cleanup(); autoClick.cleanup(); skillMacro.cleanup(); weaponSwitch.cleanup(); skillCD.cleanup(); nearHit.cleanup(); autoHaki.cleanup(); upRace.cleanup(); tushita.cleanup(); yama.cleanup(); cdk.cleanup(); cyborg.cleanup(); seabeast.cleanup(); boat.cleanup(); tyrant.cleanup(); terrorshark.cleanup(); farm39q.cleanup(); srv.cleanupFullMoon(); cfg.speedWalk = false; cfg.highJump = false; movement.cleanup(); moveCtrl.cleanup(); stopFlyToPlayer(true); trial.stopAllModes(); setTrialPhysics(false); fruit.busy = false; fruit.cancel = true; fruit.clearPhysics(); melee.busy = false; melee.cancel = true; melee.clearPhysics(); cfg.autoChest = false; chest.setPhysics(false); cfg.autoRaid = false; raid.setPhysics(false)
     if not cfg.render3D then pcall(function() RunService:Set3dRenderingEnabled(true) end) end
     saveAll(); gui:Destroy()
 end)
@@ -11301,13 +12481,17 @@ end)
 local hasSaved = (cfg.ord ~= "" or cfg.dis ~= "" or cfg.tgBeli > 0 or cfg.tgF > 0 or cfg.mCDK or cfg.mV4 or farm.isLoopActive() or cfg.autoChest or cfg.aimBody or cfg.speedWalk or cfg.highJump or cfg.autoV4)
 if isHop and hasSaved then pop.Visible = false; bar.Visible = true else pop.Visible = true; bar.Visible = false end
 if cfg.autoTeam == "Pirates" or cfg.autoTeam == "Marines" then srv.applyTeam(cfg.autoTeam, false) end
-melee.armAutoExec(false); setActiveTab(1); applyGlassTheme(); syncUI(); ui.rebuildMeleeList(); rebuildPlayerList(); ui.rebuildV3PlayerList(); if cfg.autoV3Follow then v3Sync.rebind() end; refresh(); triggerScan()
-if cfg.fixLag then applyStrongFixLag(true) end; if cfg.espOn then updateAllESP() end; if cfg.aimBody then setAimBodyLoop(true) end
+melee.armAutoExec(false); setActiveTab(2); applyGlassTheme(); applyLanguage(); syncUI(); ui.rebuildMeleeList(); rebuildPlayerList(); ui.rebuildV3PlayerList(); if cfg.autoV3Follow then v3Sync.rebind() end; refresh(); triggerScan()
+if cfg.fixLag then applyStrongFixLag(true) end; if cfg.espOn or cfg.espBox or cfg.espHp then updateAllESP() end; if cfg.aimBody then setAimBodyLoop(true) end
 movement.bindRespawn()
+moveCtrl.init()
 skillFly.init()
 freeFly.init()
 autoPvp.init()
 autoClick.init()
+skillMacro.init()
+weaponSwitch.init()
+skillCD.init()
 nearHit.init()
 autoHaki.init()
 upRace.init()
@@ -11363,7 +12547,7 @@ task.spawn(function()
     end
 end)
 task.spawn(function() while gui and gui.Parent do if trial.isAnyActive() then pcall(trialTick); task.wait(0.08) else setTrialPhysics(false); task.wait(0.35) end end end)
-task.spawn(function() while gui and gui.Parent do if cfg.autoRaid then pcall(raid.tick); task.wait(0.06) else raid.setPhysics(false); task.wait(0.30) end end end)
+task.spawn(function() while gui and gui.Parent do if cfg.autoRaid then pcall(raid.tick); task.wait(0.06) else raid.setPhysics(false); if cfg.autoBuyRaidChip and raid.getCurrentIsland() == 0 and (not raid.hasChip()) then pcall(raid.buyChip, false, syncUI) end; task.wait(0.35) end end end)
 task.spawn(function() while gui and gui.Parent do if cfg.autoV4 then pcall(autoV4Tick); if pop.Visible and cfg.activeTab == 7 then syncUI() end; task.wait(0.45) else task.wait(0.75) end end end)
 task.spawn(function() while gui and gui.Parent do if cfg.autoV3Follow then pcall(v3Sync.tick); task.wait(0.6) else task.wait(1.0) end end end)
 task.spawn(function()
@@ -11405,7 +12589,7 @@ task.spawn(function()
         task.wait(5)
     end
 end)
-task.spawn(function() while gui and gui.Parent do if cfg.espOn then updateAllESP() end; task.wait(0.35) end end)
+task.spawn(function() while gui and gui.Parent do if cfg.espOn or cfg.espBox or cfg.espHp then updateAllESP() end; task.wait(0.35) end end)
 task.spawn(function() while gui and gui.Parent do refresh(); task.wait(0.5) end end)
 end)
 
