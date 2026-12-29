@@ -7060,7 +7060,7 @@ function weaponSwitch.ensureBar()
     f.Visible = cfg.weaponSwitchBar
     f.Parent = gui
     cr(f, 9)
-    st(f, Color3.fromRGB(56, 152, 255), 1.2, 0.30)
+    st(f, Color3.fromRGB(34, 197, 94), 1.2, 0.25)
     mkDrag(f, f)
 
     local lay = Instance.new("UIListLayout")
@@ -7162,7 +7162,7 @@ function skillCD.ensureHud()
     f.Visible = cfg.skillCooldownHud
     f.Parent = gui
     cr(f, 9)
-    st(f, Color3.fromRGB(56, 152, 255), 1.2, 0.30)
+    st(f, Color3.fromRGB(34, 197, 94), 1.2, 0.25)
     mkDrag(f, f)
 
     local tl = Instance.new("TextLabel")
@@ -14242,7 +14242,7 @@ pcall(function() local cg = game:GetService("CoreGui"); if cg and cg:FindFirstCh
 pcall(function() local pg = LP:FindFirstChild("PlayerGui"); if pg and pg:FindFirstChild(GUI_NAME) then pg[GUI_NAME]:Destroy() end end)
 
 gui = Instance.new("ScreenGui")
-gui.Name = GUI_NAME; gui.ResetOnSpawn = false; gui.IgnoreGuiInset = true; gui.DisplayOrder = 999999
+gui.Name = GUI_NAME; gui.ResetOnSpawn = false; gui.IgnoreGuiInset = true; gui.DisplayOrder = 999999; gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 do
     local attached = false
     if type(gethui) == "function" then local okH, h = pcall(gethui); if okH and h then attached = pcall(function() gui.Parent = h end) end end
@@ -14254,7 +14254,7 @@ local ui = { inputs = {}, cards = {}, pages = {}, tabBtns = {}, toggles = {}, se
 cr = function(o, r) local c = Instance.new("UICorner"); c.CornerRadius = UDim.new(0, r); c.Parent = o; return c end
 st = function(o, col, th, tr) local s = Instance.new("UIStroke"); s.Color = col; s.Thickness = th or 1; s.Transparency = tr or 0.45; s.Parent = o; return s end
 function ui.addGrad(o, c1, c2, rot) local g = Instance.new("UIGradient"); g.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, c1), ColorSequenceKeypoint.new(1, c2) }); g.Rotation = rot or 90; g.Parent = o; return g end
-function ui.addSheen(pFrame) local l = Instance.new("Frame"); l.Size = UDim2.new(1, -20, 0, 2); l.Position = UDim2.new(0, 10, 0, 0); l.BackgroundColor3 = Color3.fromRGB(56, 155, 255); l.BackgroundTransparency = 0.22; l.BorderSizePixel = 0; l.Parent = pFrame; cr(l, 2) end
+function ui.addSheen(pFrame) local l = Instance.new("Frame"); l.Size = UDim2.new(1, -20, 0, 2); l.Position = UDim2.new(0, 10, 0, 0); l.BackgroundColor3 = Color3.fromRGB(34, 197, 94); l.BackgroundTransparency = 0.22; l.BorderSizePixel = 0; l.Parent = pFrame; cr(l, 2) end
 mkDrag = function(h, tgt)
     local drag, ds, sp = false, nil, nil
     h.InputBegan:Connect(function(i)
@@ -14369,18 +14369,18 @@ esp.plrLeaveConn = Players.PlayerRemoving:Connect(function(plr) if plr then esp.
 
 ui.avUrl = "rbxthumb://type=AvatarHeadShot&id=" .. tostring(LP.UserId) .. "&w=150&h=150"
 
--- ================= 1. CUA SO CHINH CHILL STORE - RAW UI (NOUSIGI GOLD/DARK EDITION) =================
+-- ================= 1. CUA SO CHINH CHILL STORE - RAW UI (EMERALD GREEN / DARK EDITION) =================
 ui.raw = {}
 ui.pageCurrentSection = {}
 ui.allSections = {}
 ui.pmt = {
-    Accent = Color3.fromRGB(255, 206, 27),
-    Glass  = Color3.fromRGB(18, 18, 22),
-    White  = Color3.fromRGB(235, 235, 230),
-    Text   = Color3.fromRGB(235, 235, 230),
-    Sub    = Color3.fromRGB(185, 185, 185),
-    Dim    = Color3.fromRGB(38, 38, 46),
-    Green  = Color3.fromRGB(87, 242, 135),
+    Accent = Color3.fromRGB(34, 197, 94),
+    Glass  = Color3.fromRGB(14, 20, 17),
+    White  = Color3.fromRGB(236, 250, 242),
+    Text   = Color3.fromRGB(236, 250, 242),
+    Sub    = Color3.fromRGB(162, 198, 176),
+    Dim    = Color3.fromRGB(28, 41, 34),
+    Green  = Color3.fromRGB(74, 222, 128),
     Red    = Color3.fromRGB(255, 92, 92),
     Font     = Enum.Font.GothamMedium,
     FontBold = Enum.Font.GothamBold,
@@ -14398,40 +14398,40 @@ ui.pmt = {
 do
     local DisableAnimation = LP:FindFirstChild("PlayerGui") and LP.PlayerGui:FindFirstChild("TouchGui") ~= nil
     local T1UIColor = {
-        ["Border Color"] = Color3.fromRGB(255, 206, 27),
-        ["Click Effect Color"] = Color3.fromRGB(230, 230, 230),
-        ["Setting Icon Color"] = Color3.fromRGB(230, 230, 230),
+        ["Border Color"] = Color3.fromRGB(34, 197, 94),
+        ["Click Effect Color"] = Color3.fromRGB(220, 252, 231),
+        ["Setting Icon Color"] = Color3.fromRGB(220, 252, 231),
         ["Logo Image"] = "rbxassetid://137672958847663",
-        ["Search Icon Color"] = Color3.fromRGB(240, 240, 230),
-        ["Search Icon Highlight Color"] = Color3.fromRGB(255, 206, 27),
-        ["GUI Text Color"] = Color3.fromRGB(235, 235, 230),
-        ["Text Color"] = Color3.fromRGB(235, 235, 230),
-        ["Placeholder Text Color"] = Color3.fromRGB(170, 170, 160),
-        ["Title Text Color"] = Color3.fromRGB(255, 206, 27),
-        ["Background Main Color"] = Color3.fromRGB(18, 18, 22),
-        ["Background 1 Color"] = Color3.fromRGB(28, 28, 34),
-        ["Background 1 Transparency"] = 0.1,
-        ["Background 2 Color"] = Color3.fromRGB(38, 38, 46),
-        ["Background 3 Color"] = Color3.fromRGB(48, 48, 56),
-        ["Background Image"] = "",
-        ["Page Selected Color"] = Color3.fromRGB(255, 206, 27),
-        ["Section Text Color"] = Color3.fromRGB(220, 220, 210),
-        ["Section Underline Color"] = Color3.fromRGB(255, 206, 27),
-        ["Toggle Border Color"] = Color3.fromRGB(255, 206, 27),
-        ["Toggle Checked Color"] = Color3.fromRGB(230, 230, 230),
-        ["Toggle Desc Color"] = Color3.fromRGB(185, 185, 185),
-        ["Button Color"] = Color3.fromRGB(255, 206, 27),
-        ["Label Color"] = Color3.fromRGB(38, 38, 42),
-        ["Dropdown Icon Color"] = Color3.fromRGB(230, 230, 230),
-        ["Dropdown Selected Color"] = Color3.fromRGB(255, 206, 27),
-        ["Dropdown Selected Check Color"] = Color3.fromRGB(219, 177, 23),
-        ["Textbox Highlight Color"] = Color3.fromRGB(255, 206, 27),
-        ["Box Highlight Color"] = Color3.fromRGB(255, 206, 27),
-        ["Slider Line Color"] = Color3.fromRGB(255, 206, 27),
-        ["Slider Highlight Color"] = Color3.fromRGB(194, 156, 20),
-        ["Tween Animation 1 Speed"] = DisableAnimation and 0 or 0.25,
-        ["Tween Animation 2 Speed"] = DisableAnimation and 0 or 0.5,
-        ["Tween Animation 3 Speed"] = DisableAnimation and 0 or 0.1,
+        ["Search Icon Color"] = Color3.fromRGB(210, 245, 224),
+        ["Search Icon Highlight Color"] = Color3.fromRGB(74, 222, 128),
+        ["GUI Text Color"] = Color3.fromRGB(236, 250, 242),
+        ["Text Color"] = Color3.fromRGB(236, 250, 242),
+        ["Placeholder Text Color"] = Color3.fromRGB(140, 176, 155),
+        ["Title Text Color"] = Color3.fromRGB(74, 222, 128),
+        ["Background Main Color"] = Color3.fromRGB(14, 20, 17),
+        ["Background 1 Color"] = Color3.fromRGB(20, 29, 24),
+        ["Background 1 Transparency"] = 0.06,
+        ["Background 2 Color"] = Color3.fromRGB(28, 41, 34),
+        ["Background 3 Color"] = Color3.fromRGB(24, 36, 30),
+        ["Stroke Color"] = Color3.fromRGB(46, 108, 72),
+        ["Page Selected Color"] = Color3.fromRGB(74, 222, 128),
+        ["Section Text Color"] = Color3.fromRGB(215, 248, 228),
+        ["Section Underline Color"] = Color3.fromRGB(34, 197, 94),
+        ["Toggle Border Color"] = Color3.fromRGB(34, 197, 94),
+        ["Toggle Checked Color"] = Color3.fromRGB(74, 222, 128),
+        ["Toggle Desc Color"] = Color3.fromRGB(162, 198, 176),
+        ["Button Color"] = Color3.fromRGB(34, 197, 94),
+        ["Label Color"] = Color3.fromRGB(28, 41, 34),
+        ["Dropdown Icon Color"] = Color3.fromRGB(220, 252, 231),
+        ["Dropdown Selected Color"] = Color3.fromRGB(34, 197, 94),
+        ["Dropdown Selected Check Color"] = Color3.fromRGB(22, 163, 74),
+        ["Textbox Highlight Color"] = Color3.fromRGB(74, 222, 128),
+        ["Box Highlight Color"] = Color3.fromRGB(34, 197, 94),
+        ["Slider Line Color"] = Color3.fromRGB(34, 197, 94),
+        ["Slider Highlight Color"] = Color3.fromRGB(74, 222, 128),
+        ["Tween Animation 1 Speed"] = DisableAnimation and 0 or 0.20,
+        ["Tween Animation 2 Speed"] = DisableAnimation and 0 or 0.35,
+        ["Tween Animation 3 Speed"] = DisableAnimation and 0 or 0.10,
         ["Text Stroke Transparency"] = 0.5
     }
     env.UIColor = T1UIColor
@@ -14448,7 +14448,7 @@ do
     end
 
     function ui.pmt.glassStroke(parent, tr, th)
-        return st(parent, Color3.fromRGB(90, 90, 70), th or 1, tr or 0.25)
+        return st(parent, T1UIColor["Stroke Color"], th or 1, tr or 0.20)
     end
 
     function ui.pmt.glassSheen(parent, rad, tr)
@@ -14456,7 +14456,7 @@ do
         l.Size = UDim2.new(1, -16, 0, 1)
         l.Position = UDim2.new(0, 8, 0, 1)
         l.BackgroundColor3 = T1UIColor["Border Color"]
-        l.BackgroundTransparency = tr or 0.55
+        l.BackgroundTransparency = tr or 0.45
         l.BorderSizePixel = 0
         l.ZIndex = 12
         l.Parent = parent
@@ -14464,13 +14464,13 @@ do
         return l
     end
 
-    -- === HE THONG THONG BAO RAW UI (GOC PHAI DUOI) ===
+    -- === HE THONG THONG BAO RAW UI (XANH LA CAY - GOC PHAI DUOI) ===
     local NotiContainer = Instance.new("Frame")
     NotiContainer.Name = "NotiContainer"
     NotiContainer.AnchorPoint = Vector2.new(1, 1)
     NotiContainer.BackgroundTransparency = 1
     NotiContainer.Position = UDim2.new(1, -8, 1, -8)
-    NotiContainer.Size = UDim2.new(0, 340, 1, -16)
+    NotiContainer.Size = UDim2.new(0, 330, 1, -16)
     NotiContainer.ZIndex = 90
     NotiContainer.Parent = gui
 
@@ -14492,7 +14492,6 @@ do
         NotiFrame.ClipsDescendants = true
         NotiFrame.Size = UDim2.new(1, 0, 0, 0)
         NotiFrame.AutomaticSize = Enum.AutomaticSize.Y
-        NotiFrame.ZIndex = 91
         NotiFrame.Parent = NotiContainer
 
         local Noticontainer = Instance.new("Frame")
@@ -14501,14 +14500,13 @@ do
         Noticontainer.Size = UDim2.new(1, 0, 0, 0)
         Noticontainer.AutomaticSize = Enum.AutomaticSize.Y
         Noticontainer.BackgroundColor3 = T1UIColor["Background 3 Color"]
-        Noticontainer.ZIndex = 92
         Noticontainer.Parent = NotiFrame
-        cr(Noticontainer, 4)
-        st(Noticontainer, Color3.fromRGB(90, 90, 70), 1, 0.2)
+        cr(Noticontainer, 5)
+        st(Noticontainer, T1UIColor["Border Color"], 1, 0.30)
 
         local pad = Instance.new("UIPadding")
-        pad.PaddingTop = UDim.new(0, 5); pad.PaddingBottom = UDim.new(0, 7)
-        pad.PaddingLeft = UDim.new(0, 6); pad.PaddingRight = UDim.new(0, 6)
+        pad.PaddingTop = UDim.new(0, 6); pad.PaddingBottom = UDim.new(0, 7)
+        pad.PaddingLeft = UDim.new(0, 8); pad.PaddingRight = UDim.new(0, 8)
         pad.Parent = Noticontainer
 
         local vLay = Instance.new("UIListLayout")
@@ -14518,23 +14516,21 @@ do
 
         local Topnoti = Instance.new("Frame")
         Topnoti.BackgroundTransparency = 1
-        Topnoti.Size = UDim2.new(1, 0, 0, 24)
-        Topnoti.ZIndex = 93
+        Topnoti.Size = UDim2.new(1, 0, 0, 22)
         Topnoti.Parent = Noticontainer
 
         local Ruafimg = Instance.new("ImageLabel")
         Ruafimg.BackgroundTransparency = 1
-        Ruafimg.Position = UDim2.new(0, 2, 0, 0)
-        Ruafimg.Size = UDim2.new(0, 24, 0, 24)
+        Ruafimg.Position = UDim2.new(0, 0, 0, 0)
+        Ruafimg.Size = UDim2.new(0, 22, 0, 22)
         Ruafimg.Image = T1UIColor["Logo Image"]
-        Ruafimg.ZIndex = 94
         Ruafimg.Parent = Topnoti
-        cr(Ruafimg, 12)
+        cr(Ruafimg, 11)
 
         local TextLabelNoti = Instance.new("TextLabel")
         TextLabelNoti.BackgroundTransparency = 1
-        TextLabelNoti.Position = UDim2.new(0, 32, 0, 0)
-        TextLabelNoti.Size = UDim2.new(1, -56, 1, 0)
+        TextLabelNoti.Position = UDim2.new(0, 28, 0, 0)
+        TextLabelNoti.Size = UDim2.new(1, -52, 1, 0)
         TextLabelNoti.Font = Enum.Font.GothamBold
         TextLabelNoti.TextSize = 13
         TextLabelNoti.TextXAlignment = Enum.TextXAlignment.Left
@@ -14542,16 +14538,14 @@ do
         TextLabelNoti.RichText = true
         TextLabelNoti.TextColor3 = T1UIColor["GUI Text Color"]
         TextLabelNoti.Text = '<font color="rgb(' .. rgbStr(T1UIColor["Title Text Color"]) .. ')">CHILL STORE</font> ' .. nTitle
-        TextLabelNoti.ZIndex = 94
         TextLabelNoti.Parent = Topnoti
 
         local CloseBtn = Instance.new("TextButton")
         CloseBtn.AnchorPoint = Vector2.new(1, 0.5)
-        CloseBtn.Position = UDim2.new(1, -2, 0.5, 0)
+        CloseBtn.Position = UDim2.new(1, 0, 0.5, 0)
         CloseBtn.Size = UDim2.new(0, 20, 0, 20)
         CloseBtn.BackgroundTransparency = 1
         CloseBtn.Text = ""
-        CloseBtn.ZIndex = 95
         CloseBtn.Parent = Topnoti
 
         local CloseImg = Instance.new("ImageLabel")
@@ -14561,22 +14555,20 @@ do
         CloseImg.ImageRectOffset = Vector2.new(284, 4)
         CloseImg.ImageRectSize = Vector2.new(24, 24)
         CloseImg.ImageColor3 = T1UIColor["Search Icon Color"]
-        CloseImg.ZIndex = 95
         CloseImg.Parent = CloseBtn
 
         if nDesc ~= "" then
             local DescLbl = Instance.new("TextLabel")
             DescLbl.BackgroundTransparency = 1
-            DescLbl.Size = UDim2.new(1, -6, 0, 0)
+            DescLbl.Size = UDim2.new(1, 0, 0, 0)
             DescLbl.AutomaticSize = Enum.AutomaticSize.Y
-            DescLbl.Font = Enum.Font.GothamBold
+            DescLbl.Font = Enum.Font.GothamMedium
             DescLbl.Text = nDesc
             DescLbl.TextSize = 12
             DescLbl.TextWrapped = true
             DescLbl.TextXAlignment = Enum.TextXAlignment.Left
             DescLbl.RichText = true
             DescLbl.TextColor3 = T1UIColor["Text Color"]
-            DescLbl.ZIndex = 94
             DescLbl.Parent = Noticontainer
         end
 
@@ -14587,7 +14579,7 @@ do
             TweenService:Create(Noticontainer, TweenInfo.new(T1UIColor["Tween Animation 1 Speed"]), {
                 Position = UDim2.new(1, 12, 0, 0)
             }):Play()
-            task.delay(0.26, function()
+            task.delay(0.24, function()
                 if NotiFrame and NotiFrame.Parent then NotiFrame:Destroy() end
             end)
         end
@@ -14611,7 +14603,7 @@ do
     end
     env._csGlassNotify = ui.pmt.notify
 
-    -- === CUA SO CHINH RAW UI (629 x 359) ===
+    -- === CUA SO CHINH RAW UI - XANH LA CAY (629 x 359) ===
     local mainWin = Instance.new("Frame")
     mainWin.Name = "Main"
     mainWin.BackgroundTransparency = 1
@@ -14633,72 +14625,69 @@ do
     Shadow.BackgroundTransparency = 1
     Shadow.Position = UDim2.new(0.5, 0, 0.5, 0)
     Shadow.Size = UDim2.new(1, 40, 1, 40)
-    Shadow.ZIndex = 9
+    Shadow.ZIndex = 0
     Shadow.Image = "rbxassetid://5028857084"
-    Shadow.ImageTransparency = 0.35
+    Shadow.ImageColor3 = Color3.fromRGB(10, 40, 22)
+    Shadow.ImageTransparency = 0.25
     Shadow.ScaleType = Enum.ScaleType.Slice
     Shadow.SliceCenter = Rect.new(24, 24, 276, 276)
     Shadow.Parent = mainWin
 
-    local MainContainer = Instance.new("ImageLabel")
+    local MainContainer = Instance.new("Frame")
     MainContainer.Name = "MainContainer"
     MainContainer.BackgroundColor3 = T1UIColor["Background Main Color"]
-    MainContainer.BackgroundTransparency = 0
+    MainContainer.BackgroundTransparency = 0.04
+    MainContainer.BorderSizePixel = 0
     MainContainer.Size = UDim2.new(1, 0, 1, 0)
-    MainContainer.Image = ""
-    MainContainer.ZIndex = 10
+    MainContainer.ZIndex = 2
     MainContainer.Parent = mainWin
-    cr(MainContainer, 5)
-    st(MainContainer, Color3.fromRGB(90, 90, 70), 1, 0)
+    cr(MainContainer, 6)
+    st(MainContainer, T1UIColor["Border Color"], 1.3, 0.25)
     ui.pmt.island = MainContainer
 
     local mainGrad = Instance.new("UIGradient")
     mainGrad.Color = ColorSequence.new({
-        ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 255, 255)),
-        ColorSequenceKeypoint.new(1, Color3.fromRGB(200, 200, 200))
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(22, 34, 27)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(12, 18, 15))
     })
     mainGrad.Rotation = 90
-    mainGrad.Transparency = NumberSequence.new({
-        NumberSequenceKeypoint.new(0, 0.92),
-        NumberSequenceKeypoint.new(1, 0.92)
-    })
     mainGrad.Parent = MainContainer
 
-    -- TopMain Header
+    -- TopMain Header (Chi keo tha o thanh tieu de TopMain de khong nuot click/cuon ben duoi!)
     local TopMain = Instance.new("Frame")
     TopMain.Name = "TopMain"
-    TopMain.BackgroundTransparency = 1
-    TopMain.Size = UDim2.new(1, 0, 0, 28)
-    TopMain.ZIndex = 12
+    TopMain.BackgroundColor3 = Color3.fromRGB(18, 28, 22)
+    TopMain.BackgroundTransparency = 0.25
+    TopMain.BorderSizePixel = 0
+    TopMain.Size = UDim2.new(1, 0, 0, 29)
+    TopMain.ZIndex = 3
     TopMain.Parent = MainContainer
+    cr(TopMain, 6)
     ui.pHead = TopMain
     mkDrag(TopMain, mainWin)
-    mkDrag(MainContainer, mainWin)
 
     local TopStroke = Instance.new("Frame")
     TopStroke.Name = "TopStroke"
-    TopStroke.BackgroundColor3 = Color3.fromRGB(90, 90, 70)
-    TopStroke.BackgroundTransparency = 0.6
+    TopStroke.BackgroundColor3 = T1UIColor["Border Color"]
+    TopStroke.BackgroundTransparency = 0.45
     TopStroke.BorderSizePixel = 0
     TopStroke.Position = UDim2.new(0, 0, 1, -1)
     TopStroke.Size = UDim2.new(1, 0, 0, 1)
-    TopStroke.ZIndex = 12
     TopStroke.Parent = TopMain
 
     local TopLogo = Instance.new("ImageLabel")
     TopLogo.Name = "Ruafimg"
     TopLogo.BackgroundTransparency = 1
-    TopLogo.Position = UDim2.new(0, 5, 0, 2)
+    TopLogo.Position = UDim2.new(0, 6, 0, 2)
     TopLogo.Size = UDim2.new(0, 24, 0, 24)
     TopLogo.Image = T1UIColor["Logo Image"]
-    TopLogo.ZIndex = 13
     TopLogo.Parent = TopMain
 
     ui.pTitle = Instance.new("TextLabel")
     ui.pTitle.Name = "TextLabelMain"
     ui.pTitle.BackgroundTransparency = 1
-    ui.pTitle.Position = UDim2.new(0, 34, 0, 0)
-    ui.pTitle.Size = UDim2.new(0, 210, 1, 0)
+    ui.pTitle.Position = UDim2.new(0, 35, 0, 0)
+    ui.pTitle.Size = UDim2.new(0, 215, 1, 0)
     ui.pTitle.Font = Enum.Font.GothamBold
     ui.pTitle.RichText = true
     ui.pTitle.TextSize = 14
@@ -14706,20 +14695,18 @@ do
     ui.pTitle.TextTruncate = Enum.TextTruncate.AtEnd
     ui.pTitle.TextColor3 = T1UIColor["GUI Text Color"]
     ui.pTitle.Text = '<font color="rgb(' .. rgbStr(T1UIColor["Title Text Color"]) .. ')">CHILL STORE</font>'
-    ui.pTitle.ZIndex = 13
     ui.pTitle.Parent = TopMain
 
     ui.pSub = Instance.new("TextLabel")
     ui.pSub.BackgroundTransparency = 1
-    ui.pSub.Position = UDim2.new(0, 246, 0, 0)
-    ui.pSub.Size = UDim2.new(1, -408, 1, 0)
+    ui.pSub.Position = UDim2.new(0, 252, 0, 0)
+    ui.pSub.Size = UDim2.new(1, -412, 1, 0)
     ui.pSub.Font = Enum.Font.GothamMedium
     ui.pSub.TextSize = 11
     ui.pSub.TextXAlignment = Enum.TextXAlignment.Left
     ui.pSub.TextTruncate = Enum.TextTruncate.AtEnd
     ui.pSub.TextColor3 = T1UIColor["Toggle Desc Color"]
     ui.pSub.Text = tostring(LP.Name)
-    ui.pSub.ZIndex = 13
     ui.pSub.Parent = TopMain
 
     -- Nut tuong thich an
@@ -14738,7 +14725,6 @@ do
     ui.pFpsMini.TextColor3 = ui.pmt.Green
     ui.pFpsMini.Font = Enum.Font.GothamBold
     ui.pFpsMini.TextSize = 10
-    ui.pFpsMini.ZIndex = 14
     ui.pFpsMini.Parent = TopMain
     cr(ui.pFpsMini, 4)
 
@@ -14752,7 +14738,6 @@ do
         b.Text = txt
         b.TextSize = 11
         b.TextColor3 = txtCol or T1UIColor["GUI Text Color"]
-        b.ZIndex = 14
         b.Parent = TopMain
         cr(b, 4)
         return b
@@ -14766,9 +14751,9 @@ do
     Concacontainer.Name = "Concacontainer"
     Concacontainer.BackgroundTransparency = 1
     Concacontainer.ClipsDescendants = true
-    Concacontainer.Position = UDim2.new(0, 0, 0, 31)
-    Concacontainer.Size = UDim2.new(1, 0, 1, -33)
-    Concacontainer.ZIndex = 11
+    Concacontainer.Position = UDim2.new(0, 0, 0, 32)
+    Concacontainer.Size = UDim2.new(1, 0, 1, -35)
+    Concacontainer.ZIndex = 2
     Concacontainer.Parent = MainContainer
 
     -- Left Sidebar (PageControl 180px)
@@ -14777,26 +14762,21 @@ do
     PageControl.Position = UDim2.new(0, 5, 0, 0)
     PageControl.Size = UDim2.new(0, 180, 1, -2)
     PageControl.BackgroundColor3 = T1UIColor["Background 1 Color"]
-    PageControl.BackgroundTransparency = 0.1
-    PageControl.ZIndex = 12
+    PageControl.BackgroundTransparency = 0.06
     PageControl.Parent = Concacontainer
-    cr(PageControl, 4)
-    st(PageControl, Color3.fromRGB(90, 90, 70), 1, 0)
+    cr(PageControl, 5)
+    st(PageControl, T1UIColor["Stroke Color"], 1, 0.25)
     ui.pmt.pageControl = PageControl
 
     local pcGrad = Instance.new("UIGradient")
     pcGrad.Color = ColorSequence.new({
-        ColorSequenceKeypoint.new(0, Color3.fromRGB(28, 28, 34)),
-        ColorSequenceKeypoint.new(1, Color3.fromRGB(38, 38, 46))
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(22, 33, 27)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(16, 24, 20))
     })
     pcGrad.Rotation = 90
-    pcGrad.Transparency = NumberSequence.new({
-        NumberSequenceKeypoint.new(0, 0.06),
-        NumberSequenceKeypoint.new(1, 0.12)
-    })
     pcGrad.Parent = PageControl
 
-    -- Global Search Box trong Sidebar (Raw UI)
+    -- Global Search Box trong Sidebar
     local PageSearch = Instance.new("Frame")
     PageSearch.Name = "PageSearch"
     PageSearch.AnchorPoint = Vector2.new(1, 0)
@@ -14804,9 +14784,9 @@ do
     PageSearch.Position = UDim2.new(1, -5, 0, 5)
     PageSearch.Size = UDim2.new(0, 170, 0, 25)
     PageSearch.ClipsDescendants = true
-    PageSearch.ZIndex = 13
     PageSearch.Parent = PageControl
     cr(PageSearch, 4)
+    st(PageSearch, T1UIColor["Stroke Color"], 1, 0.45)
 
     local SearchIcon = Instance.new("ImageLabel")
     SearchIcon.AnchorPoint = Vector2.new(0, 0.5)
@@ -14815,7 +14795,6 @@ do
     SearchIcon.Size = UDim2.new(0, 15, 0, 15)
     SearchIcon.Image = "rbxassetid://8154282545"
     SearchIcon.ImageColor3 = T1UIColor["Search Icon Color"]
-    SearchIcon.ZIndex = 14
     SearchIcon.Parent = PageSearch
 
     ui.searchBox = Instance.new("TextBox")
@@ -14825,13 +14804,12 @@ do
     ui.searchBox.Size = UDim2.new(1, -28, 1, 0)
     ui.searchBox.Font = Enum.Font.GothamBold
     ui.searchBox.PlaceholderColor3 = T1UIColor["Placeholder Text Color"]
-    ui.searchBox.PlaceholderText = "Search section or Function..."
+    ui.searchBox.PlaceholderText = "Tim tinh nang..."
     ui.searchBox.Text = ""
     ui.searchBox.ClearTextOnFocus = false
     ui.searchBox.TextColor3 = T1UIColor["Text Color"]
     ui.searchBox.TextSize = 12
     ui.searchBox.TextXAlignment = Enum.TextXAlignment.Left
-    ui.searchBox.ZIndex = 14
     ui.searchBox.Parent = PageSearch
 
     local ControlList = Instance.new("ScrollingFrame")
@@ -14840,49 +14818,35 @@ do
     ControlList.BackgroundTransparency = 1
     ControlList.BorderSizePixel = 0
     ControlList.Position = UDim2.new(0, 0, 0, 34)
-    ControlList.Size = UDim2.new(1, -4, 1, -36)
-    ControlList.BottomImage = "rbxasset://textures/ui/Scroll/scroll-middle.png"
-    ControlList.TopImage = "rbxasset://textures/ui/Scroll/scroll-middle.png"
+    ControlList.Size = UDim2.new(1, -3, 1, -36)
     ControlList.CanvasSize = UDim2.new(0, 0, 0, 0)
-    ControlList.ScrollBarThickness = 5
-    ControlList.ZIndex = 13
+    ControlList.AutomaticCanvasSize = Enum.AutomaticSize.Y
+    ControlList.ScrollBarThickness = 4
+    ControlList.ScrollBarImageColor3 = T1UIColor["Border Color"]
     ControlList.Parent = PageControl
     ui.raw.controlList = ControlList
 
     local ControlListLayout = Instance.new("UIListLayout")
     ControlListLayout.SortOrder = Enum.SortOrder.LayoutOrder
-    ControlListLayout.Padding = UDim.new(0, 5)
+    ControlListLayout.Padding = UDim.new(0, 4)
     ControlListLayout.Parent = ControlList
-    ControlListLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
-        ControlList.CanvasSize = UDim2.new(0, 0, 0, ControlListLayout.AbsoluteContentSize.Y + 6)
-    end)
 
-    -- Right Content (MainPage 434px)
+    local clPad = Instance.new("UIPadding")
+    clPad.PaddingBottom = UDim.new(0, 6)
+    clPad.Parent = ControlList
+
+    -- Right Content (MainPage 434px - KHONG dung UIPageLayout de tranh an trang/loi nhay trang!)
     local MainPage = Instance.new("Frame")
     MainPage.Name = "MainPage"
     MainPage.BackgroundTransparency = 1
     MainPage.ClipsDescendants = true
     MainPage.Position = UDim2.new(0, 190, 0, 0)
     MainPage.Size = UDim2.new(0, 434, 1, -2)
-    MainPage.ZIndex = 12
     MainPage.Parent = Concacontainer
     ui.contentArea = MainPage
     ui.raw.mainPage = MainPage
 
-    local UIPage = Instance.new("UIPageLayout")
-    UIPage.Name = "UIPage"
-    UIPage.FillDirection = Enum.FillDirection.Vertical
-    UIPage.SortOrder = Enum.SortOrder.LayoutOrder
-    UIPage.EasingDirection = Enum.EasingDirection.InOut
-    UIPage.EasingStyle = Enum.EasingStyle.Quart
-    UIPage.Padding = UDim.new(0, 10)
-    UIPage.TweenTime = T1UIColor["Tween Animation 1 Speed"]
-    UIPage.ScrollWheelInputEnabled = false
-    UIPage.TouchInputEnabled = false
-    UIPage.Parent = MainPage
-    ui.pmt.uiPage = UIPage
-
-    -- === NUT LOGO TRON AN/HIEN MENU RAW UI (GOC TRAI DUOI, KEO THA DUOC) ===
+    -- === NUT LOGO TRON AN/HIEN MENU RAW UI (VIEN XANH LA CAY - GOC TRAI DUOI) ===
     local btnHide = Instance.new("TextButton")
     btnHide.Name = "ChillStore_RawToggleBtn"
     btnHide.BackgroundTransparency = 1
@@ -14898,12 +14862,11 @@ do
     btnHideFrame.AnchorPoint = Vector2.new(0.5, 0.5)
     btnHideFrame.Size = UDim2.new(1, 0, 1, 0)
     btnHideFrame.Position = UDim2.new(0.5, 0, 0.5, 0)
-    btnHideFrame.BackgroundColor3 = Color3.fromRGB(28, 28, 34)
+    btnHideFrame.BackgroundColor3 = Color3.fromRGB(16, 26, 20)
     btnHideFrame.BackgroundTransparency = 0.08
-    btnHideFrame.ZIndex = 80
     btnHideFrame.Parent = btnHide
     cr(btnHideFrame, 25)
-    st(btnHideFrame, T1UIColor["Border Color"], 1.5, 0.15)
+    st(btnHideFrame, T1UIColor["Border Color"], 1.8, 0.12)
 
     local imgHide = Instance.new("ImageLabel")
     imgHide.Image = T1UIColor["Logo Image"]
@@ -14911,7 +14874,6 @@ do
     imgHide.AnchorPoint = Vector2.new(0.5, 0.5)
     imgHide.Position = UDim2.new(0.5, 0, 0.5, 0)
     imgHide.Size = UDim2.new(0, 38, 0, 38)
-    imgHide.ZIndex = 81
     imgHide.Parent = btnHide
     cr(imgHide, 19)
 
@@ -14989,7 +14951,7 @@ end
 
 local pop = ui.pmt.panelGroup
 
--- === TAO TAB SIDEBAR + PAGE CONTAINER RAW UI (KEM PAGE SEARCH EXPANDABLE) ===
+-- === TAO TAB SIDEBAR + PAGE CONTAINER RAW UI (AUTOMATIC SIZE + SEARCH SECTION) ===
 function ui.mkSidebarTab(idx, iconTxt, nameTxt)
     local C = ui.raw.C
     local ord = ui.raw.tabOrder[idx] or idx
@@ -14997,16 +14959,15 @@ function ui.mkSidebarTab(idx, iconTxt, nameTxt)
     local PageName = Instance.new("Frame")
     PageName.Name = nameTxt .. "_Control"
     PageName.BackgroundTransparency = 1
-    PageName.Size = UDim2.new(1, -6, 0, 26)
+    PageName.Size = UDim2.new(1, -6, 0, 27)
     PageName.LayoutOrder = ord
-    PageName.ZIndex = 14
     PageName.Parent = ui.raw.controlList
 
     local Frame = Instance.new("Frame")
+    Frame.BackgroundColor3 = Color3.fromRGB(26, 46, 35)
     Frame.BackgroundTransparency = 1
     Frame.Position = UDim2.new(0, 4, 0, 0)
     Frame.Size = UDim2.new(1, -4, 1, 0)
-    Frame.ZIndex = 14
     Frame.Parent = PageName
     cr(Frame, 4)
 
@@ -15018,7 +14979,6 @@ function ui.mkSidebarTab(idx, iconTxt, nameTxt)
     InLine.Size = UDim2.new(0, 4, 0, 16)
     InLine.BackgroundColor3 = C["Page Selected Color"]
     InLine.BackgroundTransparency = 1
-    InLine.ZIndex = 15
     InLine.Parent = Frame
     cr(InLine, 2)
 
@@ -15033,37 +14993,36 @@ function ui.mkSidebarTab(idx, iconTxt, nameTxt)
     TabTitle.TextXAlignment = Enum.TextXAlignment.Left
     TabTitle.TextTruncate = Enum.TextTruncate.AtEnd
     TabTitle.TextColor3 = C["GUI Text Color"]
-    TabTitle.ZIndex = 15
     TabTitle.Parent = Frame
 
     local PageButton = Instance.new("TextButton")
     PageButton.BackgroundTransparency = 1
     PageButton.Size = UDim2.fromScale(1, 1)
     PageButton.Text = ""
-    PageButton.ZIndex = 16
+    PageButton.ZIndex = 5
     PageButton.Parent = PageName
 
     local PageContainer = Instance.new("Frame")
     PageContainer.Name = "Page" .. tostring(idx)
     PageContainer.BackgroundColor3 = C["Background 1 Color"]
     PageContainer.BackgroundTransparency = C["Background 1 Transparency"]
+    PageContainer.BorderSizePixel = 0
+    PageContainer.Position = UDim2.new(0, 0, 0, 0)
     PageContainer.Size = UDim2.fromScale(1, 1)
-    PageContainer.LayoutOrder = ord
     PageContainer.Visible = false
-    PageContainer.ZIndex = 13
     PageContainer.Parent = ui.raw.mainPage
-    cr(PageContainer, 4)
+    cr(PageContainer, 5)
+    st(PageContainer, C["Stroke Color"], 1, 0.30)
 
     local PageTitle = Instance.new("TextLabel")
     PageTitle.BackgroundTransparency = 1
-    PageTitle.Position = UDim2.new(0, 8, 0, 0)
-    PageTitle.Size = UDim2.new(1, -190, 0, 26)
+    PageTitle.Position = UDim2.new(0, 10, 0, 2)
+    PageTitle.Size = UDim2.new(1, -195, 0, 24)
     PageTitle.Font = Enum.Font.GothamBold
     PageTitle.Text = nameTxt
     PageTitle.TextSize = 15
     PageTitle.TextXAlignment = Enum.TextXAlignment.Left
-    PageTitle.TextColor3 = C["GUI Text Color"]
-    PageTitle.ZIndex = 14
+    PageTitle.TextColor3 = C["Title Text Color"]
     PageTitle.Parent = PageContainer
 
     local pg = Instance.new("ScrollingFrame")
@@ -15073,31 +15032,32 @@ function ui.mkSidebarTab(idx, iconTxt, nameTxt)
     pg.BorderSizePixel = 0
     pg.Position = UDim2.new(0, 5, 0, 28)
     pg.Size = UDim2.new(1, -10, 1, -30)
-    pg.BottomImage = "rbxasset://textures/ui/Scroll/scroll-middle.png"
-    pg.TopImage = "rbxasset://textures/ui/Scroll/scroll-middle.png"
+    pg.CanvasSize = UDim2.new(0, 0, 0, 0)
+    pg.AutomaticCanvasSize = Enum.AutomaticSize.Y
     pg.ScrollBarThickness = 5
+    pg.ScrollBarImageColor3 = C["Border Color"]
     pg.ScrollingEnabled = true
     pg.VerticalScrollBarInset = Enum.ScrollBarInset.Always
-    pg.CanvasSize = UDim2.new(0, 0, 0, 0)
-    pg.ZIndex = 14
     pg.Parent = PageContainer
 
     local pLay = Instance.new("UIListLayout")
     pLay.SortOrder = Enum.SortOrder.LayoutOrder
     pLay.Padding = UDim.new(0, 6)
     pLay.Parent = pg
-    pLay:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
-        pg.CanvasSize = UDim2.new(0, 0, 0, pLay.AbsoluteContentSize.Y + 10)
-    end)
 
-    -- Thanh Search rieng theo Section goc phai tren moi trang (chuan raw_10)
+    local pgPad = Instance.new("UIPadding")
+    pgPad.PaddingTop = UDim.new(0, 2)
+    pgPad.PaddingBottom = UDim.new(0, 10)
+    pgPad.Parent = pg
+
+    -- Thanh Search rieng theo Section goc phai tren moi trang
     local PgSearch = Instance.new("Frame")
     PgSearch.AnchorPoint = Vector2.new(1, 0)
     PgSearch.BackgroundColor3 = C["Background 2 Color"]
-    PgSearch.Position = UDim2.new(1, -5, 0, 4)
+    PgSearch.Position = UDim2.new(1, -6, 0, 4)
     PgSearch.Size = UDim2.new(0, 20, 0, 20)
     PgSearch.ClipsDescendants = true
-    PgSearch.ZIndex = 15
+    PgSearch.ZIndex = 4
     PgSearch.Parent = PageContainer
     cr(PgSearch, 3)
 
@@ -15108,14 +15068,13 @@ function ui.mkSidebarTab(idx, iconTxt, nameTxt)
     PgSearchIcon.Size = UDim2.new(0, 16, 0, 16)
     PgSearchIcon.Image = "rbxassetid://8154282545"
     PgSearchIcon.ImageColor3 = C["Search Icon Color"]
-    PgSearchIcon.ZIndex = 16
     PgSearchIcon.Parent = PgSearch
 
     local PgSearchBtn = Instance.new("TextButton")
     PgSearchBtn.BackgroundTransparency = 1
     PgSearchBtn.Size = UDim2.new(0, 20, 0, 20)
     PgSearchBtn.Text = ""
-    PgSearchBtn.ZIndex = 17
+    PgSearchBtn.ZIndex = 5
     PgSearchBtn.Parent = PgSearch
 
     local PgSearchBox = Instance.new("TextBox")
@@ -15130,7 +15089,6 @@ function ui.mkSidebarTab(idx, iconTxt, nameTxt)
     PgSearchBox.PlaceholderColor3 = C["Placeholder Text Color"]
     PgSearchBox.TextColor3 = C["Text Color"]
     PgSearchBox.ClearTextOnFocus = false
-    PgSearchBox.ZIndex = 16
     PgSearchBox.Parent = PgSearch
 
     local pgSearchOpen = false
@@ -15150,14 +15108,14 @@ function ui.mkSidebarTab(idx, iconTxt, nameTxt)
     PgSearchBox:GetPropertyChangedSignal("Text"):Connect(function()
         local kw = string.lower(trim(PgSearchBox.Text))
         for _, child in ipairs(pg:GetChildren()) do
-            if not child:IsA("UIListLayout") then
+            if child:IsA("GuiObject") then
                 child.Visible = (kw == "" or string.find(string.lower(child.Name), kw, 1, true) ~= nil)
             end
         end
     end)
 
     local tabObj = {
-        idx = idx, Name = nameTxt, _btn = PageName, _inLine = InLine,
+        idx = idx, Name = nameTxt, _btn = PageName, _bg = Frame, _inLine = InLine,
         _page = pg, _container = PageContainer, _pageTitle = PageTitle, _lbl = TabTitle
     }
     PageButton.MouseButton1Click:Connect(function()
@@ -15182,7 +15140,7 @@ local pgRace    = ui.mkSidebarTab(7, "V4", "Upgrade Race")
 local pgWebhook = ui.mkSidebarTab(8, "WH", "Webhook")
 ui.pgHop        = ui.mkSidebarTab(9, "SV", "Hop Server")
 
--- ================= HELPER SECTION / CARD / TOGGLE / ACTION / INPUT PHONG CACH RAW UI =================
+-- ================= HELPER SECTION / CARD / TOGGLE / ACTION / INPUT (XANH LA CAY) =================
 ui.cardOrder = 0
 function ui.nextOrd() ui.cardOrder = ui.cardOrder + 1; return ui.cardOrder end
 
@@ -15198,26 +15156,27 @@ function ui.mkSection(parent, text)
     local Section = Instance.new("Frame")
     Section.Name = tostring(text) .. "_Dot"
     Section.LayoutOrder = ui.nextOrd()
-    Section.Size = UDim2.new(1, -5, 0, 34)
+    -- Dung AutomaticSize.Y de khong bao gio bi cat mat card khi tab dang an!
+    Section.Size = UDim2.new(1, -6, 0, 0)
+    Section.AutomaticSize = Enum.AutomaticSize.Y
     Section.BackgroundColor3 = C["Background 3 Color"]
-    Section.BackgroundTransparency = 0.25
-    Section.ClipsDescendants = true
-    Section.ZIndex = 15
+    Section.BackgroundTransparency = 0.16
+    Section.BorderSizePixel = 0
     Section.Parent = parent
-    cr(Section, 4)
-    st(Section, Color3.fromRGB(90, 90, 70), 1, 0)
+    cr(Section, 5)
+    st(Section, C["Stroke Color"], 1, 0.25)
 
     local sGrad = Instance.new("UIGradient")
     sGrad.Color = ColorSequence.new({
-        ColorSequenceKeypoint.new(0, Color3.fromRGB(38, 38, 46)),
-        ColorSequenceKeypoint.new(1, Color3.fromRGB(48, 48, 56))
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(24, 38, 30)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(18, 29, 23))
     })
     sGrad.Rotation = 90
-    sGrad.Transparency = NumberSequence.new({
-        NumberSequenceKeypoint.new(0, 0.05),
-        NumberSequenceKeypoint.new(1, 0.15)
-    })
     sGrad.Parent = Section
+
+    local sPad = Instance.new("UIPadding")
+    sPad.PaddingBottom = UDim.new(0, 6)
+    sPad.Parent = Section
 
     local SectionList = Instance.new("UIListLayout")
     SectionList.SortOrder = Enum.SortOrder.LayoutOrder
@@ -15230,7 +15189,6 @@ function ui.mkSection(parent, text)
     Topsec.LayoutOrder = 0
     Topsec.BackgroundTransparency = 1
     Topsec.Size = UDim2.new(1, 0, 0, 28)
-    Topsec.ZIndex = 16
     Topsec.Parent = Section
 
     local Sectiontitle = Instance.new("TextLabel")
@@ -15240,7 +15198,6 @@ function ui.mkSection(parent, text)
     Sectiontitle.Text = tostring(text)
     Sectiontitle.TextSize = 13
     Sectiontitle.TextColor3 = C["Section Text Color"]
-    Sectiontitle.ZIndex = 17
     Sectiontitle.Parent = Topsec
 
     local Linesec = Instance.new("Frame")
@@ -15249,7 +15206,6 @@ function ui.mkSection(parent, text)
     Linesec.Position = UDim2.new(0.5, 0, 1, -2)
     Linesec.Size = UDim2.new(1, -12, 0, 2)
     Linesec.BackgroundColor3 = C["Section Underline Color"]
-    Linesec.ZIndex = 17
     Linesec.Parent = Topsec
 
     local lg = Instance.new("UIGradient")
@@ -15260,10 +15216,6 @@ function ui.mkSection(parent, text)
         NumberSequenceKeypoint.new(1, 1)
     })
     lg.Parent = Linesec
-
-    SectionList:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
-        Section.Size = UDim2.new(1, -5, 0, SectionList.AbsoluteContentSize.Y + 6)
-    end)
 
     ui.pageCurrentSection[parent] = Section
     table.insert(ui.allSections, { frame = Section, page = parent, name = string.lower(tostring(text or "")) })
@@ -15280,9 +15232,9 @@ function ui.mkBaseCard(parent, h, searchKey)
     f.BackgroundTransparency = C["Background 1 Transparency"]
     f.BorderSizePixel = 0
     f.ClipsDescendants = true
-    f.ZIndex = 16
     f.Parent = host
     cr(f, 5)
+    st(f, C["Stroke Color"], 1, 0.55)
     table.insert(ui.cards, f)
     if searchKey then
         table.insert(ui.searchItems, { frame = f, section = host, page = parent, key = string.lower(searchKey) })
@@ -15302,7 +15254,6 @@ function ui.mkCardLabels(card, title, sub, rightSpace)
     t.TextSize = 13
     t.TextXAlignment = Enum.TextXAlignment.Left
     t.TextTruncate = Enum.TextTruncate.AtEnd
-    t.ZIndex = 18
     t.Parent = card
 
     local s = Instance.new("TextLabel")
@@ -15315,23 +15266,15 @@ function ui.mkCardLabels(card, title, sub, rightSpace)
     s.TextSize = 11
     s.TextXAlignment = Enum.TextXAlignment.Left
     s.TextTruncate = Enum.TextTruncate.AtEnd
-    s.ZIndex = 18
     s.Parent = card
     return t, s
 end
 
--- Toggle Checkbox kieu Raw UI (Vien vang + O vuong vang phong to)
+-- Toggle Checkbox kieu Raw UI (Xanh la cay)
 function ui.mkToggleCard(parent, title, sub)
     local C = ui.raw.C
     local card = ui.mkBaseCard(parent, 46, title .. " " .. sub)
     local tLbl, sLbl = ui.mkCardLabels(card, title, sub, 42)
-
-    local hit = Instance.new("TextButton")
-    hit.Size = UDim2.fromScale(1, 1)
-    hit.BackgroundTransparency = 1
-    hit.Text = ""
-    hit.ZIndex = 20
-    hit.Parent = card
 
     local checkbox = Instance.new("ImageLabel")
     checkbox.AnchorPoint = Vector2.new(1, 0.5)
@@ -15340,17 +15283,23 @@ function ui.mkToggleCard(parent, title, sub)
     checkbox.Size = UDim2.new(0, 24, 0, 24)
     checkbox.Image = "rbxassetid://4552505888"
     checkbox.ImageColor3 = C["Toggle Border Color"]
-    checkbox.ZIndex = 18
     checkbox.Parent = card
 
     local check = Instance.new("Frame")
     check.AnchorPoint = Vector2.new(0.5, 0.5)
     check.Position = UDim2.new(0.5, 0, 0.5, 0)
     check.Size = UDim2.new(0, 0, 0, 0)
-    check.BackgroundColor3 = C["Border Color"]
+    check.BackgroundColor3 = C["Toggle Checked Color"]
     check.BorderSizePixel = 0
-    check.ZIndex = 19
     check.Parent = checkbox
+    cr(check, 2)
+
+    local hit = Instance.new("TextButton")
+    hit.Size = UDim2.fromScale(1, 1)
+    hit.BackgroundTransparency = 1
+    hit.Text = ""
+    hit.ZIndex = 10
+    hit.Parent = card
 
     local trSt = st(check, C["Border Color"], 1, 1)
     local obj = { card = card, hit = hit, titleLbl = tLbl, subLbl = sLbl, track = checkbox, trStroke = trSt, knob = check, _state = nil }
@@ -15359,13 +15308,13 @@ function ui.mkToggleCard(parent, title, sub)
         if self._state == v then return end
         self._state = v
         TweenService:Create(self.knob, TweenInfo.new(C["Tween Animation 1 Speed"]), {
-            Size = v and UDim2.new(0.5, 0, 0.5, 0) or UDim2.new(0, 0, 0, 0)
+            Size = v and UDim2.new(0.55, 0, 0.55, 0) or UDim2.new(0, 0, 0, 0)
         }):Play()
     end
     return obj
 end
 
--- Button Card kieu Raw UI (Nut Gradient Vang + Hover Scale + Click Ripple)
+-- Button Card kieu Raw UI (Nut Gradient Xanh La Cay + Hover Scale + Click Ripple)
 function ui.mkActionCard(parent, title, sub, btnTxt)
     local C = ui.raw.C
     local card = ui.mkBaseCard(parent, 46, title .. " " .. sub)
@@ -15376,7 +15325,7 @@ function ui.mkActionCard(parent, title, sub, btnTxt)
     hit.Size = UDim2.new(1, -100, 1, 0)
     hit.BackgroundTransparency = 1
     hit.Text = ""
-    hit.ZIndex = 20
+    hit.ZIndex = 8
     hit.Parent = card
 
     local ClickArea = Instance.new("Frame")
@@ -15385,16 +15334,16 @@ function ui.mkActionCard(parent, title, sub, btnTxt)
     ClickArea.Size = UDim2.new(0, 88, 0, 28)
     ClickArea.BackgroundColor3 = C["Button Color"]
     ClickArea.ClipsDescendants = true
-    ClickArea.ZIndex = 19
+    ClickArea.ZIndex = 9
     ClickArea.Parent = card
     cr(ClickArea, 10)
 
     local bgGrad = Instance.new("UIGradient")
     bgGrad.Color = ColorSequence.new({
-        ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 216, 77)),
-        ColorSequenceKeypoint.new(0.4, Color3.fromRGB(255, 206, 27)),
-        ColorSequenceKeypoint.new(0.6, Color3.fromRGB(235, 186, 17)),
-        ColorSequenceKeypoint.new(1, Color3.fromRGB(215, 166, 7))
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(74, 222, 128)),
+        ColorSequenceKeypoint.new(0.45, Color3.fromRGB(34, 197, 94)),
+        ColorSequenceKeypoint.new(0.75, Color3.fromRGB(22, 163, 74)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(21, 128, 61))
     })
     bgGrad.Rotation = 90
     bgGrad.Parent = ClickArea
@@ -15404,9 +15353,8 @@ function ui.mkActionCard(parent, title, sub, btnTxt)
     gloss.Position = UDim2.new(0.5, 0, 0, 2)
     gloss.Size = UDim2.new(1, -6, 0, 9)
     gloss.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-    gloss.BackgroundTransparency = 0.8
+    gloss.BackgroundTransparency = 0.80
     gloss.BorderSizePixel = 0
-    gloss.ZIndex = 20
     gloss.Parent = ClickArea
     cr(gloss, 8)
 
@@ -15420,9 +15368,9 @@ function ui.mkActionCard(parent, title, sub, btnTxt)
     btn.AutoButtonColor = false
     btn.Font = Enum.Font.GothamBold
     btn.Text = btnTxt or "Click"
-    btn.TextColor3 = Color3.fromRGB(22, 22, 26)
+    btn.TextColor3 = Color3.fromRGB(10, 26, 16)
     btn.TextSize = 12
-    btn.ZIndex = 21
+    btn.ZIndex = 5
     btn.Parent = ClickArea
 
     btn.MouseEnter:Connect(function()
@@ -15438,7 +15386,7 @@ function ui.mkActionCard(parent, title, sub, btnTxt)
         ripple.Size = UDim2.fromOffset(0, 0)
         ripple.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
         ripple.BackgroundTransparency = 0.55
-        ripple.ZIndex = 22
+        ripple.ZIndex = 6
         ripple.Parent = ClickArea
         cr(ripple, 10)
         local tw = TweenService:Create(ripple, TweenInfo.new(0.32, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
@@ -15451,7 +15399,7 @@ function ui.mkActionCard(parent, title, sub, btnTxt)
     return { card = card, hit = hit, titleLbl = tLbl, subLbl = sLbl, btn = btn }
 end
 
--- Input Card kieu Raw UI (Gach chan vang #FFCE1B khi Focus)
+-- Input Card kieu Raw UI (Gach chan xanh la cay khi Focus)
 function ui.mkInputCard(parent, title, ph, val)
     local C = ui.raw.C
     local card = ui.mkBaseCard(parent, 58, title .. " " .. ph)
@@ -15465,7 +15413,6 @@ function ui.mkInputCard(parent, title, ph, val)
     lbl.TextSize = 13
     lbl.TextXAlignment = Enum.TextXAlignment.Left
     lbl.TextTruncate = Enum.TextTruncate.AtEnd
-    lbl.ZIndex = 18
     lbl.Parent = card
 
     local boxBg = Instance.new("Frame")
@@ -15473,7 +15420,6 @@ function ui.mkInputCard(parent, title, ph, val)
     boxBg.Position = UDim2.new(0, 8, 0, 27)
     boxBg.BackgroundColor3 = C["Background 2 Color"]
     boxBg.ClipsDescendants = true
-    boxBg.ZIndex = 18
     boxBg.Parent = card
     cr(boxBg, 4)
 
@@ -15490,7 +15436,6 @@ function ui.mkInputCard(parent, title, ph, val)
     bx.TextSize = 12
     bx.TextXAlignment = Enum.TextXAlignment.Left
     bx.ClipsDescendants = true
-    bx.ZIndex = 19
     bx.Parent = boxBg
 
     local line = Instance.new("Frame")
@@ -15499,7 +15444,6 @@ function ui.mkInputCard(parent, title, ph, val)
     line.BorderSizePixel = 0
     line.Position = UDim2.new(0, 0, 1, -2)
     line.Size = UDim2.new(1, 0, 0, 3)
-    line.ZIndex = 20
     line.Parent = boxBg
     cr(line, 2)
 
@@ -15543,10 +15487,10 @@ ui.islTit.Font = Enum.Font.GothamBold; ui.islTit.TextSize = 12; ui.islTit.TextXA
 function ui.mkMiniSeg(parent, xs, xo, ws, wo, y, txt)
     local b = Instance.new("TextButton")
     b.Size = UDim2.new(ws, wo, 0, 26); b.Position = UDim2.new(xs, xo, 0, y)
-    b.BackgroundColor3 = Color3.fromRGB(26, 31, 44); b.BackgroundTransparency = 0.08
-    b.Text = txt; b.TextColor3 = Color3.fromRGB(205, 220, 242)
+    b.BackgroundColor3 = Color3.fromRGB(26, 40, 32); b.BackgroundTransparency = 0.08
+    b.Text = txt; b.TextColor3 = Color3.fromRGB(215, 245, 228)
     b.Font = Enum.Font.GothamBold; b.TextSize = 10; b.Parent = parent
-    cr(b, 6); return b, st(b, Color3.fromRGB(52, 74, 112), 1, 0.45)
+    cr(b, 6); return b, st(b, Color3.fromRGB(46, 108, 72), 1, 0.40)
 end
 ui.cAutoLv, ui.sAutoLv   = ui.mkMiniSeg(ui.islCard, 0, 12, 0.20, -6, 32, "Theo Lv")
 ui.cNear, ui.sNear       = ui.mkMiniSeg(ui.islCard, 0.20, 8, 0.20, -6, 32, "Dao Nay")
@@ -15670,10 +15614,10 @@ ui.meleeLbl.Font = Enum.Font.GothamBold; ui.meleeLbl.TextSize = 11; ui.meleeLbl.
 
 ui.meleeList = Instance.new("ScrollingFrame")
 ui.meleeList.Size = UDim2.new(1, -24, 0, 108); ui.meleeList.Position = UDim2.new(0, 12, 0, 29)
-ui.meleeList.BackgroundColor3 = Color3.fromRGB(13, 16, 24); ui.meleeList.BackgroundTransparency = 0.08
+ui.meleeList.BackgroundColor3 = Color3.fromRGB(16, 24, 20); ui.meleeList.BackgroundTransparency = 0.08
 ui.meleeList.BorderSizePixel = 0; ui.meleeList.ScrollBarThickness = 4
 ui.meleeList.CanvasSize = UDim2.new(0, 0, 0, 0); ui.meleeList.AutomaticCanvasSize = Enum.AutomaticSize.Y; ui.meleeList.Parent = ui.meleeCard
-cr(ui.meleeList, 8); st(ui.meleeList, Color3.fromRGB(175, 220, 255), 1, 0.58)
+cr(ui.meleeList, 8); st(ui.meleeList, Color3.fromRGB(74, 222, 128), 1, 0.58)
 do
     local mlLay = Instance.new("UIListLayout"); mlLay.Padding = UDim.new(0, 3); mlLay.Parent = ui.meleeList
     local mlPad = Instance.new("UIPadding"); mlPad.PaddingTop = UDim.new(0, 3); mlPad.PaddingBottom = UDim.new(0, 3); mlPad.PaddingLeft = UDim.new(0, 4); mlPad.PaddingRight = UDim.new(0, 6); mlPad.Parent = ui.meleeList
@@ -15698,10 +15642,10 @@ ui.plrRefBtn, ui.sPlrRef = ui.mkMiniSeg(ui.plCard, 1, -86, 0, 74, 5, "Lam Moi")
 
 ui.plrList = Instance.new("ScrollingFrame")
 ui.plrList.Size = UDim2.new(1, -24, 0, 72); ui.plrList.Position = UDim2.new(0, 12, 0, 34)
-ui.plrList.BackgroundColor3 = Color3.fromRGB(13, 16, 24); ui.plrList.BackgroundTransparency = 0.08
+ui.plrList.BackgroundColor3 = Color3.fromRGB(16, 24, 20); ui.plrList.BackgroundTransparency = 0.08
 ui.plrList.BorderSizePixel = 0; ui.plrList.ScrollBarThickness = 4
 ui.plrList.CanvasSize = UDim2.new(0, 0, 0, 0); ui.plrList.AutomaticCanvasSize = Enum.AutomaticSize.Y; ui.plrList.Parent = ui.plCard
-cr(ui.plrList, 8); st(ui.plrList, Color3.fromRGB(175, 220, 255), 1, 0.58)
+cr(ui.plrList, 8); st(ui.plrList, Color3.fromRGB(74, 222, 128), 1, 0.58)
 ui.plLayout = Instance.new("UIListLayout"); ui.plLayout.Padding = UDim.new(0, 3); ui.plLayout.Parent = ui.plrList
 ui.plPad = Instance.new("UIPadding"); ui.plPad.PaddingTop = UDim.new(0, 3); ui.plPad.PaddingBottom = UDim.new(0, 3); ui.plPad.PaddingLeft = UDim.new(0, 4); ui.plPad.PaddingRight = UDim.new(0, 6); ui.plPad.Parent = ui.plrList
 
@@ -15755,12 +15699,12 @@ ui.mkSection(pgPvP, "Di Chuyen (Chay Nhanh & Nhay Cao)")
 function ui.mkMiniValBox(parent, xs, xo, ws, wo, y, txt)
     local bx = Instance.new("TextBox")
     bx.Size = UDim2.new(ws, wo, 0, 26); bx.Position = UDim2.new(xs, xo, 0, y)
-    bx.BackgroundColor3 = Color3.fromRGB(13, 16, 24); bx.BackgroundTransparency = 0.08
+    bx.BackgroundColor3 = Color3.fromRGB(16, 24, 20); bx.BackgroundTransparency = 0.08
     bx.Text = txt; bx.TextColor3 = Color3.fromRGB(255, 255, 255)
     bx.ClearTextOnFocus = false; bx.Font = Enum.Font.GothamBold; bx.TextSize = 10
     bx.TextXAlignment = Enum.TextXAlignment.Center; bx.Parent = parent
     cr(bx, 7); table.insert(ui.inputs, bx)
-    return bx, st(bx, Color3.fromRGB(175, 220, 255), 1, 0.55)
+    return bx, st(bx, Color3.fromRGB(74, 222, 128), 1, 0.55)
 end
 
 ui.tgMoveCtrl  = ui.mkToggleCard(pgPvP, "Dieu Khien Di Chuyen (Movement Control)", "Di chuyen muot, giam truot & giu huong kiem soat tren khong")
@@ -15869,10 +15813,10 @@ do
 
     ui.v3PlrList = Instance.new("ScrollingFrame")
     ui.v3PlrList.Size = UDim2.new(1, -24, 0, 72); ui.v3PlrList.Position = UDim2.new(0, 12, 0, 34)
-    ui.v3PlrList.BackgroundColor3 = Color3.fromRGB(13, 16, 24); ui.v3PlrList.BackgroundTransparency = 0.08
+    ui.v3PlrList.BackgroundColor3 = Color3.fromRGB(16, 24, 20); ui.v3PlrList.BackgroundTransparency = 0.08
     ui.v3PlrList.BorderSizePixel = 0; ui.v3PlrList.ScrollBarThickness = 4
     ui.v3PlrList.CanvasSize = UDim2.new(0, 0, 0, 0); ui.v3PlrList.AutomaticCanvasSize = Enum.AutomaticSize.Y; ui.v3PlrList.Parent = v3PlCard
-    cr(ui.v3PlrList, 8); st(ui.v3PlrList, Color3.fromRGB(175, 220, 255), 1, 0.58)
+    cr(ui.v3PlrList, 8); st(ui.v3PlrList, Color3.fromRGB(74, 222, 128), 1, 0.58)
     local v3PlLay = Instance.new("UIListLayout"); v3PlLay.Padding = UDim.new(0, 3); v3PlLay.Parent = ui.v3PlrList
     local v3PlPad = Instance.new("UIPadding"); v3PlPad.PaddingTop = UDim.new(0, 3); v3PlPad.PaddingBottom = UDim.new(0, 3); v3PlPad.PaddingLeft = UDim.new(0, 4); v3PlPad.PaddingRight = UDim.new(0, 6); v3PlPad.Parent = ui.v3PlrList
 end
@@ -15957,10 +15901,10 @@ do
 
     ui.fmList = Instance.new("ScrollingFrame")
     ui.fmList.Size = UDim2.new(1, -24, 0, 108); ui.fmList.Position = UDim2.new(0, 12, 0, 29)
-    ui.fmList.BackgroundColor3 = Color3.fromRGB(13, 16, 24); ui.fmList.BackgroundTransparency = 0.08
+    ui.fmList.BackgroundColor3 = Color3.fromRGB(16, 24, 20); ui.fmList.BackgroundTransparency = 0.08
     ui.fmList.BorderSizePixel = 0; ui.fmList.ScrollBarThickness = 4
     ui.fmList.CanvasSize = UDim2.new(0, 0, 0, 0); ui.fmList.AutomaticCanvasSize = Enum.AutomaticSize.Y; ui.fmList.Parent = fmCard
-    cr(ui.fmList, 8); st(ui.fmList, Color3.fromRGB(175, 220, 255), 1, 0.58)
+    cr(ui.fmList, 8); st(ui.fmList, Color3.fromRGB(74, 222, 128), 1, 0.58)
     local fmLay = Instance.new("UIListLayout"); fmLay.Padding = UDim.new(0, 3); fmLay.Parent = ui.fmList
     local fmPad = Instance.new("UIPadding"); fmPad.PaddingTop = UDim.new(0, 3); fmPad.PaddingBottom = UDim.new(0, 3); fmPad.PaddingLeft = UDim.new(0, 4); fmPad.PaddingRight = UDim.new(0, 6); fmPad.Parent = ui.fmList
 end
@@ -15995,7 +15939,7 @@ function ui.mkBarBtn(x, y, w, h, t, bg, bdCol)
 end
 ui.v4BarBtn, ui.v4BarSt     = ui.mkBarBtn(-176, 8, 30, 24, "V4", Color3.fromRGB(30, 34, 46))
 ui.zoomBarBtn               = ui.mkBarBtn(-142, 8, 32, 24, "100%", Color3.fromRGB(30, 34, 46))
-ui.menuBtn                  = ui.mkBarBtn(-106, 8, 46, 24, "Menu", ui.pmt.Accent, ui.raw.C["Border Color"]); ui.menuBtn.TextColor3 = Color3.fromRGB(20, 20, 24); ui.menuBtn.BackgroundTransparency = 0.08
+ui.menuBtn                  = ui.mkBarBtn(-106, 8, 46, 24, "Menu", ui.pmt.Accent, ui.raw.C["Title Text Color"]); ui.menuBtn.TextColor3 = Color3.fromRGB(10, 26, 16); ui.menuBtn.BackgroundTransparency = 0.06
 ui.miniBtn                  = ui.mkBarBtn(-56, 8, 24, 24, "-", Color3.fromRGB(30, 34, 46))
 ui.xBtn                     = ui.mkBarBtn(-30, 8, 24, 24, "X", ui.pmt.Red, Color3.fromRGB(255, 160, 165))
 ui.flyBarBtn, ui.flyBarSt   = ui.mkBarBtn(-176, 38, 30, 24, "Bay", Color3.fromRGB(30, 34, 46))
@@ -16029,7 +15973,15 @@ function ui.setActiveTab(idx)
     if not targetTab then return end
     for i, t in pairs(ui.pmt.tabsByIdx) do
         local isSel = (i == idx)
-        if t._container then t._container.Visible = isSel end
+        if t._container then
+            t._container.Visible = isSel
+            t._container.Position = UDim2.new(0, 0, 0, 0)
+        end
+        if t._bg then
+            TweenService:Create(t._bg, TweenInfo.new(C["Tween Animation 1 Speed"]), {
+                BackgroundTransparency = isSel and 0.45 or 1
+            }):Play()
+        end
         if t._inLine then
             TweenService:Create(t._inLine, TweenInfo.new(C["Tween Animation 1 Speed"]), {
                 BackgroundTransparency = isSel and 0 or 1
@@ -16038,9 +15990,6 @@ function ui.setActiveTab(idx)
         if t._lbl then
             t._lbl.TextColor3 = isSel and C["Title Text Color"] or C["GUI Text Color"]
         end
-    end
-    if ui.pmt.uiPage and targetTab._container then
-        ui.pmt.uiPage:JumpTo(targetTab._container)
     end
     if ui.pTitle then
         ui.pTitle.Text = '<font color="rgb(' .. ui.raw.rgbStr(C["Title Text Color"]) .. ')">CHILL STORE</font> • ' .. tostring(targetTab.Name)
@@ -16104,9 +16053,9 @@ function ui.applyUIScale()
 end
 
 function ui.applyGlassTheme()
-    local mainTr, barTr, cardTr, lbl = 0.04, 0.14, 0.10, "Kinh 1"
-    if cfg.glassMode == 2 then mainTr, barTr, cardTr, lbl = 0.22, 0.30, 0.26, "Mo 2"
-    elseif cfg.glassMode == 3 then mainTr, barTr, cardTr, lbl = 0.00, 0.04, 0.04, "Dam 3" end
+    local mainTr, barTr, cardTr, lbl = 0.04, 0.14, 0.08, "Kinh 1"
+    if cfg.glassMode == 2 then mainTr, barTr, cardTr, lbl = 0.22, 0.30, 0.24, "Mo 2"
+    elseif cfg.glassMode == 3 then mainTr, barTr, cardTr, lbl = 0.00, 0.04, 0.02, "Dam 3" end
     ui.pmt.glassTr = mainTr
     if ui.pmt.island then ui.pmt.island.BackgroundTransparency = mainTr end
     bar.BackgroundTransparency = barTr
@@ -16137,7 +16086,7 @@ function ui.applyLanguage()
         end
     end
     if ui.searchBox then
-        ui.searchBox.PlaceholderText = isEn and "Search section or Function..." or "Tim tinh nang..."
+        ui.searchBox.PlaceholderText = isEn and "Search features..." or "Tim tinh nang..."
     end
     local function setLbl(cardObj, viT, enT, viS, enS)
         if not cardObj then return end
@@ -16208,11 +16157,11 @@ end
 
 local function syncUI()
     local function stSeg(btn, sObj, on)
-        btn.BackgroundColor3 = on and Color3.fromRGB(255, 206, 27) or Color3.fromRGB(38, 38, 46)
+        btn.BackgroundColor3 = on and Color3.fromRGB(34, 197, 94) or Color3.fromRGB(26, 40, 32)
         btn.BackgroundTransparency = on and 0.04 or 0.10
-        btn.TextColor3 = on and Color3.fromRGB(20, 20, 24) or Color3.fromRGB(220, 220, 210)
-        sObj.Color = on and Color3.fromRGB(255, 226, 95) or Color3.fromRGB(90, 90, 70)
-        sObj.Transparency = on and 0.15 or 0.45
+        btn.TextColor3 = on and Color3.fromRGB(10, 26, 16) or Color3.fromRGB(210, 242, 224)
+        sObj.Color = on and Color3.fromRGB(74, 222, 128) or Color3.fromRGB(46, 108, 72)
+        sObj.Transparency = on and 0.15 or 0.40
     end
 
     ui.tgBeli:set(cfg.mBeli)
@@ -16630,13 +16579,13 @@ function ui.rebuildPlayerList()
 
             local row = Instance.new("TextButton")
             row.Size = UDim2.new(1, 0, 0, 22)
-            row.BackgroundColor3 = isSel and Color3.fromRGB(219, 177, 23) or Color3.fromRGB(32, 32, 40)
+            row.BackgroundColor3 = isSel and Color3.fromRGB(22, 163, 74) or Color3.fromRGB(24, 36, 30)
             row.BackgroundTransparency = isSel and 0.06 or 0.12
             row.Text = (isSel and "[CHON] " or "  ") .. plr.Name .. lvS .. distS
             row.TextColor3 = isSel and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(215, 226, 244)
             row.Font = Enum.Font.GothamBold; row.TextSize = 11
             row.TextXAlignment = Enum.TextXAlignment.Left; row.TextTruncate = Enum.TextTruncate.AtEnd; row.Parent = ui.plrList
-            cr(row, 4); st(row, isSel and Color3.fromRGB(255, 206, 27) or Color3.fromRGB(90, 90, 70), 1, isSel and 0.15 or 0.60)
+            cr(row, 4); st(row, isSel and Color3.fromRGB(74, 222, 128) or Color3.fromRGB(46, 108, 72), 1, isSel and 0.15 or 0.55)
             local rp = Instance.new("UIPadding"); rp.PaddingLeft = UDim.new(0, 6); rp.Parent = row
 
             local capId, capName = plr.UserId, plr.Name
@@ -16674,13 +16623,13 @@ function ui.rebuildV3PlayerList()
 
             local row = Instance.new("TextButton")
             row.Size = UDim2.new(1, 0, 0, 22)
-            row.BackgroundColor3 = isSel and Color3.fromRGB(219, 177, 23) or Color3.fromRGB(32, 32, 40)
+            row.BackgroundColor3 = isSel and Color3.fromRGB(22, 163, 74) or Color3.fromRGB(24, 36, 30)
             row.BackgroundTransparency = isSel and 0.06 or 0.12
             row.Text = (isSel and "[CHON] " or "  ") .. plr.Name .. raceS .. distS
             row.TextColor3 = isSel and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(215, 226, 244)
             row.Font = Enum.Font.GothamBold; row.TextSize = 11
             row.TextXAlignment = Enum.TextXAlignment.Left; row.TextTruncate = Enum.TextTruncate.AtEnd; row.Parent = ui.v3PlrList
-            cr(row, 4); st(row, isSel and Color3.fromRGB(255, 206, 27) or Color3.fromRGB(90, 90, 70), 1, isSel and 0.15 or 0.60)
+            cr(row, 4); st(row, isSel and Color3.fromRGB(74, 222, 128) or Color3.fromRGB(46, 108, 72), 1, isSel and 0.15 or 0.55)
             local rp = Instance.new("UIPadding"); rp.PaddingLeft = UDim.new(0, 6); rp.Parent = row
 
             local capId, capName = plr.UserId, plr.Name
@@ -16716,13 +16665,13 @@ function ui.rebuildMeleeList()
 
         local row = Instance.new("TextButton")
         row.Size = UDim2.new(1, 0, 0, 23)
-        row.BackgroundColor3 = isSel and Color3.fromRGB(219, 177, 23) or Color3.fromRGB(32, 32, 40)
+        row.BackgroundColor3 = isSel and Color3.fromRGB(22, 163, 74) or Color3.fromRGB(24, 36, 30)
         row.BackgroundTransparency = isSel and 0.06 or 0.12
         row.Text = (isSel and "[CHON] " or "  ") .. stItem.name .. "  -  " .. stItem.cost .. tag
         row.TextColor3 = isSel and Color3.fromRGB(255, 255, 255) or (inSea and Color3.fromRGB(220, 232, 248) or Color3.fromRGB(125, 140, 165))
         row.Font = Enum.Font.GothamBold; row.TextSize = 11
         row.TextXAlignment = Enum.TextXAlignment.Left; row.TextTruncate = Enum.TextTruncate.AtEnd; row.Parent = ui.meleeList
-        cr(row, 4); st(row, isSel and Color3.fromRGB(255, 206, 27) or Color3.fromRGB(90, 90, 70), 1, isSel and 0.15 or 0.60)
+        cr(row, 4); st(row, isSel and Color3.fromRGB(74, 222, 128) or Color3.fromRGB(46, 108, 72), 1, isSel and 0.15 or 0.55)
         local rp = Instance.new("UIPadding"); rp.PaddingLeft = UDim.new(0, 6); rp.Parent = row
 
         local capIdx = idx
