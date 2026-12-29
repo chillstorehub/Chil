@@ -117,7 +117,7 @@ local cfg = {
     killTrialPlr = true, killTrialNow = false, killUseSkill = true, autoResetTrial = false,
     autoChest = false, chestStopRare = false, chestAutoHop = false, chestHopLimit = 20, chestHopMode = "low",
     farmMastery = false, masteryHpPct = 20, masteryTarget = "Blox Fruit", masteryUseF = false,
-    autoRaid = false, raidAutoNext = true, raidAutoAwaken = false, raidChip = "Flame", autoBuyRaidChip = false,
+    autoRaid = false, raidAutoNext = true, raidAutoAwaken = false, raidChip = "Flame", autoBuyRaidChip = false, raidSplitKillAll = true, raidKillAll = false, raidKillAllPlr = false,
     autoTeam = "Pirates",
     autoHopFM = false,
     hopNearFM = true,
@@ -275,6 +275,9 @@ pcall(function()
                     if d.raw ~= nil then cfg.raidAutoAwaken = (d.raw == true) end
                     if type(d.rchip) == "string" and d.rchip ~= "" then cfg.raidChip = d.rchip end
                     if d.rabchip ~= nil then cfg.autoBuyRaidChip = (d.rabchip == true) end
+                    if d.rka ~= nil then cfg.raidKillAll = (d.rka == true) end
+                    if d.rkap ~= nil then cfg.raidKillAllPlr = (d.rkap == true) end
+                    if d.rska ~= nil then cfg.raidSplitKillAll = (d.rska == true) end
                     if type(d.atm) == "string" and (d.atm == "Pirates" or d.atm == "Marines" or d.atm == "Off") then cfg.autoTeam = d.atm end
                     if d.ahfm ~= nil then cfg.autoHopFM = (d.ahfm == true) end
                     if d.hnfm ~= nil then cfg.hopNearFM = (d.hnfm == true) end
@@ -302,7 +305,7 @@ local function saveAll()
                 o = cfg.ord, d = cfg.dis, w = cfg.wh, pg = cfg.ping, br = cfg.beliRaw, fr = cfg.fRaw, tb = cfg.tgBeli, tf = cfg.tgF,
                 mb = cfg.mBeli, mf = cfg.mF, mc = cfg.mCDK, mv = cfg.mV4, sb = cfg.sentBeli, sf = cfg.sentF, sc = cfg.sentCDK, sv = cfg.sentV4,
                 ts = cfg.startTs, cl = cfg.closed, fl = cfg.fixLag, esp = cfg.espOn, espb = cfg.espBox, esph = cfg.espHp, lng = cfg.lang, aim = cfg.aimBody, afov = cfg.aimFovOn, afovr = cfg.aimFovRadius, atc = cfg.aimTeamCheck, awc = cfg.aimWallCheck, atlk = cfg.aimTargetLock, amod = cfg.aimMode, saf = cfg.skillAutoFly, apvp = cfg.autoPvp, aclk = cfg.autoClickM1, macOn = cfg.macroSkill, macFr = cfg.macroFruit, macSw = cfg.macroSword, macMl = cfg.macroMelee, macF = cfg.macroUseF, macDl = cfg.macroDelayMs, wsb = cfg.weaponSwitchBar, scdh = cfg.skillCooldownHud, ahn = cfg.autoHitNear, nhr = cfg.nearPlrRange, aken = cfg.autoKen, abuso = cfg.autoBuso, ar23 = cfg.autoRaceV2V3, afv2 = cfg.autoFlowerV2, aqv3 = cfg.autoQuestV3, atush = cfg.autoTushita, ayama = cfg.autoYama, acdk = cfg.autoCDK, acyb = cfg.autoCyborg, cyblaw = cfg.cyborgFarmLaw, asb = cfg.autoSeaBeast, sbf = cfg.sbUseF, bnm = cfg.boatName, asail = cfg.autoSail, sspd = cfg.sailSpeed, amat = cfg.autoMaterial, midx = cfg.matIdx, agod = cfg.autoGod, adt = cfg.autoDragonTalon, aecl = cfg.autoEClaw, atyr = cfg.autoTyrant, ats = cfg.autoTerrorShark, apre = cfg.autoPrehistoric, adv4 = cfg.autoDracoV4, adv13 = cfg.autoDracoV13, af39q = cfg.autoFarm39Q, f39qd = cfg.farm39QDone, ffly = cfg.freeFly, ffsp = cfg.freeFlySpeed, swk = cfg.speedWalk, wsv = cfg.walkSpeedVal, hjp = cfg.highJump, jvv = cfg.jumpVal, mcon = cfg.moveCtrlOn, jcon = cfg.jumpCtrlOn, dcon = cfg.dashCtrlOn, dpwr = cfg.dashPower, msbst = cfg.moveSpeedBoost, dgst = cfg.dodgeAssistOn, dgrng = cfg.dodgeRange, av4 = cfg.autoV4, abv4 = cfg.autoBuyV4, atr = cfg.autoTrial, atvr = cfg.autoTrainV4Rage, av3f = cfg.autoV3Follow, av3l = cfg.autoV3Loop, aetp = cfg.autoEnterTemple, v3fn = cfg.v3FollowName, v4at = cfg.v4AutoTrain, v4isl = cfg.v4TrainIsland, ff = cfg.flyFollow, sl = cfg.showLogo, arf = cfg.autoRandomFruit, asf = cfg.autoStoreFruit, ae = cfg.autoExec, aeu = cfg.autoExecUrl, mbf = cfg.meleeBackFarm, ktp = cfg.killTrialPlr, kus = cfg.killUseSkill, artr = cfg.autoResetTrial, ach = cfg.autoChest, csr = cfg.chestStopRare, chh = cfg.chestAutoHop, chl = cfg.chestHopLimit, chm = cfg.chestHopMode, fsp = cfg.flySpeed, fms = cfg.farmMastery, mhp = cfg.masteryHpPct, mt = cfg.masteryTarget, muf = cfg.masteryUseF, gm = cfg.glassMode,
-                fo = cfg.farmOn, fi = cfg.farmIsland, aq = cfg.autoQuest, gmb = cfg.gatherMobs, aball = cfg.autoBossAll, stf = cfg.stackFarm, sdk = cfg.stackDoughKing, sri = cfg.stackRipIndra, sel = cfg.stackElite, fh = cfg.farmHeight, wt = cfg.weaponType, ar = cfg.autoRaid, ran = cfg.raidAutoNext, raw = cfg.raidAutoAwaken, rchip = cfg.raidChip, rabchip = cfg.autoBuyRaidChip, atm = cfg.autoTeam, ahfm = cfg.autoHopFM, hnfm = cfg.hopNearFM, whls = cfg.whLeviSpawn, whdg = cfg.whDracoGate, whlh = cfg.whLeviHeart, scv = cfg.uiScale, v9 = true
+                fo = cfg.farmOn, fi = cfg.farmIsland, aq = cfg.autoQuest, gmb = cfg.gatherMobs, aball = cfg.autoBossAll, stf = cfg.stackFarm, sdk = cfg.stackDoughKing, sri = cfg.stackRipIndra, sel = cfg.stackElite, fh = cfg.farmHeight, wt = cfg.weaponType, ar = cfg.autoRaid, ran = cfg.raidAutoNext, raw = cfg.raidAutoAwaken, rchip = cfg.raidChip, rabchip = cfg.autoBuyRaidChip, rka = cfg.raidKillAll, rkap = cfg.raidKillAllPlr, rska = cfg.raidSplitKillAll, atm = cfg.autoTeam, ahfm = cfg.autoHopFM, hnfm = cfg.hopNearFM, whls = cfg.whLeviSpawn, whdg = cfg.whDracoGate, whlh = cfg.whLeviHeart, scv = cfg.uiScale, v9 = true
             }))
         end
     end)
@@ -4884,6 +4887,8 @@ local raid = {
     status = "Tat", desiredPos = nil, noclipConn = nil, holdConn = nil,
     curIsland = 0, lastAwk = 0,
     chipStatus = "San sang", lastChipBuy = 0, buyingChip = false,
+    killAllConn = nil, killAllStatus = "Tat", killAllPlrStatus = "Tat",
+    lastKillAllTick = 0, lastKillAllHit = 0,
     chips = { "Flame", "Ice", "Quake", "Light", "Dark", "Spider", "Rumble", "Magma", "Buddha", "Sand", "Phoenix", "Dough" }
 }
 
@@ -5039,6 +5044,10 @@ function raid.tryAwaken()
     end
 end
 
+function raid.isSplitKillAllActive()
+    return (cfg.autoRaid == true) and (cfg.raidSplitKillAll == true) and ((tonumber(raid.curIsland) or 0) >= 4)
+end
+
 function raid.tick()
     if (not cfg.autoRaid) or fruit.busy or melee.busy then
         if not cfg.autoRaid then raid.setPhysics(false); raid.status = "Tat" end
@@ -5067,28 +5076,42 @@ function raid.tick()
     raid.setPhysics(true)
     local hOff = math.max(tonumber(cfg.farmHeight) or 7, 10)
     local target, inRange, total = raid.findEnemies(root.Position, islPos)
+    local useKillAllNow = (cfg.raidSplitKillAll == true) and (islIdx >= 4)
 
     if target then
         local tRoot = target:FindFirstChild("HumanoidRootPart")
         local tHead = target:FindFirstChild("Head") or tRoot
         if tRoot and tHead then
-            raid.desiredPos = Vector3.new(tRoot.Position.X, tHead.Position.Y + hOff, tRoot.Position.Z)
-            raid.status = string.format("Raid [Dao %d/5]: %s (%d quai)", islIdx, target.Name, total)
-            if (root.Position - tHead.Position).Magnitude <= (hOff + 24) then
+            if useKillAllNow then
+                -- Dao 4 & 5: Dung che do Kill All Universal (giu cao an toan + quet toan dao)
+                raid.desiredPos = Vector3.new(tRoot.Position.X, tHead.Position.Y + math.max(hOff, 14), tRoot.Position.Z)
+                raid.status = string.format("Raid [Dao %d/5 - KILL ALL]: %s (%d quai)", islIdx, target.Name, total)
                 pcall(function()
                     if tRoot.CanCollide then tRoot.CanCollide = false end
                 end)
-                if #inRange > 1 then
-                    farm.doMultiTargetAttack(inRange)
-                else
-                    doSingleTargetAttack(target)
+                raid.stepKillAll(true, islIdx, islPos)
+            else
+                -- Dao 1 -> 3: Danh binh thuong
+                raid.desiredPos = Vector3.new(tRoot.Position.X, tHead.Position.Y + hOff, tRoot.Position.Z)
+                local modeTag = cfg.raidSplitKillAll and " - BTH" or ""
+                raid.status = string.format("Raid [Dao %d/5%s]: %s (%d quai)", islIdx, modeTag, target.Name, total)
+                if (root.Position - tHead.Position).Magnitude <= (hOff + 24) then
+                    pcall(function()
+                        if tRoot.CanCollide then tRoot.CanCollide = false end
+                    end)
+                    if #inRange > 1 then
+                        farm.doMultiTargetAttack(inRange)
+                    else
+                        doSingleTargetAttack(target)
+                    end
                 end
             end
         end
     else
         if cfg.raidAutoNext and islPos then
             raid.desiredPos = islPos + Vector3.new(0, 65, 0)
-            raid.status = string.format("Raid [Dao %d/5]: Qua dao / Cho quai...", islIdx)
+            local modeTag = useKillAllNow and " - KILL ALL" or (cfg.raidSplitKillAll and " - BTH" or "")
+            raid.status = string.format("Raid [Dao %d/5%s]: Qua dao / Cho quai...", islIdx, modeTag)
         else
             raid.desiredPos = root.Position
             raid.status = string.format("Raid [Dao %d/5]: Het quai", islIdx)
@@ -5096,6 +5119,146 @@ function raid.tick()
         if islIdx == 5 then
             raid.tryAwaken()
         end
+    end
+end
+
+-- Kill All Universal (tich hop tu Kill_All_Script_Universal.txt: ho tro tu bat o Dao 4 & 5)
+function raid.stepKillAll(fromSplit, optIslIdx, optIslPos)
+    local splitActive = (fromSplit == true) or raid.isSplitKillAllActive()
+    local doMobKill = (cfg.raidKillAll == true) or splitActive
+    local doPlrKill = (cfg.raidKillAllPlr == true) or splitActive
+
+    if (not doMobKill) and (not doPlrKill) then
+        raid.killAllStatus = "Tat"
+        raid.killAllPlrStatus = "Tat"
+        return
+    end
+    local now = os.clock()
+    if (not fromSplit) and (now - raid.lastKillAllTick < 0.05) then return end
+    raid.lastKillAllTick = now
+
+    local ch = LP.Character
+    if not ch then
+        if doMobKill then raid.killAllStatus = "Cho hoi sinh..." end
+        if doPlrKill then raid.killAllPlrStatus = "Cho hoi sinh..." end
+        return
+    end
+
+    -- Giu nguyen vu khi dang cam (uu tien Sword/Tool co Handle khi Kill All Universal); neu tay trang moi tu trang bi
+    local tool = ch:FindFirstChildOfClass("Tool")
+    if (not tool) and splitActive then
+        tool = equipMeleeAndHaki()
+    end
+    local heldTip = (tool and tool.ToolTip ~= "" and tool.ToolTip) or nil
+    local handle = tool and tool:FindFirstChild("Handle") or nil
+    local hasTouch = (type(firetouchinterest) == "function")
+
+    -- 1. Kill All Quai Raid (workspace.Enemies: firetouchinterest Handle + RegisterHit Blox Fruits)
+    if doMobKill then
+        local enemies = workspace:FindFirstChild("Enemies")
+        local hitMobs = {}
+        if enemies then
+            local islIdx, islPos = optIslIdx, optIslPos
+            if not islIdx then islIdx, islPos = raid.getCurrentIsland() end
+            for _, m in ipairs(enemies:GetChildren()) do
+                if isMobAlive(m) then
+                    local hrp = m:FindFirstChild("HumanoidRootPart")
+                    if hrp then
+                        local okDist = false
+                        if islIdx > 0 and islPos then
+                            okDist = ((hrp.Position - islPos).Magnitude <= 2600)
+                        else
+                            local okD, dVal = pcall(function() return LP:DistanceFromCharacter(hrp.Position) end)
+                            okDist = okD and type(dVal) == "number" and (dVal <= 1000000)
+                        end
+                        if okDist then
+                            table.insert(hitMobs, m)
+                            if hasTouch and handle then
+                                pcall(function() tool:Activate() end)
+                                for _, part in ipairs(m:GetChildren()) do
+                                    if part:IsA("BasePart") then
+                                        pcall(firetouchinterest, handle, part, 0)
+                                        pcall(firetouchinterest, handle, part, 1)
+                                    end
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+        end
+        if #hitMobs > 0 and (now - raid.lastKillAllHit >= 0.12) then
+            raid.lastKillAllHit = now
+            farm.doMultiTargetAttack(hitMobs, heldTip)
+        end
+        if #hitMobs > 0 then
+            local prefix = splitActive and string.format("Dao %d/5 Kill All", tonumber(raid.curIsland) or 4) or "Kill All Raid"
+            raid.killAllStatus = string.format("%s: %d quai%s", prefix, #hitMobs, (handle and " (Touch+Hit)" or " (Hit)"))
+        else
+            raid.killAllStatus = splitActive and "Dao 4-5 Kill All: Cho quai..." or "Kill All Raid: Cho quai spawn..."
+        end
+    else
+        raid.killAllStatus = "Tat"
+    end
+
+    -- 2. Kill All Universal (Players - giu nguyen co che Hold Sword + firetouchinterest tu file goc)
+    if doPlrKill then
+        if not tool or not handle then
+            raid.killAllPlrStatus = splitActive and "Dao 4-5: Cam kiem co Handle de Touch!" or "Cam vu khi co Handle (Hold Sword)!"
+        elseif not hasTouch then
+            raid.killAllPlrStatus = "Executor khong ho tro firetouchinterest!"
+        else
+            local hitPlrs = 0
+            for _, plr in ipairs(Players:GetPlayers()) do
+                if plr ~= LP then
+                    local tChar = getOtherPlayerChar(plr)
+                    local tRoot = tChar and tChar:FindFirstChild("HumanoidRootPart")
+                    local tHum = tChar and tChar:FindFirstChildOfClass("Humanoid")
+                    if tChar and tRoot and tHum and tHum.Health > 0 then
+                        local okD, dVal = pcall(function() return LP:DistanceFromCharacter(tRoot.Position) end)
+                        if okD and type(dVal) == "number" and dVal <= 1000000 then
+                            hitPlrs = hitPlrs + 1
+                            pcall(function() tool:Activate() end)
+                            for _, part in ipairs(tChar:GetChildren()) do
+                                if part:IsA("BasePart") then
+                                    pcall(firetouchinterest, handle, part, 0)
+                                    pcall(firetouchinterest, handle, part, 1)
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+            raid.killAllPlrStatus = (hitPlrs > 0)
+                and string.format("Kill All Universal: %d nguoi (Hold Sword)", hitPlrs)
+                or (splitActive and "Dao 4-5 Universal: Dang chay (Hold Sword)" or "Kill All Universal: Khong co muc tieu")
+        end
+    else
+        raid.killAllPlrStatus = "Tat"
+    end
+end
+
+function raid.initKillAll()
+    if raid.killAllConn then return end
+    raid.killAllConn = RunService.RenderStepped:Connect(function()
+        if (not gui) or (not gui.Parent) then
+            raid.cleanupKillAll()
+            return
+        end
+        if cfg.raidKillAll or cfg.raidKillAllPlr or raid.isSplitKillAllActive() then
+            pcall(raid.stepKillAll)
+        end
+    end)
+end
+
+function raid.cleanupKillAll()
+    cfg.raidKillAll = false
+    cfg.raidKillAllPlr = false
+    raid.killAllStatus = "Tat"
+    raid.killAllPlrStatus = "Tat"
+    if raid.killAllConn then
+        pcall(function() raid.killAllConn:Disconnect() end)
+        raid.killAllConn = nil
     end
 end
 
@@ -6264,6 +6427,7 @@ function srv.leviWh.step()
 end
 
 function srv.leviWh.init()
+raid.initKillAll()
     if srv.leviWh.loopThread then return end
     srv.leviWh.huntStartTs = os.time()
     srv.leviWh.loopThread = task.spawn(function()
@@ -7060,7 +7224,7 @@ function weaponSwitch.ensureBar()
     f.Visible = cfg.weaponSwitchBar
     f.Parent = gui
     cr(f, 9)
-    st(f, Color3.fromRGB(34, 197, 94), 1.2, 0.25)
+    st(f, Color3.fromRGB(14, 165, 233), 1.2, 0.22)
     mkDrag(f, f)
 
     local lay = Instance.new("UIListLayout")
@@ -7162,7 +7326,7 @@ function skillCD.ensureHud()
     f.Visible = cfg.skillCooldownHud
     f.Parent = gui
     cr(f, 9)
-    st(f, Color3.fromRGB(34, 197, 94), 1.2, 0.25)
+    st(f, Color3.fromRGB(14, 165, 233), 1.2, 0.22)
     mkDrag(f, f)
 
     local tl = Instance.new("TextLabel")
@@ -14369,18 +14533,18 @@ esp.plrLeaveConn = Players.PlayerRemoving:Connect(function(plr) if plr then esp.
 
 ui.avUrl = "rbxthumb://type=AvatarHeadShot&id=" .. tostring(LP.UserId) .. "&w=150&h=150"
 
--- ================= 1. CUA SO CHINH CHILL STORE - RAW UI (EMERALD GREEN / DARK EDITION) =================
+-- ================= 1. CUA SO CHINH CHILL STORE - OCEAN BLUE GLASS EDITION =================
 ui.raw = {}
 ui.pageCurrentSection = {}
 ui.allSections = {}
 ui.pmt = {
-    Accent = Color3.fromRGB(34, 197, 94),
-    Glass  = Color3.fromRGB(14, 20, 17),
-    White  = Color3.fromRGB(236, 250, 242),
-    Text   = Color3.fromRGB(236, 250, 242),
-    Sub    = Color3.fromRGB(162, 198, 176),
-    Dim    = Color3.fromRGB(28, 41, 34),
-    Green  = Color3.fromRGB(74, 222, 128),
+    Accent = Color3.fromRGB(14, 165, 233),
+    Glass  = Color3.fromRGB(8, 36, 66),
+    White  = Color3.fromRGB(238, 249, 255),
+    Text   = Color3.fromRGB(238, 249, 255),
+    Sub    = Color3.fromRGB(170, 218, 245),
+    Dim    = Color3.fromRGB(12, 54, 94),
+    Green  = Color3.fromRGB(56, 189, 248),
     Red    = Color3.fromRGB(255, 92, 92),
     Font     = Enum.Font.GothamMedium,
     FontBold = Enum.Font.GothamBold,
@@ -14390,7 +14554,7 @@ ui.pmt = {
     state    = "panel",
     centerIdx = 1,
     activeIdx = 2,
-    glassTr  = 0.04,
+    glassTr  = 0.88,
     winName  = "CHILL STORE",
     onTabOpened = nil
 }
@@ -14398,37 +14562,37 @@ ui.pmt = {
 do
     local DisableAnimation = LP:FindFirstChild("PlayerGui") and LP.PlayerGui:FindFirstChild("TouchGui") ~= nil
     local T1UIColor = {
-        ["Border Color"] = Color3.fromRGB(34, 197, 94),
-        ["Click Effect Color"] = Color3.fromRGB(220, 252, 231),
-        ["Setting Icon Color"] = Color3.fromRGB(220, 252, 231),
+        ["Border Color"] = Color3.fromRGB(14, 165, 233),
+        ["Click Effect Color"] = Color3.fromRGB(224, 242, 254),
+        ["Setting Icon Color"] = Color3.fromRGB(224, 242, 254),
         ["Logo Image"] = "rbxassetid://137672958847663",
-        ["Search Icon Color"] = Color3.fromRGB(210, 245, 224),
-        ["Search Icon Highlight Color"] = Color3.fromRGB(74, 222, 128),
-        ["GUI Text Color"] = Color3.fromRGB(236, 250, 242),
-        ["Text Color"] = Color3.fromRGB(236, 250, 242),
-        ["Placeholder Text Color"] = Color3.fromRGB(140, 176, 155),
-        ["Title Text Color"] = Color3.fromRGB(74, 222, 128),
-        ["Background Main Color"] = Color3.fromRGB(14, 20, 17),
-        ["Background 1 Color"] = Color3.fromRGB(20, 29, 24),
-        ["Background 1 Transparency"] = 0.06,
-        ["Background 2 Color"] = Color3.fromRGB(28, 41, 34),
-        ["Background 3 Color"] = Color3.fromRGB(24, 36, 30),
-        ["Stroke Color"] = Color3.fromRGB(46, 108, 72),
-        ["Page Selected Color"] = Color3.fromRGB(74, 222, 128),
-        ["Section Text Color"] = Color3.fromRGB(215, 248, 228),
-        ["Section Underline Color"] = Color3.fromRGB(34, 197, 94),
-        ["Toggle Border Color"] = Color3.fromRGB(34, 197, 94),
-        ["Toggle Checked Color"] = Color3.fromRGB(74, 222, 128),
-        ["Toggle Desc Color"] = Color3.fromRGB(162, 198, 176),
-        ["Button Color"] = Color3.fromRGB(34, 197, 94),
-        ["Label Color"] = Color3.fromRGB(28, 41, 34),
-        ["Dropdown Icon Color"] = Color3.fromRGB(220, 252, 231),
-        ["Dropdown Selected Color"] = Color3.fromRGB(34, 197, 94),
-        ["Dropdown Selected Check Color"] = Color3.fromRGB(22, 163, 74),
-        ["Textbox Highlight Color"] = Color3.fromRGB(74, 222, 128),
-        ["Box Highlight Color"] = Color3.fromRGB(34, 197, 94),
-        ["Slider Line Color"] = Color3.fromRGB(34, 197, 94),
-        ["Slider Highlight Color"] = Color3.fromRGB(74, 222, 128),
+        ["Search Icon Color"] = Color3.fromRGB(186, 230, 253),
+        ["Search Icon Highlight Color"] = Color3.fromRGB(56, 189, 248),
+        ["GUI Text Color"] = Color3.fromRGB(238, 249, 255),
+        ["Text Color"] = Color3.fromRGB(238, 249, 255),
+        ["Placeholder Text Color"] = Color3.fromRGB(148, 200, 232),
+        ["Title Text Color"] = Color3.fromRGB(56, 189, 248),
+        ["Background Main Color"] = Color3.fromRGB(6, 32, 60),
+        ["Background 1 Color"] = Color3.fromRGB(10, 56, 102),
+        ["Background 1 Transparency"] = 0.16,
+        ["Background 2 Color"] = Color3.fromRGB(14, 68, 120),
+        ["Background 3 Color"] = Color3.fromRGB(12, 64, 114),
+        ["Stroke Color"] = Color3.fromRGB(56, 189, 248),
+        ["Page Selected Color"] = Color3.fromRGB(56, 189, 248),
+        ["Section Text Color"] = Color3.fromRGB(224, 246, 255),
+        ["Section Underline Color"] = Color3.fromRGB(56, 189, 248),
+        ["Toggle Border Color"] = Color3.fromRGB(56, 189, 248),
+        ["Toggle Checked Color"] = Color3.fromRGB(14, 165, 233),
+        ["Toggle Desc Color"] = Color3.fromRGB(176, 222, 248),
+        ["Button Color"] = Color3.fromRGB(14, 165, 233),
+        ["Label Color"] = Color3.fromRGB(14, 68, 120),
+        ["Dropdown Icon Color"] = Color3.fromRGB(224, 242, 254),
+        ["Dropdown Selected Color"] = Color3.fromRGB(14, 165, 233),
+        ["Dropdown Selected Check Color"] = Color3.fromRGB(2, 132, 199),
+        ["Textbox Highlight Color"] = Color3.fromRGB(56, 189, 248),
+        ["Box Highlight Color"] = Color3.fromRGB(56, 189, 248),
+        ["Slider Line Color"] = Color3.fromRGB(14, 165, 233),
+        ["Slider Highlight Color"] = Color3.fromRGB(56, 189, 248),
         ["Tween Animation 1 Speed"] = DisableAnimation and 0 or 0.20,
         ["Tween Animation 2 Speed"] = DisableAnimation and 0 or 0.35,
         ["Tween Animation 3 Speed"] = DisableAnimation and 0 or 0.10,
@@ -14436,6 +14600,7 @@ do
     }
     env.UIColor = T1UIColor
     ui.raw.C = T1UIColor
+    ui.raw.pageContainers = {}
 
     local function rgbStr(c)
         return string.format("%d,%d,%d", math.floor(c.R * 255), math.floor(c.G * 255), math.floor(c.B * 255))
@@ -14448,7 +14613,7 @@ do
     end
 
     function ui.pmt.glassStroke(parent, tr, th)
-        return st(parent, T1UIColor["Stroke Color"], th or 1, tr or 0.20)
+        return st(parent, T1UIColor["Stroke Color"], th or 1, tr or 0.28)
     end
 
     function ui.pmt.glassSheen(parent, rad, tr)
@@ -14456,7 +14621,7 @@ do
         l.Size = UDim2.new(1, -16, 0, 1)
         l.Position = UDim2.new(0, 8, 0, 1)
         l.BackgroundColor3 = T1UIColor["Border Color"]
-        l.BackgroundTransparency = tr or 0.45
+        l.BackgroundTransparency = tr or 0.40
         l.BorderSizePixel = 0
         l.ZIndex = 12
         l.Parent = parent
@@ -14464,7 +14629,7 @@ do
         return l
     end
 
-    -- === HE THONG THONG BAO RAW UI (XANH LA CAY - GOC PHAI DUOI) ===
+    -- === HE THONG THONG BAO OCEAN BLUE (GOC PHAI DUOI) ===
     local NotiContainer = Instance.new("Frame")
     NotiContainer.Name = "NotiContainer"
     NotiContainer.AnchorPoint = Vector2.new(1, 1)
@@ -14500,9 +14665,10 @@ do
         Noticontainer.Size = UDim2.new(1, 0, 0, 0)
         Noticontainer.AutomaticSize = Enum.AutomaticSize.Y
         Noticontainer.BackgroundColor3 = T1UIColor["Background 3 Color"]
+        Noticontainer.BackgroundTransparency = 0.12
         Noticontainer.Parent = NotiFrame
-        cr(Noticontainer, 5)
-        st(Noticontainer, T1UIColor["Border Color"], 1, 0.30)
+        cr(Noticontainer, 6)
+        st(Noticontainer, T1UIColor["Border Color"], 1.2, 0.22)
 
         local pad = Instance.new("UIPadding")
         pad.PaddingTop = UDim.new(0, 6); pad.PaddingBottom = UDim.new(0, 7)
@@ -14603,7 +14769,7 @@ do
     end
     env._csGlassNotify = ui.pmt.notify
 
-    -- === CUA SO CHINH RAW UI - XANH LA CAY (629 x 359) ===
+    -- === CUA SO CHINH - MENU CHINH GIUA XANH NUOC BIEN, XUNG QUANH TRONG SUOT (629 x 359) ===
     local mainWin = Instance.new("Frame")
     mainWin.Name = "Main"
     mainWin.BackgroundTransparency = 1
@@ -14624,52 +14790,45 @@ do
     Shadow.AnchorPoint = Vector2.new(0.5, 0.5)
     Shadow.BackgroundTransparency = 1
     Shadow.Position = UDim2.new(0.5, 0, 0.5, 0)
-    Shadow.Size = UDim2.new(1, 40, 1, 40)
+    Shadow.Size = UDim2.new(1, 36, 1, 36)
     Shadow.ZIndex = 0
     Shadow.Image = "rbxassetid://5028857084"
-    Shadow.ImageColor3 = Color3.fromRGB(10, 40, 22)
-    Shadow.ImageTransparency = 0.25
+    Shadow.ImageColor3 = Color3.fromRGB(14, 165, 233)
+    Shadow.ImageTransparency = 0.72
     Shadow.ScaleType = Enum.ScaleType.Slice
     Shadow.SliceCenter = Rect.new(24, 24, 276, 276)
     Shadow.Parent = mainWin
 
+    -- Khung vien ngoai TRONG SUOT de lo nen game xung quanh menu
     local MainContainer = Instance.new("Frame")
     MainContainer.Name = "MainContainer"
-    MainContainer.BackgroundColor3 = T1UIColor["Background Main Color"]
-    MainContainer.BackgroundTransparency = 0.04
+    MainContainer.BackgroundColor3 = Color3.fromRGB(8, 42, 78)
+    MainContainer.BackgroundTransparency = 0.88
     MainContainer.BorderSizePixel = 0
     MainContainer.Size = UDim2.new(1, 0, 1, 0)
     MainContainer.ZIndex = 2
     MainContainer.Parent = mainWin
-    cr(MainContainer, 6)
-    st(MainContainer, T1UIColor["Border Color"], 1.3, 0.25)
+    cr(MainContainer, 8)
+    st(MainContainer, T1UIColor["Border Color"], 1.4, 0.25)
     ui.pmt.island = MainContainer
 
-    local mainGrad = Instance.new("UIGradient")
-    mainGrad.Color = ColorSequence.new({
-        ColorSequenceKeypoint.new(0, Color3.fromRGB(22, 34, 27)),
-        ColorSequenceKeypoint.new(1, Color3.fromRGB(12, 18, 15))
-    })
-    mainGrad.Rotation = 90
-    mainGrad.Parent = MainContainer
-
-    -- TopMain Header (Chi keo tha o thanh tieu de TopMain de khong nuot click/cuon ben duoi!)
+    -- TopMain Header (Xanh nuoc bien trong suot nhe, keo tha o thanh tieu de)
     local TopMain = Instance.new("Frame")
     TopMain.Name = "TopMain"
-    TopMain.BackgroundColor3 = Color3.fromRGB(18, 28, 22)
-    TopMain.BackgroundTransparency = 0.25
+    TopMain.BackgroundColor3 = Color3.fromRGB(8, 48, 88)
+    TopMain.BackgroundTransparency = 0.42
     TopMain.BorderSizePixel = 0
     TopMain.Size = UDim2.new(1, 0, 0, 29)
     TopMain.ZIndex = 3
     TopMain.Parent = MainContainer
-    cr(TopMain, 6)
+    cr(TopMain, 7)
     ui.pHead = TopMain
     mkDrag(TopMain, mainWin)
 
     local TopStroke = Instance.new("Frame")
     TopStroke.Name = "TopStroke"
     TopStroke.BackgroundColor3 = T1UIColor["Border Color"]
-    TopStroke.BackgroundTransparency = 0.45
+    TopStroke.BackgroundTransparency = 0.35
     TopStroke.BorderSizePixel = 0
     TopStroke.Position = UDim2.new(0, 0, 1, -1)
     TopStroke.Size = UDim2.new(1, 0, 0, 1)
@@ -14721,6 +14880,7 @@ do
     ui.pFpsMini.Position = UDim2.new(1, -104, 0.5, 0)
     ui.pFpsMini.Size = UDim2.new(0, 48, 0, 20)
     ui.pFpsMini.BackgroundColor3 = T1UIColor["Background 2 Color"]
+    ui.pFpsMini.BackgroundTransparency = 0.25
     ui.pFpsMini.Text = "60 FPS"
     ui.pFpsMini.TextColor3 = ui.pmt.Green
     ui.pFpsMini.Font = Enum.Font.GothamBold
@@ -14734,6 +14894,7 @@ do
         b.Position = UDim2.new(1, xOff, 0.5, 0)
         b.Size = UDim2.new(0, 26, 0, 20)
         b.BackgroundColor3 = bgCol or T1UIColor["Background 2 Color"]
+        b.BackgroundTransparency = 0.20
         b.Font = Enum.Font.GothamBold
         b.Text = txt
         b.TextSize = 11
@@ -14744,48 +14905,41 @@ do
     end
     ui.pinHeadBtn = mkTopBtn(-72, "-", T1UIColor["Background 2 Color"], T1UIColor["Title Text Color"])
     ui.zoomPopBtn = mkTopBtn(-40, "[]", T1UIColor["Background 2 Color"], T1UIColor["GUI Text Color"])
-    ui.pClose     = mkTopBtn(-8,  "X", Color3.fromRGB(190, 52, 56), Color3.fromRGB(255, 255, 255))
+    ui.pClose     = mkTopBtn(-8,  "X", Color3.fromRGB(205, 52, 62), Color3.fromRGB(255, 255, 255))
 
-    -- Body Container
+    -- Body Container (trong suot)
     local Concacontainer = Instance.new("Frame")
     Concacontainer.Name = "Concacontainer"
     Concacontainer.BackgroundTransparency = 1
     Concacontainer.ClipsDescendants = true
-    Concacontainer.Position = UDim2.new(0, 0, 0, 32)
-    Concacontainer.Size = UDim2.new(1, 0, 1, -35)
+    Concacontainer.Position = UDim2.new(0, 0, 0, 33)
+    Concacontainer.Size = UDim2.new(1, 0, 1, -36)
     Concacontainer.ZIndex = 2
     Concacontainer.Parent = MainContainer
 
-    -- Left Sidebar (PageControl 180px)
+    -- Left Sidebar (kinh mo trong suot anh xanh nuoc bien)
     local PageControl = Instance.new("Frame")
     PageControl.Name = "Background1"
     PageControl.Position = UDim2.new(0, 5, 0, 0)
-    PageControl.Size = UDim2.new(0, 180, 1, -2)
-    PageControl.BackgroundColor3 = T1UIColor["Background 1 Color"]
-    PageControl.BackgroundTransparency = 0.06
+    PageControl.Size = UDim2.new(0, 174, 1, -2)
+    PageControl.BackgroundColor3 = Color3.fromRGB(8, 38, 68)
+    PageControl.BackgroundTransparency = 0.56
     PageControl.Parent = Concacontainer
-    cr(PageControl, 5)
-    st(PageControl, T1UIColor["Stroke Color"], 1, 0.25)
+    cr(PageControl, 6)
+    st(PageControl, T1UIColor["Stroke Color"], 1, 0.35)
     ui.pmt.pageControl = PageControl
-
-    local pcGrad = Instance.new("UIGradient")
-    pcGrad.Color = ColorSequence.new({
-        ColorSequenceKeypoint.new(0, Color3.fromRGB(22, 33, 27)),
-        ColorSequenceKeypoint.new(1, Color3.fromRGB(16, 24, 20))
-    })
-    pcGrad.Rotation = 90
-    pcGrad.Parent = PageControl
 
     -- Global Search Box trong Sidebar
     local PageSearch = Instance.new("Frame")
     PageSearch.Name = "PageSearch"
     PageSearch.AnchorPoint = Vector2.new(1, 0)
-    PageSearch.BackgroundColor3 = T1UIColor["Background 2 Color"]
+    PageSearch.BackgroundColor3 = Color3.fromRGB(10, 52, 92)
+    PageSearch.BackgroundTransparency = 0.25
     PageSearch.Position = UDim2.new(1, -5, 0, 5)
-    PageSearch.Size = UDim2.new(0, 170, 0, 25)
+    PageSearch.Size = UDim2.new(0, 164, 0, 25)
     PageSearch.ClipsDescendants = true
     PageSearch.Parent = PageControl
-    cr(PageSearch, 4)
+    cr(PageSearch, 5)
     st(PageSearch, T1UIColor["Stroke Color"], 1, 0.45)
 
     local SearchIcon = Instance.new("ImageLabel")
@@ -14835,18 +14989,18 @@ do
     clPad.PaddingBottom = UDim.new(0, 6)
     clPad.Parent = ControlList
 
-    -- Right Content (MainPage 434px - KHONG dung UIPageLayout de tranh an trang/loi nhay trang!)
+    -- Khu vuc Noi Dung Chinh (Menu Chinh Giua mau Xanh Nuoc Bien noi bat!)
     local MainPage = Instance.new("Frame")
     MainPage.Name = "MainPage"
     MainPage.BackgroundTransparency = 1
     MainPage.ClipsDescendants = true
-    MainPage.Position = UDim2.new(0, 190, 0, 0)
-    MainPage.Size = UDim2.new(0, 434, 1, -2)
+    MainPage.Position = UDim2.new(0, 184, 0, 0)
+    MainPage.Size = UDim2.new(0, 440, 1, -2)
     MainPage.Parent = Concacontainer
     ui.contentArea = MainPage
     ui.raw.mainPage = MainPage
 
-    -- === NUT LOGO TRON AN/HIEN MENU RAW UI (VIEN XANH LA CAY - GOC TRAI DUOI) ===
+    -- === NUT LOGO TRON AN/HIEN MENU (VIEN XANH NUOC BIEN - GOC TRAI DUOI) ===
     local btnHide = Instance.new("TextButton")
     btnHide.Name = "ChillStore_RawToggleBtn"
     btnHide.BackgroundTransparency = 1
@@ -14862,11 +15016,11 @@ do
     btnHideFrame.AnchorPoint = Vector2.new(0.5, 0.5)
     btnHideFrame.Size = UDim2.new(1, 0, 1, 0)
     btnHideFrame.Position = UDim2.new(0.5, 0, 0.5, 0)
-    btnHideFrame.BackgroundColor3 = Color3.fromRGB(16, 26, 20)
-    btnHideFrame.BackgroundTransparency = 0.08
+    btnHideFrame.BackgroundColor3 = Color3.fromRGB(8, 46, 86)
+    btnHideFrame.BackgroundTransparency = 0.14
     btnHideFrame.Parent = btnHide
     cr(btnHideFrame, 25)
-    st(btnHideFrame, T1UIColor["Border Color"], 1.8, 0.12)
+    st(btnHideFrame, T1UIColor["Border Color"], 1.8, 0.10)
 
     local imgHide = Instance.new("ImageLabel")
     imgHide.Image = T1UIColor["Logo Image"]
@@ -14881,7 +15035,7 @@ do
         local opened = mainWin.Visible
         local sz = opened and 38 or 30
         TweenService:Create(imgHide, TweenInfo.new(DisableAnimation and 0 or 0.2), { Size = UDim2.new(0, sz, 0, sz) }):Play()
-        TweenService:Create(btnHideFrame, TweenInfo.new(DisableAnimation and 0 or 0.2), { BackgroundTransparency = opened and 0.05 or 0.25 }):Play()
+        TweenService:Create(btnHideFrame, TweenInfo.new(DisableAnimation and 0 or 0.2), { BackgroundTransparency = opened and 0.10 or 0.30 }):Play()
     end
     ui.raw.syncToggleBtn = syncRawToggleBtnVisual
 
@@ -14946,12 +15100,14 @@ do
     end
     function ui.pmt.layoutTabs() end
 
-    ui.raw.tabOrder = { [2]=1, [5]=2, [9]=3, [6]=4, [7]=5, [3]=6, [4]=7, [1]=8, [8]=9 }
+    -- Thu tu Sidebar gon gang theo nhom chuc nang:
+    -- 1.Farm | 2.Stack Farm | 3.Raid + Fruit | 4.Upgrade V4 | 5.Setting | 6.PVP | 7.Vo/Melee | 8.Hop Server | 9.Don Hang | 10.Webhook
+    ui.raw.tabOrder = { [2]=1, [10]=2, [3]=3, [7]=4, [6]=5, [5]=6, [4]=7, [9]=8, [1]=9, [8]=10 }
 end
 
 local pop = ui.pmt.panelGroup
 
--- === TAO TAB SIDEBAR + PAGE CONTAINER RAW UI (AUTOMATIC SIZE + SEARCH SECTION) ===
+-- === TAO TAB SIDEBAR + PAGE CONTAINER OCEAN BLUE ===
 function ui.mkSidebarTab(idx, iconTxt, nameTxt)
     local C = ui.raw.C
     local ord = ui.raw.tabOrder[idx] or idx
@@ -14964,12 +15120,12 @@ function ui.mkSidebarTab(idx, iconTxt, nameTxt)
     PageName.Parent = ui.raw.controlList
 
     local Frame = Instance.new("Frame")
-    Frame.BackgroundColor3 = Color3.fromRGB(26, 46, 35)
+    Frame.BackgroundColor3 = Color3.fromRGB(14, 116, 178)
     Frame.BackgroundTransparency = 1
     Frame.Position = UDim2.new(0, 4, 0, 0)
     Frame.Size = UDim2.new(1, -4, 1, 0)
     Frame.Parent = PageName
-    cr(Frame, 4)
+    cr(Frame, 5)
 
     local InLine = Instance.new("Frame")
     InLine.Name = "PageInLine"
@@ -15002,17 +15158,28 @@ function ui.mkSidebarTab(idx, iconTxt, nameTxt)
     PageButton.ZIndex = 5
     PageButton.Parent = PageName
 
+    -- Menu Chinh Giua mau Xanh Nuoc Bien noi bat
     local PageContainer = Instance.new("Frame")
     PageContainer.Name = "Page" .. tostring(idx)
-    PageContainer.BackgroundColor3 = C["Background 1 Color"]
-    PageContainer.BackgroundTransparency = C["Background 1 Transparency"]
+    PageContainer.BackgroundColor3 = Color3.fromRGB(10, 62, 114)
+    PageContainer.BackgroundTransparency = 0.14
     PageContainer.BorderSizePixel = 0
     PageContainer.Position = UDim2.new(0, 0, 0, 0)
     PageContainer.Size = UDim2.fromScale(1, 1)
     PageContainer.Visible = false
     PageContainer.Parent = ui.raw.mainPage
-    cr(PageContainer, 5)
-    st(PageContainer, C["Stroke Color"], 1, 0.30)
+    cr(PageContainer, 6)
+    st(PageContainer, C["Border Color"], 1.3, 0.22)
+    table.insert(ui.raw.pageContainers, PageContainer)
+
+    local pgGrad = Instance.new("UIGradient")
+    pgGrad.Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(14, 86, 148)),
+        ColorSequenceKeypoint.new(0.55, Color3.fromRGB(10, 62, 114)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(7, 42, 82))
+    })
+    pgGrad.Rotation = 90
+    pgGrad.Parent = PageContainer
 
     local PageTitle = Instance.new("TextLabel")
     PageTitle.BackgroundTransparency = 1
@@ -15022,7 +15189,7 @@ function ui.mkSidebarTab(idx, iconTxt, nameTxt)
     PageTitle.Text = nameTxt
     PageTitle.TextSize = 15
     PageTitle.TextXAlignment = Enum.TextXAlignment.Left
-    PageTitle.TextColor3 = C["Title Text Color"]
+    PageTitle.TextColor3 = Color3.fromRGB(186, 236, 255)
     PageTitle.Parent = PageContainer
 
     local pg = Instance.new("ScrollingFrame")
@@ -15035,7 +15202,7 @@ function ui.mkSidebarTab(idx, iconTxt, nameTxt)
     pg.CanvasSize = UDim2.new(0, 0, 0, 0)
     pg.AutomaticCanvasSize = Enum.AutomaticSize.Y
     pg.ScrollBarThickness = 5
-    pg.ScrollBarImageColor3 = C["Border Color"]
+    pg.ScrollBarImageColor3 = C["Title Text Color"]
     pg.ScrollingEnabled = true
     pg.VerticalScrollBarInset = Enum.ScrollBarInset.Always
     pg.Parent = PageContainer
@@ -15053,13 +15220,15 @@ function ui.mkSidebarTab(idx, iconTxt, nameTxt)
     -- Thanh Search rieng theo Section goc phai tren moi trang
     local PgSearch = Instance.new("Frame")
     PgSearch.AnchorPoint = Vector2.new(1, 0)
-    PgSearch.BackgroundColor3 = C["Background 2 Color"]
+    PgSearch.BackgroundColor3 = Color3.fromRGB(8, 46, 86)
+    PgSearch.BackgroundTransparency = 0.20
     PgSearch.Position = UDim2.new(1, -6, 0, 4)
     PgSearch.Size = UDim2.new(0, 20, 0, 20)
     PgSearch.ClipsDescendants = true
     PgSearch.ZIndex = 4
     PgSearch.Parent = PageContainer
-    cr(PgSearch, 3)
+    cr(PgSearch, 4)
+    st(PgSearch, C["Stroke Color"], 1, 0.55)
 
     local PgSearchIcon = Instance.new("ImageLabel")
     PgSearchIcon.AnchorPoint = Vector2.new(0, 0.5)
@@ -15129,18 +15298,19 @@ function ui.mkSidebarTab(idx, iconTxt, nameTxt)
     return pg
 end
 
--- Tao 9 Tab giu dung bien cu cua Chill Store
-local pgOrder   = ui.mkSidebarTab(1, "DH", "Don Hang")
-local pgFarm    = ui.mkSidebarTab(2, "FM", "Farm")
-local pgFruits  = ui.mkSidebarTab(3, "FR", "Fruits")
-local pgMelee   = ui.mkSidebarTab(4, "VO", "Vo / Melee")
-local pgPvP     = ui.mkSidebarTab(5, "PP", "PVP")
-local pgEsp     = ui.mkSidebarTab(6, "ST", "Setting")
-local pgRace    = ui.mkSidebarTab(7, "V4", "Upgrade Race")
-local pgWebhook = ui.mkSidebarTab(8, "WH", "Webhook")
-ui.pgHop        = ui.mkSidebarTab(9, "SV", "Hop Server")
+-- Tao 10 Tab da sap xep gon gang theo yeu cau
+local pgOrder   = ui.mkSidebarTab(1,  "DH", "Don Hang")
+local pgFarm    = ui.mkSidebarTab(2,  "FM", "Farm")
+local pgFruits  = ui.mkSidebarTab(3,  "RF", "Raid + Fruit")
+local pgMelee   = ui.mkSidebarTab(4,  "VO", "Vo / Melee")
+local pgPvP     = ui.mkSidebarTab(5,  "PP", "PVP")
+local pgEsp     = ui.mkSidebarTab(6,  "ST", "Setting")
+local pgRace    = ui.mkSidebarTab(7,  "V4", "Upgrade V4")
+local pgWebhook = ui.mkSidebarTab(8,  "WH", "Webhook")
+ui.pgHop        = ui.mkSidebarTab(9,  "SV", "Hop Server")
+ui.pgStack      = ui.mkSidebarTab(10, "BS", "Stack Farm")
 
--- ================= HELPER SECTION / CARD / TOGGLE / ACTION / INPUT (XANH LA CAY) =================
+-- ================= HELPER SECTION / CARD / TOGGLE / ACTION / INPUT (OCEAN BLUE) =================
 ui.cardOrder = 0
 function ui.nextOrd() ui.cardOrder = ui.cardOrder + 1; return ui.cardOrder end
 
@@ -15156,20 +15326,19 @@ function ui.mkSection(parent, text)
     local Section = Instance.new("Frame")
     Section.Name = tostring(text) .. "_Dot"
     Section.LayoutOrder = ui.nextOrd()
-    -- Dung AutomaticSize.Y de khong bao gio bi cat mat card khi tab dang an!
     Section.Size = UDim2.new(1, -6, 0, 0)
     Section.AutomaticSize = Enum.AutomaticSize.Y
-    Section.BackgroundColor3 = C["Background 3 Color"]
-    Section.BackgroundTransparency = 0.16
+    Section.BackgroundColor3 = Color3.fromRGB(12, 70, 126)
+    Section.BackgroundTransparency = 0.22
     Section.BorderSizePixel = 0
     Section.Parent = parent
-    cr(Section, 5)
-    st(Section, C["Stroke Color"], 1, 0.25)
+    cr(Section, 6)
+    st(Section, C["Stroke Color"], 1, 0.42)
 
     local sGrad = Instance.new("UIGradient")
     sGrad.Color = ColorSequence.new({
-        ColorSequenceKeypoint.new(0, Color3.fromRGB(24, 38, 30)),
-        ColorSequenceKeypoint.new(1, Color3.fromRGB(18, 29, 23))
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(16, 88, 152)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(9, 54, 100))
     })
     sGrad.Rotation = 90
     sGrad.Parent = Section
@@ -15228,12 +15397,12 @@ function ui.mkBaseCard(parent, h, searchKey)
     local f = Instance.new("Frame")
     f.LayoutOrder = ui.nextOrd()
     f.Size = UDim2.new(1, -10, 0, h or 50)
-    f.BackgroundColor3 = C["Background 1 Color"]
-    f.BackgroundTransparency = C["Background 1 Transparency"]
+    f.BackgroundColor3 = Color3.fromRGB(9, 48, 88)
+    f.BackgroundTransparency = 0.18
     f.BorderSizePixel = 0
     f.ClipsDescendants = true
     f.Parent = host
-    cr(f, 5)
+    cr(f, 6)
     st(f, C["Stroke Color"], 1, 0.55)
     table.insert(ui.cards, f)
     if searchKey then
@@ -15270,7 +15439,7 @@ function ui.mkCardLabels(card, title, sub, rightSpace)
     return t, s
 end
 
--- Toggle Checkbox kieu Raw UI (Xanh la cay)
+-- Toggle Checkbox Ocean Blue
 function ui.mkToggleCard(parent, title, sub)
     local C = ui.raw.C
     local card = ui.mkBaseCard(parent, 46, title .. " " .. sub)
@@ -15289,7 +15458,7 @@ function ui.mkToggleCard(parent, title, sub)
     check.AnchorPoint = Vector2.new(0.5, 0.5)
     check.Position = UDim2.new(0.5, 0, 0.5, 0)
     check.Size = UDim2.new(0, 0, 0, 0)
-    check.BackgroundColor3 = C["Toggle Checked Color"]
+    check.BackgroundColor3 = Color3.fromRGB(56, 189, 248)
     check.BorderSizePixel = 0
     check.Parent = checkbox
     cr(check, 2)
@@ -15314,7 +15483,7 @@ function ui.mkToggleCard(parent, title, sub)
     return obj
 end
 
--- Button Card kieu Raw UI (Nut Gradient Xanh La Cay + Hover Scale + Click Ripple)
+-- Button Card Ocean Blue (Gradient Xanh Nuoc Bien + Hover Scale + Click Ripple)
 function ui.mkActionCard(parent, title, sub, btnTxt)
     local C = ui.raw.C
     local card = ui.mkBaseCard(parent, 46, title .. " " .. sub)
@@ -15340,10 +15509,10 @@ function ui.mkActionCard(parent, title, sub, btnTxt)
 
     local bgGrad = Instance.new("UIGradient")
     bgGrad.Color = ColorSequence.new({
-        ColorSequenceKeypoint.new(0, Color3.fromRGB(74, 222, 128)),
-        ColorSequenceKeypoint.new(0.45, Color3.fromRGB(34, 197, 94)),
-        ColorSequenceKeypoint.new(0.75, Color3.fromRGB(22, 163, 74)),
-        ColorSequenceKeypoint.new(1, Color3.fromRGB(21, 128, 61))
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(56, 189, 248)),
+        ColorSequenceKeypoint.new(0.45, Color3.fromRGB(14, 165, 233)),
+        ColorSequenceKeypoint.new(0.75, Color3.fromRGB(2, 132, 199)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(3, 105, 161))
     })
     bgGrad.Rotation = 90
     bgGrad.Parent = ClickArea
@@ -15353,7 +15522,7 @@ function ui.mkActionCard(parent, title, sub, btnTxt)
     gloss.Position = UDim2.new(0.5, 0, 0, 2)
     gloss.Size = UDim2.new(1, -6, 0, 9)
     gloss.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-    gloss.BackgroundTransparency = 0.80
+    gloss.BackgroundTransparency = 0.78
     gloss.BorderSizePixel = 0
     gloss.Parent = ClickArea
     cr(gloss, 8)
@@ -15368,7 +15537,7 @@ function ui.mkActionCard(parent, title, sub, btnTxt)
     btn.AutoButtonColor = false
     btn.Font = Enum.Font.GothamBold
     btn.Text = btnTxt or "Click"
-    btn.TextColor3 = Color3.fromRGB(10, 26, 16)
+    btn.TextColor3 = Color3.fromRGB(245, 252, 255)
     btn.TextSize = 12
     btn.ZIndex = 5
     btn.Parent = ClickArea
@@ -15385,7 +15554,7 @@ function ui.mkActionCard(parent, title, sub, btnTxt)
         ripple.Position = UDim2.fromScale(0.5, 0.5)
         ripple.Size = UDim2.fromOffset(0, 0)
         ripple.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-        ripple.BackgroundTransparency = 0.55
+        ripple.BackgroundTransparency = 0.50
         ripple.ZIndex = 6
         ripple.Parent = ClickArea
         cr(ripple, 10)
@@ -15399,7 +15568,7 @@ function ui.mkActionCard(parent, title, sub, btnTxt)
     return { card = card, hit = hit, titleLbl = tLbl, subLbl = sLbl, btn = btn }
 end
 
--- Input Card kieu Raw UI (Gach chan xanh la cay khi Focus)
+-- Input Card Ocean Blue (Gach chan xanh nuoc bien khi Focus)
 function ui.mkInputCard(parent, title, ph, val)
     local C = ui.raw.C
     local card = ui.mkBaseCard(parent, 58, title .. " " .. ph)
@@ -15418,7 +15587,8 @@ function ui.mkInputCard(parent, title, ph, val)
     local boxBg = Instance.new("Frame")
     boxBg.Size = UDim2.new(1, -16, 0, 25)
     boxBg.Position = UDim2.new(0, 8, 0, 27)
-    boxBg.BackgroundColor3 = C["Background 2 Color"]
+    boxBg.BackgroundColor3 = Color3.fromRGB(7, 38, 72)
+    boxBg.BackgroundTransparency = 0.15
     boxBg.ClipsDescendants = true
     boxBg.Parent = card
     cr(boxBg, 4)
@@ -15457,8 +15627,16 @@ function ui.mkInputCard(parent, title, ph, val)
     return bx
 end
 
+-- ================= XAY DUNG NOI DUNG CAC TAB (SAP XEP GON GANG) =================
+function ui.mkMiniSeg(parent, xs, xo, ws, wo, y, txt)
+    local b = Instance.new("TextButton")
+    b.Size = UDim2.new(ws, wo, 0, 26); b.Position = UDim2.new(xs, xo, 0, y)
+    b.BackgroundColor3 = Color3.fromRGB(10, 56, 102); b.BackgroundTransparency = 0.08
+    b.Text = txt; b.TextColor3 = Color3.fromRGB(224, 246, 255)
+    b.Font = Enum.Font.GothamBold; b.TextSize = 10; b.Parent = parent
+    cr(b, 6); return b, st(b, Color3.fromRGB(56, 189, 248), 1, 0.45)
+end
 
--- ================= XAY DUNG NOI DUNG 6 TAB =================
 -- === TAB 1: DON HANG & MUC TIEU ===
 ui.mkSection(pgOrder, "Thong tin don cay thue")
 ui.oBox = ui.mkInputCard(pgOrder, "Noi dung don hang", "VD: Up V4 Full Gear, CDK, 80m Beli...", cfg.ord)
@@ -15476,131 +15654,62 @@ ui.mkSection(pgOrder, "Thao tac don hang")
 ui.actConfirm = ui.mkActionCard(pgOrder, "Xac Nhan & Ghim Thanh HUD", "Luu don va thu thanh trang thai len tren cung", "Ghim >")
 ui.actClear   = ui.mkActionCard(pgOrder, "Xoa Thong Tin Don", "Lam trong cac o don de nhap don moi", "Xoa")
 
--- === TAB 2: FARM & NHIEM VU ===
-ui.mkSection(pgFarm, "Che do chon dao (Sea 1 / 2 / 3)")
-ui.islCard = ui.mkBaseCard(pgFarm, 68, "chon dao theo lv dao nay lau dai bong toi dao banh tiki")
-ui.islTit = Instance.new("TextLabel")
-ui.islTit.Size = UDim2.new(1, -24, 0, 16); ui.islTit.Position = UDim2.new(0, 12, 0, 7); ui.islTit.BackgroundTransparency = 1
-ui.islTit.Text = "Chon khu vuc Farm"; ui.islTit.TextColor3 = Color3.fromRGB(255, 255, 255)
-ui.islTit.Font = Enum.Font.GothamBold; ui.islTit.TextSize = 12; ui.islTit.TextXAlignment = Enum.TextXAlignment.Left; ui.islTit.Parent = ui.islCard
+-- === TAB 2: FARM (CHI DANH QUAI / MASTERY / NGUYEN LIEU / RUONG) ===
+ui.mkSection(pgFarm, "Auto Farm Quai (Danh Quai Thuan)")
+ui.tgFarm    = ui.mkToggleCard(pgFarm, "Auto Farm (Dung Yen 60Hz)", "Tu danh quai theo khu vuc & tinh chinh trong Setting")
+ui.tgFarm39Q = ui.mkToggleCard(pgFarm, "Auto Farm 39 Quest", "Tu nhan NV & danh quai dem du 39/39 Quest -> Tu dung & gui Webhook")
 
-function ui.mkMiniSeg(parent, xs, xo, ws, wo, y, txt)
-    local b = Instance.new("TextButton")
-    b.Size = UDim2.new(ws, wo, 0, 26); b.Position = UDim2.new(xs, xo, 0, y)
-    b.BackgroundColor3 = Color3.fromRGB(26, 40, 32); b.BackgroundTransparency = 0.08
-    b.Text = txt; b.TextColor3 = Color3.fromRGB(215, 245, 228)
-    b.Font = Enum.Font.GothamBold; b.TextSize = 10; b.Parent = parent
-    cr(b, 6); return b, st(b, Color3.fromRGB(46, 108, 72), 1, 0.40)
-end
-ui.cAutoLv, ui.sAutoLv   = ui.mkMiniSeg(ui.islCard, 0, 12, 0.20, -6, 32, "Theo Lv")
-ui.cNear, ui.sNear       = ui.mkMiniSeg(ui.islCard, 0.20, 8, 0.20, -6, 32, "Dao Nay")
-ui.cHaunted, ui.sHaunted = ui.mkMiniSeg(ui.islCard, 0.40, 4, 0.22, -6, 32, "Bong Toi")
-ui.cCake, ui.sCake       = ui.mkMiniSeg(ui.islCard, 0.62, 0, 0.20, -6, 32, "Dao Banh")
-ui.cTiki, ui.sTiki       = ui.mkMiniSeg(ui.islCard, 0.82, -4, 0.18, -8, 32, "Tiki")
-
-ui.mkSection(pgFarm, "Auto Farm & Auto Quest")
-ui.tgFarm   = ui.mkToggleCard(pgFarm, "Auto Farm (Dung Yen 60Hz)", "Ho tro gom quai tu chay vao giua hoac danh don 1 con")
-ui.tgGather = ui.mkToggleCard(pgFarm, "Gom Quai (Tag -> Bay Giua)", "Danh keo tung con roi bay chinh giua cho quai tu chay vao danh chung")
-ui.tgAutoQ  = ui.mkToggleCard(pgFarm, "Auto Nhan Nhiem Vu", "Tu nhan NV theo dao/Lv, chua hoi sinh danh quai phu")
-
--- Card Chinh chieu cao bay (- / Cao: 7 / +)
-ui.hCard = ui.mkBaseCard(pgFarm, 50, "chieu cao bay tren dau quai")
-ui.mkCardLabels(ui.hCard, "Chieu Cao Bay Tren Dau", "Chinh thap/cao tuy tam danh (mac dinh 7)", 126)
-ui.cHDown, ui.sHDown   = ui.mkMiniSeg(ui.hCard, 1, -124, 0, 28, 12, "-")
-ui.cHeight, ui.sHeight = ui.mkMiniSeg(ui.hCard, 1, -92, 0, 52, 12, "Cao: 7")
-ui.cHUp, ui.sHUp       = ui.mkMiniSeg(ui.hCard, 1, -36, 0, 28, 12, "+")
-
--- Card Chinh toc do bay (- / 200 / +) de giam giat lui
-do
-    local spCard = ui.mkBaseCard(pgFarm, 50, "toc do bay giam giat lag fly speed")
-    ui.mkCardLabels(spCard, "Toc Do Bay (Giam De Het Giat)", "Giam xuong 120-180 neu bay bi giat lui (mac dinh 200)", 126)
-    ui.cSpdDown, ui.sSpdDown = ui.mkMiniSeg(spCard, 1, -124, 0, 28, 12, "-")
-    ui.cFlySpd, ui.sFlySpd   = ui.mkMiniSeg(spCard, 1, -92, 0, 52, 12, "200")
-    ui.cSpdUp, ui.sSpdUp     = ui.mkMiniSeg(spCard, 1, -36, 0, 28, 12, "+")
-end
-
-ui.actWep = ui.mkActionCard(pgFarm, "Vu Khi Su Dung", "Tu dong cam vu khi & bat Haki Buso", "Melee >")
-
-ui.mkSection(pgFarm, "Boss All Server & Stack Farm")
-ui.tgBossAll    = ui.mkToggleCard(pgFarm, "Auto Danh Boss All SV", "Tu dong bay san & danh tat ca Boss dang spawn trong server (Sea 1/2/3)")
-ui.tgStackFarm  = ui.mkToggleCard(pgFarm, "Stack Farm (Uu Tien Boss -> Ve Farm)", "Tu dong san Dough King / rip_indra / Elite khi spawn, xong quay lai Farm")
-ui.tgStackDK    = ui.mkToggleCard(pgFarm, "Stack: Danh Dough King", "Phat hien Dough King tu bay toi danh ngay (Sea 3)")
-ui.tgStackIndra = ui.mkToggleCard(pgFarm, "Stack: Danh rip_indra", "Phat hien rip_indra True Form tu bay toi danh ngay (Sea 3)")
-ui.tgStackElite = ui.mkToggleCard(pgFarm, "Stack: Danh Elite (Elie)", "Tu nhan NV Elite Hunter & san Diablo / Deandre / Urban (Sea 3)")
-
-ui.mkSection(pgFarm, "Farm Mastery (Danh <= 20% Mau -> Trai Spam Skill)")
-ui.tgFarmMas = ui.mkToggleCard(pgFarm, "Auto Farm Mastery", "Danh thuong toi <= 20% mau tu doi Trai spam skill Z/X/C/V")
-do
-    local mCard = ui.mkBaseCard(pgFarm, 50, "muc mau doi trai farm mastery 20 phan tram")
-    ui.mkCardLabels(mCard, "Muc Mau Doi Skill (%)", "Quai con bao nhieu % mau se doi Trai spam skill", 126)
-    ui.cMasDown, ui.sMasDown = ui.mkMiniSeg(mCard, 1, -124, 0, 28, 12, "-")
-    ui.cMasPct, ui.sMasPct   = ui.mkMiniSeg(mCard, 1, -92, 0, 52, 12, "20%")
-    ui.cMasUp, ui.sMasUp     = ui.mkMiniSeg(mCard, 1, -36, 0, 28, 12, "+")
-end
-ui.actMasTgt = ui.mkActionCard(pgFarm, "Lay Mastery Cho", "Chon loai vu khi chuyen sang khi quai yeu mau", "Fruit >")
-ui.tgMasF    = ui.mkToggleCard(pgFarm, "Dung Them Skill F", "Bat neu Trai co skill F gay dame (Tat de tranh bay lech)")
-
-ui.actFarmRoll = ui.mkActionCard(pgFarm, "Random Fruits (Bay -> Quay Lai)", "Bay den NPC Gacha random trai roi tu quay lai farm", "Roll >")
-
-ui.mkSection(pgFarm, "Auto Nhat Ruong (Bay Nhat Lien Tuc)")
-ui.tgChest     = ui.mkToggleCard(pgFarm, "Auto Nhat Ruong (Auto Chest)", "Bat len tu dong bay xuyen tuong nhat tat ca ruong tren map")
-ui.tgChestRare = ui.mkToggleCard(pgFarm, "Dung Khi Co Fist / Chalice", "Tu dung nhat ruong & gui Webhook khi nhat duoc Fist / Chalice")
-ui.tgChestHop  = ui.mkToggleCard(pgFarm, "Auto Hop SV Khi Du Ruong", "Nhat du so ruong da dat se tu dong Hop sang server khac")
-do
-    local clCard = ui.mkBaseCard(pgFarm, 50, "so ruong de auto hop server chest limit")
-    ui.mkCardLabels(clCard, "So Ruong De Hop SV", "Dat so ruong nhat du truoc khi tu dong Hop SV (5 - 100)", 126)
-    ui.cCLimDown, ui.sCLimDown = ui.mkMiniSeg(clCard, 1, -124, 0, 28, 12, "-")
-    ui.cChestLim, ui.sChestLim = ui.mkMiniSeg(clCard, 1, -92, 0, 52, 12, "20")
-    ui.cCLimUp, ui.sCLimUp     = ui.mkMiniSeg(clCard, 1, -36, 0, 28, 12, "+")
-end
-ui.actChestHopMode = ui.mkActionCard(pgFarm, "Kieu Hop SV (Ruong)", "Chon Hop SV it nguoi hay Hop SV ngau nhien", "It Ng >")
-
-ui.mkSection(pgFarm, "Auto Cyborg (Nhat Ruong Fist + Law Raid - Sea 2)")
-ui.tgCyborg   = ui.mkToggleCard(pgFarm, "Auto Lay Toc Cyborg (Sea 2)", "Nhat ruong tim Fist -> Bo may Law -> Danh Order lay Core Brain -> Mua Cyborg")
-ui.tgCybLaw   = ui.mkToggleCard(pgFarm, "Cyborg: Da Bo Fist (Farm Law Raid)", "Bat neu da bo Fist of Darkness -> Tu mua Chip 1k F & danh Order lay Core Brain")
-
-ui.mkSection(pgFarm, "Auto Lay Tushita / Yama / CDK (Sea 3)")
-ui.tgTushita  = ui.mkToggleCard(pgFarm, "Auto Lay Kiem Tushita", "Tu vao cua Hydra (khi co rip_indra) -> Dot 5 duoc -> Ha Longma")
-ui.tgYama     = ui.mkToggleCard(pgFarm, "Auto Lay Kiem Yama", "Tu san 30 Elite (Diablo/Deandre/Urban) -> Bay thac nuoc Hydra rut Yama")
-ui.tgAutoCDK  = ui.mkToggleCard(pgFarm, "Auto Lay CDK (Cursed Dual Katana)", "Tu lam 6 NV Good/Evil (Dimension, Cake Queen, Soul Reaper) -> Ha Boss CDK")
-ui.tgSeaBeast = ui.mkToggleCard(pgFarm, "Auto Danh Sea Beast", "Tu dong bay tren dau Sea Beast, khoa tam & xa skill Z/X/C/V + M1")
-ui.tgSBF      = ui.mkToggleCard(pgFarm, "Sea Beast: Dung Them Skill F", "Bat de xa them skill F khi danh Sea Beast")
-ui.actBoatSel = ui.mkActionCard(pgFarm, "Chon Loai Thuyen", "Bam de doi thuyen muon mua (Guardian, Miracle, Beast Hunter...)", "Guardian >")
-ui.actBuyBoat = ui.mkActionCard(pgFarm, "Mua Thuyen Ngay", "Tu bay toi Boat Dealer gan nhat & mua thuyen da chon", "Mua >")
-ui.tgAutoSail = ui.mkToggleCard(pgFarm, "Tu Lai Thuyen Ra Bien (Auto Sail)", "Tu mua/len thuyen & lai thang ra bien (Sea Danger) san Sea Event")
-ui.tgPrehist  = ui.mkToggleCard(pgFarm, "Auto San Dao Nui Lua (Prehistoric)", "Tu lai thuyen ra bien tim Prehistoric Island -> Danh Lava Golem -> Nhat Dragon Egg (Sea 3)")
-do
-    local ssCard = ui.mkBaseCard(pgFarm, 50, "toc do lai thuyen sail speed ra bien")
-    ui.mkCardLabels(ssCard, "Toc Do Lai Thuyen (Sail Speed)", "Chinh 60 - 300 (Mac dinh: 160 | Bam giua de reset)", 126)
-    ui.cSailDown, ui.sSailDown = ui.mkMiniSeg(ssCard, 1, -124, 0, 28, 12, "-")
-    ui.cSailVal, ui.sSailVal   = ui.mkMiniSeg(ssCard, 1, -92, 0, 52, 12, tostring(cfg.sailSpeed))
-    ui.cSailUp, ui.sSailUp     = ui.mkMiniSeg(ssCard, 1, -36, 0, 28, 12, "+")
-end
-ui.tgTyrant   = ui.mkToggleCard(pgFarm, "Auto Danh Tyrant of the Skies", "Tu dong bay toi Tiki Outpost & ha guc Boss Tyrant of the Skies (Sea 3)")
-ui.tgTeroShark = ui.mkToggleCard(pgFarm, "Auto Danh Terror Shark", "Tu dong bay tren dau Terror Shark (Sea 3), khoa tam & xa skill Z/X/C/V + M1")
-ui.tgFarm39Q   = ui.mkToggleCard(pgFarm, "Auto Farm 39 Quest", "Tu nhan NV & danh quai dem du 39/39 Quest -> Tu dung & gui Webhook")
-
-ui.mkSection(pgFarm, "Auto Raid (Dao 1 - 5)")
-ui.tgRaid     = ui.mkToggleCard(pgFarm, "Auto Raid (Dao 1 -> 5)", "Tu dong danh quai & bay qua Dao 1 -> 5 trong Raid")
-ui.tgRaidNext = ui.mkToggleCard(pgFarm, "Tu Qua Dao Tiep Theo (1 -> 5)", "Het quai tu dong bay sang dao Raid tiep theo")
-ui.tgRaidAwk     = ui.mkToggleCard(pgFarm, "Auto Thuc Tinh (Awaken)", "Tu dong goi Awaken khi xong Dao 5 (neu du F)")
-ui.actRaidChip   = ui.mkActionCard(pgFarm, "Chon Chip Raid", "Bam de doi loai Chip Raid muon mua (Flame, Ice, Buddha, Dough...)", tostring(cfg.raidChip or "Flame") .. " >")
-ui.actBuyChip    = ui.mkActionCard(pgFarm, "Mua Chip Raid Ngay", "Tu mua Special Microchip loai da chon (Sea 2 / Sea 3)", "Mua >")
-ui.tgAutoBuyChip = ui.mkToggleCard(pgFarm, "Auto Mua Chip Raid", "Tu dong mua Chip Raid khi o ngoai phong Raid va chua co chip trong tui")
-
--- === TAB 3: FRUITS (RANDOM FRUITS + AUTO RANDOM + STORE FRUITS) ===
-ui.mkSection(pgFarm, "Tele Island (Bay Den Dao - Sea 1 / 2 / 3)")
-ui.actTeleSel = ui.mkActionCard(pgFarm, "Chon Dao (Tele Island)", "Bam de doi dao muon bay toi trong Sea hien tai", "Dao >")
-ui.actTeleGo  = ui.mkActionCard(pgFarm, "Bay Den Dao Ngay", "Tu dong bay xuyen tuong den dao da chon", "Bay >")
+ui.mkSection(pgFarm, "Auto Farm Mastery (Danh Quai Lay Mastery)")
+ui.tgFarmMas = ui.mkToggleCard(pgFarm, "Auto Farm Mastery", "Danh quai yeu mau tu doi vu khi lay Mastery (Chinh % trong Setting)")
 
 ui.mkSection(pgFarm, "Auto Cay Nguyen Lieu (Materials - Sea 1 / 2 / 3)")
 ui.actMatSel = ui.mkActionCard(pgFarm, "Chon Nguyen Lieu", "Bam de doi nguyen lieu muon cay trong Sea hien tai", "NL >")
 ui.tgAutoMat = ui.mkToggleCard(pgFarm, "Auto Cay Nguyen Lieu", "Tu bay toi bai quai & farm nguyen lieu da chon")
 
+ui.mkSection(pgFarm, "Auto Nhat Ruong (Auto Chest)")
+ui.tgChest   = ui.mkToggleCard(pgFarm, "Auto Nhat Ruong (Auto Chest)", "Bat len tu dong bay xuyen tuong nhat tat ca ruong tren map (Tinh chinh trong Setting)")
+
+-- === TAB 10: STACK FARM (DANH TAT CA CAC BOSS / SEA EVENT / BOSS KIEM) ===
+ui.mkSection(ui.pgStack, "Boss All Server & Stack Farm")
+ui.tgBossAll    = ui.mkToggleCard(ui.pgStack, "Auto Danh Boss All SV", "Tu dong bay san & danh tat ca Boss dang spawn trong server (Sea 1/2/3)")
+ui.tgStackFarm  = ui.mkToggleCard(ui.pgStack, "Stack Farm (Uu Tien Boss -> Ve Farm)", "Tu dong san Dough King / rip_indra / Elite khi spawn, xong quay lai Farm")
+ui.tgStackDK    = ui.mkToggleCard(ui.pgStack, "Stack: Danh Dough King", "Phat hien Dough King tu bay toi danh ngay (Sea 3)")
+ui.tgStackIndra = ui.mkToggleCard(ui.pgStack, "Stack: Danh rip_indra", "Phat hien rip_indra True Form tu bay toi danh ngay (Sea 3)")
+ui.tgStackElite = ui.mkToggleCard(ui.pgStack, "Stack: Danh Elite (Elie)", "Tu nhan NV Elite Hunter & san Diablo / Deandre / Urban (Sea 3)")
+
+ui.mkSection(ui.pgStack, "Boss Bien & Sea Event (Sea Beast / Terror / Tyrant / Nui Lua)")
+ui.tgSeaBeast = ui.mkToggleCard(ui.pgStack, "Auto Danh Sea Beast", "Tu dong bay tren dau Sea Beast, khoa tam & xa skill Z/X/C/V + M1")
+ui.tgSBF      = ui.mkToggleCard(ui.pgStack, "Sea Beast: Dung Them Skill F", "Bat de xa them skill F khi danh Sea Beast")
+ui.tgTeroShark = ui.mkToggleCard(ui.pgStack, "Auto Danh Terror Shark", "Tu dong bay tren dau Terror Shark (Sea 3), khoa tam & xa skill Z/X/C/V + M1")
+ui.tgTyrant   = ui.mkToggleCard(ui.pgStack, "Auto Danh Tyrant of the Skies", "Tu dong bay toi Tiki Outpost & ha guc Boss Tyrant of the Skies (Sea 3)")
+ui.tgPrehist  = ui.mkToggleCard(ui.pgStack, "Auto San Dao Nui Lua (Prehistoric)", "Tu lai thuyen ra bien tim Prehistoric Island -> Danh Lava Golem -> Nhat Dragon Egg (Sea 3)")
+ui.tgAutoSail = ui.mkToggleCard(ui.pgStack, "Tu Lai Thuyen Ra Bien (Auto Sail)", "Tu mua/len thuyen & lai thang ra bien (Sea Danger) san Sea Event")
+ui.actBoatSel = ui.mkActionCard(ui.pgStack, "Chon Loai Thuyen", "Bam de doi thuyen muon mua (Guardian, Miracle, Beast Hunter...)", "Guardian >")
+ui.actBuyBoat = ui.mkActionCard(ui.pgStack, "Mua Thuyen Ngay", "Tu bay toi Boat Dealer gan nhat & mua thuyen da chon", "Mua >")
+
+ui.mkSection(ui.pgStack, "Boss Lay Kiem (Tushita / Yama / CDK - Sea 3)")
+ui.tgTushita  = ui.mkToggleCard(ui.pgStack, "Auto Lay Kiem Tushita", "Tu vao cua Hydra (khi co rip_indra) -> Dot 5 duoc -> Ha Longma")
+ui.tgYama     = ui.mkToggleCard(ui.pgStack, "Auto Lay Kiem Yama", "Tu san 30 Elite (Diablo/Deandre/Urban) -> Bay thac nuoc Hydra rut Yama")
+ui.tgAutoCDK  = ui.mkToggleCard(ui.pgStack, "Auto Lay CDK (Cursed Dual Katana)", "Tu lam 6 NV Good/Evil (Dimension, Cake Queen, Soul Reaper) -> Ha Boss CDK")
+
+-- === TAB 3: RAID + FRUIT (GOP RAID & FRUITS VAO 1 TAB) ===
+ui.mkSection(pgFruits, "Auto Raid (Dao 1 - 5)")
+ui.tgRaid        = ui.mkToggleCard(pgFruits, "Auto Raid (Dao 1 -> 5)", "Tu dong danh quai & bay qua Dao 1 -> 5 trong Raid")
+ui.tgRaidSplit   = ui.mkToggleCard(pgFruits, "3 Dao Dau BTH -> 2 Dao Cuoi Kill All", "Dao 1-3 danh binh thuong | Dao 4-5 tu bat Kill All Universal")
+ui.tgRaidKillAll = ui.mkToggleCard(pgFruits, "Kill All Raid (Quai Raid)", "Kill All quai trong Raid (Hold Sword Touch + RegisterHit toan dao)")
+ui.tgRaidKillPlr = ui.mkToggleCard(pgFruits, "Kill All Universal (Hold Sword)", "Co che Kill All Universal (Cam kiem co Handle -> firetouchinterest)")
+ui.tgRaidNext    = ui.mkToggleCard(pgFruits, "Tu Qua Dao Tiep Theo (1 -> 5)", "Het quai tu dong bay sang dao Raid tiep theo")
+ui.tgRaidAwk     = ui.mkToggleCard(pgFruits, "Auto Thuc Tinh (Awaken)", "Tu dong goi Awaken khi xong Dao 5 (neu du F)")
+ui.actRaidChip   = ui.mkActionCard(pgFruits, "Chon Chip Raid", "Bam de doi loai Chip Raid muon mua (Flame, Ice, Buddha, Dough...)", tostring(cfg.raidChip or "Flame") .. " >")
+ui.actBuyChip    = ui.mkActionCard(pgFruits, "Mua Chip Raid Ngay", "Tu mua Special Microchip loai da chon (Sea 2 / Sea 3)", "Mua >")
+ui.tgAutoBuyChip = ui.mkToggleCard(pgFruits, "Auto Mua Chip Raid", "Tu dong mua Chip Raid khi o ngoai phong Raid va chua co chip trong tui")
+
 ui.mkSection(pgFruits, "Random Fruits (Bay den NPC -> Roll -> Quay lai Farm)")
 ui.actRollFruit = ui.mkActionCard(pgFruits, "Random Fruits", "Bay den Blox Fruit Gacha, mua ngau nhien roi quay lai farm", "Roll >")
+ui.actFarmRoll  = ui.mkActionCard(pgFruits, "Random Fruits Nhanh (Gacha)", "Bay den NPC Gacha random trai roi tu quay lai bai farm", "Roll >")
 ui.tgAutoRoll   = ui.mkToggleCard(pgFruits, "Auto Buy Random Fruits", "Het cooldown tu bay den NPC random roi quay lai farm")
-ui.mkSection(pgFruits, "Cat trai ac quy (Store Fruits)")
+
+ui.mkSection(pgFruits, "Cat Trai Ac Quy (Store Fruits)")
 ui.actStoreFruit = ui.mkActionCard(pgFruits, "Store Fruits", "Cat tat ca Trai Ac Quy dang co trong tui vao kho", "Cat >")
 ui.tgAutoStore   = ui.mkToggleCard(pgFruits, "Auto Store Fruits", "Tu dong cat trai vua roll vao kho truoc khi quay lai farm")
 
@@ -15614,10 +15723,10 @@ ui.meleeLbl.Font = Enum.Font.GothamBold; ui.meleeLbl.TextSize = 11; ui.meleeLbl.
 
 ui.meleeList = Instance.new("ScrollingFrame")
 ui.meleeList.Size = UDim2.new(1, -24, 0, 108); ui.meleeList.Position = UDim2.new(0, 12, 0, 29)
-ui.meleeList.BackgroundColor3 = Color3.fromRGB(16, 24, 20); ui.meleeList.BackgroundTransparency = 0.08
+ui.meleeList.BackgroundColor3 = Color3.fromRGB(8, 42, 78); ui.meleeList.BackgroundTransparency = 0.08
 ui.meleeList.BorderSizePixel = 0; ui.meleeList.ScrollBarThickness = 4
 ui.meleeList.CanvasSize = UDim2.new(0, 0, 0, 0); ui.meleeList.AutomaticCanvasSize = Enum.AutomaticSize.Y; ui.meleeList.Parent = ui.meleeCard
-cr(ui.meleeList, 8); st(ui.meleeList, Color3.fromRGB(74, 222, 128), 1, 0.58)
+cr(ui.meleeList, 8); st(ui.meleeList, Color3.fromRGB(56, 189, 248), 1, 0.58)
 do
     local mlLay = Instance.new("UIListLayout"); mlLay.Padding = UDim.new(0, 3); mlLay.Parent = ui.meleeList
     local mlPad = Instance.new("UIPadding"); mlPad.PaddingTop = UDim.new(0, 3); mlPad.PaddingBottom = UDim.new(0, 3); mlPad.PaddingLeft = UDim.new(0, 4); mlPad.PaddingRight = UDim.new(0, 6); mlPad.Parent = ui.meleeList
@@ -15642,10 +15751,10 @@ ui.plrRefBtn, ui.sPlrRef = ui.mkMiniSeg(ui.plCard, 1, -86, 0, 74, 5, "Lam Moi")
 
 ui.plrList = Instance.new("ScrollingFrame")
 ui.plrList.Size = UDim2.new(1, -24, 0, 72); ui.plrList.Position = UDim2.new(0, 12, 0, 34)
-ui.plrList.BackgroundColor3 = Color3.fromRGB(16, 24, 20); ui.plrList.BackgroundTransparency = 0.08
+ui.plrList.BackgroundColor3 = Color3.fromRGB(8, 42, 78); ui.plrList.BackgroundTransparency = 0.08
 ui.plrList.BorderSizePixel = 0; ui.plrList.ScrollBarThickness = 4
 ui.plrList.CanvasSize = UDim2.new(0, 0, 0, 0); ui.plrList.AutomaticCanvasSize = Enum.AutomaticSize.Y; ui.plrList.Parent = ui.plCard
-cr(ui.plrList, 8); st(ui.plrList, Color3.fromRGB(74, 222, 128), 1, 0.58)
+cr(ui.plrList, 8); st(ui.plrList, Color3.fromRGB(56, 189, 248), 1, 0.58)
 ui.plLayout = Instance.new("UIListLayout"); ui.plLayout.Padding = UDim.new(0, 3); ui.plLayout.Parent = ui.plrList
 ui.plPad = Instance.new("UIPadding"); ui.plPad.PaddingTop = UDim.new(0, 3); ui.plPad.PaddingBottom = UDim.new(0, 3); ui.plPad.PaddingLeft = UDim.new(0, 4); ui.plPad.PaddingRight = UDim.new(0, 6); ui.plPad.Parent = ui.plrList
 
@@ -15699,12 +15808,12 @@ ui.mkSection(pgPvP, "Di Chuyen (Chay Nhanh & Nhay Cao)")
 function ui.mkMiniValBox(parent, xs, xo, ws, wo, y, txt)
     local bx = Instance.new("TextBox")
     bx.Size = UDim2.new(ws, wo, 0, 26); bx.Position = UDim2.new(xs, xo, 0, y)
-    bx.BackgroundColor3 = Color3.fromRGB(16, 24, 20); bx.BackgroundTransparency = 0.08
+    bx.BackgroundColor3 = Color3.fromRGB(8, 42, 78); bx.BackgroundTransparency = 0.08
     bx.Text = txt; bx.TextColor3 = Color3.fromRGB(255, 255, 255)
     bx.ClearTextOnFocus = false; bx.Font = Enum.Font.GothamBold; bx.TextSize = 10
     bx.TextXAlignment = Enum.TextXAlignment.Center; bx.Parent = parent
     cr(bx, 7); table.insert(ui.inputs, bx)
-    return bx, st(bx, Color3.fromRGB(74, 222, 128), 1, 0.55)
+    return bx, st(bx, Color3.fromRGB(56, 189, 248), 1, 0.55)
 end
 
 ui.tgMoveCtrl  = ui.mkToggleCard(pgPvP, "Dieu Khien Di Chuyen (Movement Control)", "Di chuyen muot, giam truot & giu huong kiem soat tren khong")
@@ -15754,44 +15863,131 @@ do
     ui.cFFUp, ui.sFFUp     = ui.mkMiniSeg(ffCard, 1, -36, 0, 28, 12, "+")
 end
 
--- === TAB 6: ESP & CAI DAT HE THONG ===
-ui.mkSection(pgEsp, "He thong & Tu dong bat script")
+
+-- === TAB 6: SETTING (TINH CHINH KHI FARM + RUONG / TELE + HE THONG & ESP) ===
+ui.mkSection(pgEsp, "Tinh Chinh Khi Farm (Dao / Gom Quai / Toc Do / Vu Khi)")
+ui.islCard = ui.mkBaseCard(pgEsp, 68, "chon dao theo lv dao nay lau dai bong toi dao banh tiki setting farm")
+ui.islTit = Instance.new("TextLabel")
+ui.islTit.Size = UDim2.new(1, -24, 0, 16); ui.islTit.Position = UDim2.new(0, 12, 0, 7); ui.islTit.BackgroundTransparency = 1
+ui.islTit.Text = "Chon khu vuc Farm (Sea 1 / 2 / 3)"; ui.islTit.TextColor3 = Color3.fromRGB(238, 249, 255)
+ui.islTit.Font = Enum.Font.GothamBold; ui.islTit.TextSize = 12; ui.islTit.TextXAlignment = Enum.TextXAlignment.Left; ui.islTit.Parent = ui.islCard
+ui.cAutoLv, ui.sAutoLv   = ui.mkMiniSeg(ui.islCard, 0, 12, 0.20, -6, 32, "Theo Lv")
+ui.cNear, ui.sNear       = ui.mkMiniSeg(ui.islCard, 0.20, 8, 0.20, -6, 32, "Dao Nay")
+ui.cHaunted, ui.sHaunted = ui.mkMiniSeg(ui.islCard, 0.40, 4, 0.22, -6, 32, "Bong Toi")
+ui.cCake, ui.sCake       = ui.mkMiniSeg(ui.islCard, 0.62, 0, 0.20, -6, 32, "Dao Banh")
+ui.cTiki, ui.sTiki       = ui.mkMiniSeg(ui.islCard, 0.82, -4, 0.18, -8, 32, "Tiki")
+
+ui.tgGather = ui.mkToggleCard(pgEsp, "Gom Quai (Tag -> Bay Giua)", "Danh keo tung con roi bay chinh giua cho quai tu chay vao danh chung")
+ui.tgAutoQ  = ui.mkToggleCard(pgEsp, "Auto Nhan Nhiem Vu", "Tu nhan NV theo dao/Lv, chua hoi sinh danh quai phu")
+ui.actWep   = ui.mkActionCard(pgEsp, "Vu Khi Su Dung", "Tu dong cam vu khi & bat Haki Buso khi Farm", "Melee >")
+
+ui.hCard = ui.mkBaseCard(pgEsp, 50, "chieu cao bay tren dau quai")
+ui.mkCardLabels(ui.hCard, "Chieu Cao Bay Tren Dau", "Chinh thap/cao tuy tam danh (mac dinh 7)", 126)
+ui.cHDown, ui.sHDown   = ui.mkMiniSeg(ui.hCard, 1, -124, 0, 28, 12, "-")
+ui.cHeight, ui.sHeight = ui.mkMiniSeg(ui.hCard, 1, -92, 0, 52, 12, "Cao: 7")
+ui.cHUp, ui.sHUp       = ui.mkMiniSeg(ui.hCard, 1, -36, 0, 28, 12, "+")
+
+do
+    local spCard = ui.mkBaseCard(pgEsp, 50, "toc do bay giam giat lag fly speed")
+    ui.mkCardLabels(spCard, "Toc Do Bay (Giam De Het Giat)", "Giam xuong 120-180 neu bay bi giat lui (mac dinh 200)", 126)
+    ui.cSpdDown, ui.sSpdDown = ui.mkMiniSeg(spCard, 1, -124, 0, 28, 12, "-")
+    ui.cFlySpd, ui.sFlySpd   = ui.mkMiniSeg(spCard, 1, -92, 0, 52, 12, "200")
+    ui.cSpdUp, ui.sSpdUp     = ui.mkMiniSeg(spCard, 1, -36, 0, 28, 12, "+")
+end
+
+do
+    local mCard = ui.mkBaseCard(pgEsp, 50, "muc mau doi trai farm mastery 20 phan tram")
+    ui.mkCardLabels(mCard, "Muc Mau Doi Skill Mastery (%)", "Quai con bao nhieu % mau se doi Trai/Vu khi spam skill", 126)
+    ui.cMasDown, ui.sMasDown = ui.mkMiniSeg(mCard, 1, -124, 0, 28, 12, "-")
+    ui.cMasPct, ui.sMasPct   = ui.mkMiniSeg(mCard, 1, -92, 0, 52, 12, "20%")
+    ui.cMasUp, ui.sMasUp     = ui.mkMiniSeg(mCard, 1, -36, 0, 28, 12, "+")
+end
+ui.actMasTgt = ui.mkActionCard(pgEsp, "Lay Mastery Cho", "Chon loai vu khi chuyen sang khi quai yeu mau", "Fruit >")
+ui.tgMasF    = ui.mkToggleCard(pgEsp, "Mastery: Dung Them Skill F", "Bat neu Trai co skill F gay dame (Tat de tranh bay lech)")
+
+do
+    local ssCard = ui.mkBaseCard(pgEsp, 50, "toc do lai thuyen sail speed ra bien")
+    ui.mkCardLabels(ssCard, "Toc Do Lai Thuyen (Sail Speed)", "Chinh 60 - 300 (Mac dinh: 220 | Bam giua de reset)", 126)
+    ui.cSailDown, ui.sSailDown = ui.mkMiniSeg(ssCard, 1, -124, 0, 28, 12, "-")
+    ui.cSailVal, ui.sSailVal   = ui.mkMiniSeg(ssCard, 1, -92, 0, 52, 12, tostring(cfg.sailSpeed))
+    ui.cSailUp, ui.sSailUp     = ui.mkMiniSeg(ssCard, 1, -36, 0, 28, 12, "+")
+end
+
+ui.mkSection(pgEsp, "Tinh Chinh Ruong & Tele Island")
+ui.tgChestRare = ui.mkToggleCard(pgEsp, "Ruong: Dung Khi Co Fist / Chalice", "Tu dung nhat ruong & gui Webhook khi nhat duoc Fist / Chalice")
+ui.tgChestHop  = ui.mkToggleCard(pgEsp, "Ruong: Auto Hop SV Khi Du Ruong", "Nhat du so ruong da dat se tu dong Hop sang server khac")
+do
+    local clCard = ui.mkBaseCard(pgEsp, 50, "so ruong de auto hop server chest limit")
+    ui.mkCardLabels(clCard, "So Ruong De Hop SV", "Dat so ruong nhat du truoc khi tu dong Hop SV (5 - 100)", 126)
+    ui.cCLimDown, ui.sCLimDown = ui.mkMiniSeg(clCard, 1, -124, 0, 28, 12, "-")
+    ui.cChestLim, ui.sChestLim = ui.mkMiniSeg(clCard, 1, -92, 0, 52, 12, "20")
+    ui.cCLimUp, ui.sCLimUp     = ui.mkMiniSeg(clCard, 1, -36, 0, 28, 12, "+")
+end
+ui.actChestHopMode = ui.mkActionCard(pgEsp, "Kieu Hop SV (Ruong)", "Chon Hop SV it nguoi hay Hop SV ngau nhien", "It Ng >")
+ui.actTeleSel = ui.mkActionCard(pgEsp, "Chon Dao (Tele Island)", "Bam de doi dao muon bay toi trong Sea hien tai", "Dao >")
+ui.actTeleGo  = ui.mkActionCard(pgEsp, "Bay Den Dao Ngay", "Tu dong bay xuyen tuong den dao da chon", "Bay >")
+
+ui.mkSection(pgEsp, "He Thong & Tu Dong Bat Script")
 ui.tgAutoExec = ui.mkToggleCard(pgEsp, "Auto Bat Script (Doi Server / Rejoin)", "Tu dong chay lai Chill Store khi doi server / Rejoin")
 ui.aeBox      = ui.mkInputCard(pgEsp, "Link Raw / Lenh Auto Script (De trong = Tu luu file)", "https://raw.githubusercontent.com/... hoac de trong", cfg.autoExecUrl)
 ui.actSaveAE  = ui.mkActionCard(pgEsp, "Luu & Kich Hoat Auto Script", "Luu Link Raw hoac tu luu file chillstore_hud.lua & nap queue", "Luu >")
 ui.tgLogo     = ui.mkToggleCard(pgEsp, "Nut Logo Noi (Bat/Tat Menu)", "Hien nut logo Chill Store keo tha de mo/dong Menu nhanh")
-ui.mkSection(pgEsp, "Hien thi & Chong lag")
+
+ui.mkSection(pgEsp, "Hien Thi, ESP & Chong Lag")
 ui.tgEsp    = ui.mkToggleCard(pgEsp, "ESP Nguoi Choi Toan Map", "Hien ten, Level, khoang cach va % HP xuyen map")
 ui.tgEspBox = ui.mkToggleCard(pgEsp, "Khoi Vuong Player (Box ESP 3D)", "Hien khoi vuong 3D bao quanh nguoi choi xuyen tuong toan map")
 ui.tgEspHp  = ui.mkToggleCard(pgEsp, "ESP Mau Player (HP Bar)", "Hien thanh mau & chi so HP cua nguoi choi xuyen tuong toan map")
 ui.actLang  = ui.mkActionCard(pgEsp, "Ngon Ngu / Language", "Chuyen doi giao dien giua Tieng Viet va English", "Tieng Viet >")
-ui.tgLag   = ui.mkToggleCard(pgEsp, "Fix Lag Manh", "Tat hieu ung, bong, giam do hoa sieu muot FPS")
-ui.tg3D    = ui.mkToggleCard(pgEsp, "Tat Render 3D (Treo AFK)", "Giam toi da tai GPU/CPU khi treo may lau")
-ui.actGlass = ui.mkActionCard(pgEsp, "Do Trong Suot Kinh", "Chuyen 3 muc kinh mo (Trong vua / Sieu trong / Dam)", "Kinh 1 >")
+ui.tgLag    = ui.mkToggleCard(pgEsp, "Fix Lag Manh", "Tat hieu ung, bong, giam do hoa sieu muot FPS")
+ui.tg3D     = ui.mkToggleCard(pgEsp, "Tat Render 3D (Treo AFK)", "Giam toi da tai GPU/CPU khi treo may lau")
+ui.actGlass = ui.mkActionCard(pgEsp, "Do Trong Suot Kinh", "Chuyen 3 muc trong suot (Xanh Trong / Sieu Trong / Xanh Dam)", "Kinh 1 >")
 ui.actZoom  = ui.mkActionCard(pgEsp, "Phong To Giao Dien", "Dieu chinh ti le hien thi Menu & HUD (85% - 145%)", "100% >")
 
--- === TAB 5: UPGRADE RACE V4 & TRIAL ===
-ui.mkSection(pgRace, "Trang thai Gear & Trial hien tai")
+-- === TAB 7: UPGRADE V4 (LAY CAC TOC + UP V2 / V3 / V4 / DRACO) ===
+ui.mkSection(pgRace, "Trang Thai Gear & Trial Hien Tai")
 ui.v4StatCard = ui.mkBaseCard(pgRace, 54, "check gear v4 trial full gear")
 ui.v4InfoTitle, ui.v4InfoSub = ui.mkCardLabels(ui.v4StatCard, "Dang quet Toc V4...", "Bam Quet Lai hoac vao Sea 3 de doc chinh xac", 86)
 ui.btnV4Scan = Instance.new("TextButton")
 ui.btnV4Scan.Size = UDim2.new(0, 74, 0, 26); ui.btnV4Scan.Position = UDim2.new(1, -86, 0.5, -13)
-ui.btnV4Scan.BackgroundColor3 = Color3.fromRGB(30, 108, 224); ui.btnV4Scan.BackgroundTransparency = 0.08
-ui.btnV4Scan.Text = "Quet Lai"; ui.btnV4Scan.TextColor3 = Color3.fromRGB(255, 255, 255)
+ui.btnV4Scan.BackgroundColor3 = Color3.fromRGB(14, 165, 233); ui.btnV4Scan.BackgroundTransparency = 0.06
+ui.btnV4Scan.Text = "Quet Lai"; ui.btnV4Scan.TextColor3 = Color3.fromRGB(245, 252, 255)
 ui.btnV4Scan.Font = Enum.Font.GothamBold; ui.btnV4Scan.TextSize = 11; ui.btnV4Scan.Parent = ui.v4StatCard
-cr(ui.btnV4Scan, 8); st(ui.btnV4Scan, Color3.fromRGB(190, 232, 255), 1, 0.40)
+cr(ui.btnV4Scan, 8); st(ui.btnV4Scan, Color3.fromRGB(186, 230, 253), 1, 0.30)
 
 do
     local v4MoonCard = ui.mkBaseCard(pgRace, 50, "full moon nguoi choi server da mo uptime thoi gian")
     ui.v4MoonTitle, ui.v4MoonSub = ui.mkCardLabels(v4MoonCard, "Full Moon: Dang quet...", "Nguoi choi: ... | SV da mo: 00:00:00", 12)
 end
 
+ui.mkSection(pgRace, "Lay Cac Toc & Up V1 -> V3 (Cyborg / Draco / V2-V3)")
+ui.tgCyborg   = ui.mkToggleCard(pgRace, "Auto Lay Toc Cyborg (Sea 2)", "Nhat ruong tim Fist -> Bo may Law -> Danh Order lay Core Brain -> Mua Cyborg")
+ui.tgCybLaw   = ui.mkToggleCard(pgRace, "Cyborg: Da Bo Fist (Farm Law Raid)", "Bat neu da bo Fist of Darkness -> Tu mua Chip 1k F & danh Order lay Core Brain")
+ui.tgDracoV13 = ui.mkToggleCard(pgRace, "Auto Full Draco V1 -> V3 (Sea 3)", "Tu lay Draco V1 (Dai Den + Dragon Egg) -> Up V2 (5 Fire Flowers) -> Up V3 (Ha Terrorshark)")
+ui.tgFlowerV2 = ui.mkToggleCard(pgRace, "Auto Lay 3 Bong Hoa Up V2 (Sea 2)", "Tu nhan NV Alchemist -> Nhat Hoa Xanh/Do -> Danh quai Hoa Vang -> Up V2")
+ui.tgQuestV3  = ui.mkToggleCard(pgRace, "Auto Lam NV Up Toc V3 (Sea 2)", "Tu nhan NV Arowe & lam theo Toc (Boss/Ruong/SB/PvP/Trai) -> Up V3")
+ui.tgUpV2V3   = ui.mkToggleCard(pgRace, "Auto Up Toc V2 -> V3", "Tu dong kiem tra & nang cap Toc V2 / V3 theo chu ky")
+ui.actUpV2V3  = ui.mkActionCard(pgRace, "Up Toc V2 -> V3 Ngay", "Bay Alchemist (neu can) & goi nang cap V2 / V3 ngay lap tuc", "Up >")
+
+ui.mkSection(pgRace, "Tu Dong Up V4, Mua Gear, Draco V4 & Auto Trial")
+ui.tgAutoV4          = ui.mkToggleCard(pgRace, "Auto Bat Toc V4", "Day thanh RaceEnergy >= 1 tu kich Awakening (Chuan Banana)")
+ui.tgAutoV3          = ui.mkToggleCard(pgRace, "Auto Bat Toc V3 (Lien Tuc)", "Tu dong kich hoat ky nang Toc V3 (CommE) moi 3 giay")
+ui.tgAutoEnterTemple = ui.mkToggleCard(pgRace, "Auto Vao Temple (MapStash)", "Bay dinh Dai Thu -> Muon MapStash chong roi & vao Temple tu dong")
+ui.tgV4Rage          = ui.mkToggleCard(pgRace, "Auto Train No V4 (Danh Quai -> Bien Hinh)", "Tu qua dao chi dinh danh 2-3 quai cay no 100% va tu bien hinh V4")
+ui.tgBuyV4           = ui.mkToggleCard(pgRace, "Auto Buy Gear V4", "Du train & du F tu dong mua nang cap + gui Webhook")
+ui.tgTrial           = ui.mkToggleCard(pgRace, "Auto Trial (Train 2-3 Quai -> Mua -> Dai Thu)", "Can train tu qua dao chi farm 2-3 quai, bat V4, mua gear -> du trial tu bay len Dai Thu")
+ui.tgDracoV4         = ui.mkToggleCard(pgRace, "Auto Up Draco V4 (Sea 3)", "Tu check Gear -> Train No V4 -> Mua Gear -> Lam Trial Draco / Dao Nui Lua / Dragon Dojo")
+ui.tgV4Train         = ui.mkToggleCard(pgRace, "Tu Qua Dao Train V4 Trong Auto Trial", "Bat: Can train tu qua dao chi farm 2-3 quai, bat V4, mua gear -> du trial tu bay len lai")
+ui.tgKillTr          = ui.mkToggleCard(pgRace, "Auto Kill Player (Sau Trial)", "Xong Trial tu dong bay danh & ket lieu nguoi choi trong dau truong")
+ui.tgKillNow         = ui.mkToggleCard(pgRace, "Kill Player Ngay (PvP / Trial)", "Bat de san & danh nhanh nguoi choi gan nhat / trong phong PvP")
+ui.tgKillSk          = ui.mkToggleCard(pgRace, "Tung Skill Z/X/C Khi Kill", "Tu xa combo Z/X/C + M1 de ket lieu le khong bi danh lau")
+ui.tgResetTr         = ui.mkToggleCard(pgRace, "Auto Reset Sau Trial V4", "Hoan thanh phong Trial V4 tu dong Reset nhan vat (nhuong PvP / thoat phong)")
+
 ui.mkSection(pgRace, "Dao Train V4 (Farm 2-3 Quai -> Tu Bat -> Mua Gear)")
 do
     local v4IslCard = ui.mkBaseCard(pgRace, 68, "chon dao train v4 farm 2 3 quai tu bat tu mua gear dai thu bong toi dao banh tiki")
     local v4IslTit = Instance.new("TextLabel")
     v4IslTit.Size = UDim2.new(1, -24, 0, 16); v4IslTit.Position = UDim2.new(0, 12, 0, 7); v4IslTit.BackgroundTransparency = 1
-    v4IslTit.Text = "Dao chi dinh Train V4 (Farm 2-3 quai)"; v4IslTit.TextColor3 = Color3.fromRGB(255, 255, 255)
+    v4IslTit.Text = "Dao chi dinh Train V4 (Farm 2-3 quai)"; v4IslTit.TextColor3 = Color3.fromRGB(238, 249, 255)
     v4IslTit.Font = Enum.Font.GothamBold; v4IslTit.TextSize = 11; v4IslTit.TextXAlignment = Enum.TextXAlignment.Left; v4IslTit.Parent = v4IslCard
 
     ui.cV4Farm, ui.sV4Farm       = ui.mkMiniSeg(v4IslCard, 0, 12, 0.22, -6, 32, "Theo Farm")
@@ -15806,50 +16002,30 @@ do
     local v3PlCard = ui.mkBaseCard(pgRace, 114, "bat v3 theo nguoi da chon dong bo trial acc 1 acc 2")
     ui.v3PlrLbl = Instance.new("TextLabel")
     ui.v3PlrLbl.Size = UDim2.new(1, -104, 0, 18); ui.v3PlrLbl.Position = UDim2.new(0, 12, 0, 7); ui.v3PlrLbl.BackgroundTransparency = 1
-    ui.v3PlrLbl.Text = "Chon nguoi theo doi V3:"; ui.v3PlrLbl.TextColor3 = Color3.fromRGB(255, 255, 255)
+    ui.v3PlrLbl.Text = "Chon nguoi theo doi V3:"; ui.v3PlrLbl.TextColor3 = Color3.fromRGB(238, 249, 255)
     ui.v3PlrLbl.Font = Enum.Font.GothamBold; ui.v3PlrLbl.TextSize = 11; ui.v3PlrLbl.TextXAlignment = Enum.TextXAlignment.Left; ui.v3PlrLbl.TextTruncate = Enum.TextTruncate.AtEnd; ui.v3PlrLbl.Parent = v3PlCard
 
     ui.v3PlrRefBtn, ui.sV3PlrRef = ui.mkMiniSeg(v3PlCard, 1, -86, 0, 74, 5, "Lam Moi")
 
     ui.v3PlrList = Instance.new("ScrollingFrame")
     ui.v3PlrList.Size = UDim2.new(1, -24, 0, 72); ui.v3PlrList.Position = UDim2.new(0, 12, 0, 34)
-    ui.v3PlrList.BackgroundColor3 = Color3.fromRGB(16, 24, 20); ui.v3PlrList.BackgroundTransparency = 0.08
+    ui.v3PlrList.BackgroundColor3 = Color3.fromRGB(8, 42, 78); ui.v3PlrList.BackgroundTransparency = 0.14
     ui.v3PlrList.BorderSizePixel = 0; ui.v3PlrList.ScrollBarThickness = 4
     ui.v3PlrList.CanvasSize = UDim2.new(0, 0, 0, 0); ui.v3PlrList.AutomaticCanvasSize = Enum.AutomaticSize.Y; ui.v3PlrList.Parent = v3PlCard
-    cr(ui.v3PlrList, 8); st(ui.v3PlrList, Color3.fromRGB(74, 222, 128), 1, 0.58)
+    cr(ui.v3PlrList, 8); st(ui.v3PlrList, Color3.fromRGB(56, 189, 248), 1, 0.45)
     local v3PlLay = Instance.new("UIListLayout"); v3PlLay.Padding = UDim.new(0, 3); v3PlLay.Parent = ui.v3PlrList
     local v3PlPad = Instance.new("UIPadding"); v3PlPad.PaddingTop = UDim.new(0, 3); v3PlPad.PaddingBottom = UDim.new(0, 3); v3PlPad.PaddingLeft = UDim.new(0, 4); v3PlPad.PaddingRight = UDim.new(0, 6); v3PlPad.Parent = ui.v3PlrList
 end
 ui.tgV3Follow = ui.mkToggleCard(pgRace, "Auto Bat V3 Theo Nguoi Da Chon", "Khi nguoi da chon bat V3 thi acc nay tu dong bat V3 theo")
 ui.actV3Now   = ui.mkActionCard(pgRace, "Bat Toc V3 Ngay", "Kich hoat ky nang Toc V3 thu cong ngay lap tuc", "Bat V3 >")
 
-ui.mkSection(pgRace, "Tu dong V4, Mua Gear & Auto Trial")
-ui.tgAutoV4   = ui.mkToggleCard(pgRace, "Auto Bat Toc V4", "Day thanh RaceEnergy >= 1 tu kich Awakening (Chuan Banana)")
-ui.tgAutoV3   = ui.mkToggleCard(pgRace, "Auto Bat Toc V3 (Lien Tuc)", "Tu dong kich hoat ky nang Toc V3 (CommE) moi 3 giay")
-ui.tgAutoEnterTemple = ui.mkToggleCard(pgRace, "Auto Vao Temple (MapStash)", "Bay dinh Dai Thu -> Muon MapStash chong roi & vao Temple tu dong")
-ui.tgV4Rage   = ui.mkToggleCard(pgRace, "Auto Train No V4 (Danh Quai -> Bien Hinh)", "Tu qua dao chi dinh danh 2-3 quai cay no 100% va tu bien hinh V4")
-ui.tgBuyV4    = ui.mkToggleCard(pgRace, "Auto Buy Gear V4", "Du train & du F tu dong mua nang cap + gui Webhook")
-ui.tgTrial    = ui.mkToggleCard(pgRace, "Auto Trial (Train 2-3 Quai -> Mua -> Dai Thu)", "Can train tu qua dao chi farm 2-3 quai, bat V4, mua gear -> du trial tu bay len Dai Thu")
-ui.tgDracoV13 = ui.mkToggleCard(pgRace, "Auto Full Draco V1 -> V3 (Sea 3)", "Tu lay Draco V1 (Dai Den + Dragon Egg) -> Up V2 (5 Fire Flowers) -> Up V3 (Ha Terrorshark)")
-ui.tgDracoV4  = ui.mkToggleCard(pgRace, "Auto Up Draco V4 (Sea 3)", "Tu check Gear -> Train No V4 -> Mua Gear -> Lam Trial Draco / Dao Nui Lua / Dragon Dojo")
-ui.tgV4Train  = ui.mkToggleCard(pgRace, "Tu Qua Dao Train V4 Trong Auto Trial", "Bat: Can train tu qua dao chi farm 2-3 quai, bat V4, mua gear -> du trial tu bay len lai")
-ui.tgKillTr   = ui.mkToggleCard(pgRace, "Auto Kill Player (Sau Trial)", "Xong Trial tu dong bay danh & ket lieu nguoi choi trong dau truong")
-ui.tgKillNow  = ui.mkToggleCard(pgRace, "Kill Player Ngay (PvP / Trial)", "Bat de san & danh nhanh nguoi choi gan nhat / trong phong PvP")
-ui.tgKillSk   = ui.mkToggleCard(pgRace, "Tung Skill Z/X/C Khi Kill", "Tu xa combo Z/X/C + M1 de ket lieu le khong bi danh lau")
-ui.tgResetTr  = ui.mkToggleCard(pgRace, "Auto Reset Sau Trial V4", "Hoan thanh phong Trial V4 tu dong Reset nhan vat (nhuong PvP / thoat phong)")
-
-ui.mkSection(pgRace, "Hanh dong nhanh")
-ui.actTrainV4Now = ui.mkActionCard(pgRace, "Train V4 Ngay -> Du Trial Bay Dai Thu", "Qua dao chi farm 2-3 quai, tu bat V4, tu mua gear -> du trial tu bay len Dai Thu", "Train >")
-ui.actGoTemple   = ui.mkActionCard(pgRace, "Bay Dinh Cay Dai Thu / Vao Temple", "Bay dinh Dai Thu (3032, 2280, -7325) & tu vao Temple neu bat MapStash", "Bay >")
+ui.mkSection(pgRace, "Hanh Dong Nhanh V4")
+ui.actTrainV4Now  = ui.mkActionCard(pgRace, "Train V4 Ngay -> Du Trial Bay Dai Thu", "Qua dao chi farm 2-3 quai, tu bat V4, tu mua gear -> du trial tu bay len Dai Thu", "Train >")
+ui.actGoTemple    = ui.mkActionCard(pgRace, "Bay Dinh Cay Dai Thu / Vao Temple", "Bay dinh Dai Thu (3032, 2280, -7325) & tu vao Temple neu bat MapStash", "Bay >")
 ui.actEnterTemple = ui.mkActionCard(pgRace, "Vao Temple Ngay (MapStash)", "Muon Temple of Time tu MapStash & goi Teleport ngay lap tuc", "Vao >")
-ui.actV4Now      = ui.mkActionCard(pgRace, "Bat Toc V4 Ngay", "Gui lenh kich hoat Awakening / phim Y thu cong", "Bat >")
-ui.actBuyNow   = ui.mkActionCard(pgRace, "Mua Gear V4 Ngay", "Goi UpgradeRace -> Buy ngay lap tuc", "Mua >")
-ui.actV4Wh     = ui.mkActionCard(pgRace, "Gui Bao Cao V4 -> Webhook", "Gui so Gear thieu & so Trial con lai len Discord", "Gui >")
-ui.mkSection(pgRace, "Up Toc V2 -> V3 (Sea 2 / Sea 3)")
-ui.tgFlowerV2  = ui.mkToggleCard(pgRace, "Auto Lay 3 Bong Hoa Up V2 (Sea 2)", "Tu nhan NV Alchemist -> Nhat Hoa Xanh/Do -> Danh quai Hoa Vang -> Up V2")
-ui.tgQuestV3   = ui.mkToggleCard(pgRace, "Auto Lam NV Up Toc V3 (Sea 2)", "Tu nhan NV Arowe & lam theo Toc (Boss/Ruong/SB/PvP/Trai) -> Up V3")
-ui.tgUpV2V3    = ui.mkToggleCard(pgRace, "Auto Up Toc V2 -> V3", "Tu dong kiem tra & nang cap Toc V2 / V3 theo chu ky")
-ui.actUpV2V3   = ui.mkActionCard(pgRace, "Up Toc V2 -> V3 Ngay", "Bay Alchemist (neu can) & goi nang cap V2 / V3 ngay lap tuc", "Up >")
+ui.actV4Now       = ui.mkActionCard(pgRace, "Bat Toc V4 Ngay", "Gui lenh kich hoat Awakening / phim Y thu cong", "Bat >")
+ui.actBuyNow      = ui.mkActionCard(pgRace, "Mua Gear V4 Ngay", "Goi UpgradeRace -> Buy ngay lap tuc", "Mua >")
+ui.actV4Wh        = ui.mkActionCard(pgRace, "Gui Bao Cao V4 -> Webhook", "Gui so Gear thieu & so Trial con lai len Discord", "Gui >")
 
 -- === TAB 8: WEBHOOK & PING ===
 ui.mkSection(pgWebhook, "Cau hinh Discord Webhook")
@@ -15901,10 +16077,10 @@ do
 
     ui.fmList = Instance.new("ScrollingFrame")
     ui.fmList.Size = UDim2.new(1, -24, 0, 108); ui.fmList.Position = UDim2.new(0, 12, 0, 29)
-    ui.fmList.BackgroundColor3 = Color3.fromRGB(16, 24, 20); ui.fmList.BackgroundTransparency = 0.08
+    ui.fmList.BackgroundColor3 = Color3.fromRGB(8, 42, 78); ui.fmList.BackgroundTransparency = 0.08
     ui.fmList.BorderSizePixel = 0; ui.fmList.ScrollBarThickness = 4
     ui.fmList.CanvasSize = UDim2.new(0, 0, 0, 0); ui.fmList.AutomaticCanvasSize = Enum.AutomaticSize.Y; ui.fmList.Parent = fmCard
-    cr(ui.fmList, 8); st(ui.fmList, Color3.fromRGB(74, 222, 128), 1, 0.58)
+    cr(ui.fmList, 8); st(ui.fmList, Color3.fromRGB(56, 189, 248), 1, 0.58)
     local fmLay = Instance.new("UIListLayout"); fmLay.Padding = UDim.new(0, 3); fmLay.Parent = ui.fmList
     local fmPad = Instance.new("UIPadding"); fmPad.PaddingTop = UDim.new(0, 3); fmPad.PaddingBottom = UDim.new(0, 3); fmPad.PaddingLeft = UDim.new(0, 4); fmPad.PaddingRight = UDim.new(0, 6); fmPad.Parent = ui.fmList
 end
@@ -15939,7 +16115,7 @@ function ui.mkBarBtn(x, y, w, h, t, bg, bdCol)
 end
 ui.v4BarBtn, ui.v4BarSt     = ui.mkBarBtn(-176, 8, 30, 24, "V4", Color3.fromRGB(30, 34, 46))
 ui.zoomBarBtn               = ui.mkBarBtn(-142, 8, 32, 24, "100%", Color3.fromRGB(30, 34, 46))
-ui.menuBtn                  = ui.mkBarBtn(-106, 8, 46, 24, "Menu", ui.pmt.Accent, ui.raw.C["Title Text Color"]); ui.menuBtn.TextColor3 = Color3.fromRGB(10, 26, 16); ui.menuBtn.BackgroundTransparency = 0.06
+ui.menuBtn                  = ui.mkBarBtn(-106, 8, 46, 24, "Menu", ui.pmt.Accent, ui.raw.C["Title Text Color"]); ui.menuBtn.TextColor3 = Color3.fromRGB(245, 252, 255); ui.menuBtn.BackgroundTransparency = 0.06
 ui.miniBtn                  = ui.mkBarBtn(-56, 8, 24, 24, "-", Color3.fromRGB(30, 34, 46))
 ui.xBtn                     = ui.mkBarBtn(-30, 8, 24, 24, "X", ui.pmt.Red, Color3.fromRGB(255, 160, 165))
 ui.flyBarBtn, ui.flyBarSt   = ui.mkBarBtn(-176, 38, 30, 24, "Bay", Color3.fromRGB(30, 34, 46))
@@ -16053,11 +16229,21 @@ function ui.applyUIScale()
 end
 
 function ui.applyGlassTheme()
-    local mainTr, barTr, cardTr, lbl = 0.04, 0.14, 0.08, "Kinh 1"
-    if cfg.glassMode == 2 then mainTr, barTr, cardTr, lbl = 0.22, 0.30, 0.24, "Mo 2"
-    elseif cfg.glassMode == 3 then mainTr, barTr, cardTr, lbl = 0.00, 0.04, 0.02, "Dam 3" end
-    ui.pmt.glassTr = mainTr
-    if ui.pmt.island then ui.pmt.island.BackgroundTransparency = mainTr end
+    -- Vien ngoai trong suot (outerTr), sidebar kinh mo (sideTr), menu chinh giua xanh nuoc bien (centerTr)
+    local outerTr, sideTr, centerTr, barTr, cardTr, lbl = 0.88, 0.56, 0.14, 0.30, 0.18, "Kinh 1"
+    if cfg.glassMode == 2 then
+        outerTr, sideTr, centerTr, barTr, cardTr, lbl = 0.95, 0.72, 0.32, 0.45, 0.34, "Mo 2"
+    elseif cfg.glassMode == 3 then
+        outerTr, sideTr, centerTr, barTr, cardTr, lbl = 0.74, 0.36, 0.05, 0.16, 0.08, "Dam 3"
+    end
+    ui.pmt.glassTr = outerTr
+    if ui.pmt.island then ui.pmt.island.BackgroundTransparency = outerTr end
+    if ui.pmt.pageControl then ui.pmt.pageControl.BackgroundTransparency = sideTr end
+    if ui.raw and ui.raw.pageContainers then
+        for _, pc in ipairs(ui.raw.pageContainers) do
+            if pc and pc.Parent then pc.BackgroundTransparency = centerTr end
+        end
+    end
     bar.BackgroundTransparency = barTr
     for _, cd in ipairs(ui.cards) do cd.BackgroundTransparency = cardTr end
     if ui.actGlass then ui.actGlass.btn.Text = lbl .. " >" end
@@ -16068,8 +16254,8 @@ function ui.applyLanguage()
     local C = ui.raw.C
     local isEn = (cfg.lang == "en")
     local tabNames = isEn
-        and { "Orders", "Farm", "Fruits", "Melee", "PVP", "Settings", "Race V4", "Webhook", "Hop Server" }
-        or  { "Don Hang", "Farm", "Fruits", "Vo / Melee", "PVP", "Setting", "Upgrade Race", "Webhook", "Hop Server" }
+        and { "Orders", "Farm", "Raid + Fruit", "Melee", "PVP", "Setting", "Upgrade V4", "Webhook", "Hop Server", "Stack Farm" }
+        or  { "Don Hang", "Farm", "Raid + Fruit", "Vo / Melee", "PVP", "Setting", "Upgrade V4", "Webhook", "Hop Server", "Stack Farm" }
     for i, nm in ipairs(tabNames) do
         if ui.tabBtns[i] and ui.tabBtns[i].lbl then
             ui.tabBtns[i].lbl.Text = nm
@@ -16114,6 +16300,9 @@ function ui.applyLanguage()
     setLbl(ui.tgCyborg, "Auto Lay Toc Cyborg (Sea 2)", "Auto Cyborg Race (Sea 2)", "Nhat ruong tim Fist -> Bo may Law -> Danh Order lay Core Brain -> Mua Cyborg", "Collect chests for Fist -> Insert at Law -> Defeat Order for Core Brain -> Buy Cyborg")
     setLbl(ui.tgCybLaw, "Cyborg: Da Bo Fist (Farm Law Raid)", "Cyborg: Farm Law Raid", "Bat neu da bo Fist of Darkness -> Tu mua Chip 1k F & danh Order lay Core Brain", "Enable if Fist inserted -> Auto buy Microchip (1k F) & defeat Order")
     setLbl(ui.tgRaid, "Auto Raid (Dao 1 -> 5)", "Auto Raid (Island 1 -> 5)", "Tu dong danh quai & bay qua Dao 1 -> 5 trong Raid", "Auto clear mobs & advance through Raid Islands 1-5")
+    setLbl(ui.tgRaidSplit, "3 Dao Dau BTH -> 2 Dao Cuoi Kill All", "Raid: 3 Normal -> 2 Last Kill All", "Dao 1-3 danh binh thuong | Dao 4-5 tu bat Kill All Universal", "Islands 1-3 normal combat | Islands 4-5 auto Kill All Universal")
+    setLbl(ui.tgRaidKillAll, "Kill All Raid (Quai Raid)", "Raid Kill All (Raid Mobs)", "Kill All quai trong Raid (Hold Sword Touch + RegisterHit toan dao)", "Kill all Raid mobs across island (Handle Touch + RegisterHit)")
+    setLbl(ui.tgRaidKillPlr, "Kill All Universal (Hold Sword)", "Kill All Universal (Hold Sword)", "Co che Kill All Universal (Cam kiem co Handle -> firetouchinterest)", "Universal Kill All players while holding a Tool with Handle")
     setLbl(ui.actRaidChip, "Chon Chip Raid", "Select Raid Chip", "Bam de doi loai Chip Raid muon mua (Flame, Ice, Buddha, Dough...)", "Click to cycle Raid Chip type to buy")
     setLbl(ui.actBuyChip, "Mua Chip Raid Ngay", "Buy Raid Chip Now", "Tu mua Special Microchip loai da chon (Sea 2 / Sea 3)", "Buy selected Special Microchip immediately (Sea 2/3)")
     setLbl(ui.tgAutoBuyChip, "Auto Mua Chip Raid", "Auto Buy Raid Chip", "Tu dong mua Chip Raid khi o ngoai phong Raid va chua co chip trong tui", "Automatically buy Raid Chip when outside Raid")
@@ -16157,10 +16346,10 @@ end
 
 local function syncUI()
     local function stSeg(btn, sObj, on)
-        btn.BackgroundColor3 = on and Color3.fromRGB(34, 197, 94) or Color3.fromRGB(26, 40, 32)
+        btn.BackgroundColor3 = on and Color3.fromRGB(14, 165, 233) or Color3.fromRGB(10, 56, 102)
         btn.BackgroundTransparency = on and 0.04 or 0.10
-        btn.TextColor3 = on and Color3.fromRGB(10, 26, 16) or Color3.fromRGB(210, 242, 224)
-        sObj.Color = on and Color3.fromRGB(74, 222, 128) or Color3.fromRGB(46, 108, 72)
+        btn.TextColor3 = on and Color3.fromRGB(245, 252, 255) or Color3.fromRGB(224, 246, 255)
+        sObj.Color = on and Color3.fromRGB(56, 189, 248) or Color3.fromRGB(56, 189, 248)
         sObj.Transparency = on and 0.15 or 0.40
     end
 
@@ -16222,6 +16411,24 @@ local function syncUI()
     if ui.tgRaid then
         ui.tgRaid:set(cfg.autoRaid)
         ui.tgRaid.subLbl.Text = cfg.autoRaid and raid.status or "Tu dong danh quai & bay qua Dao 1 -> 5 trong Raid"
+    end
+    if ui.tgRaidSplit then
+        ui.tgRaidSplit:set(cfg.raidSplitKillAll)
+        if cfg.raidSplitKillAll and cfg.autoRaid and (tonumber(raid.curIsland) or 0) > 0 then
+            ui.tgRaidSplit.subLbl.Text = (raid.curIsland >= 4)
+                and string.format("Dao %d/5: DANG KILL ALL UNIVERSAL!", raid.curIsland)
+                or  string.format("Dao %d/5: Dang danh binh thuong (Den Dao 4-5 tu Kill All)", raid.curIsland)
+        else
+            ui.tgRaidSplit.subLbl.Text = "Dao 1-3 danh binh thuong | Dao 4-5 tu bat Kill All Universal"
+        end
+    end
+    if ui.tgRaidKillAll then
+        ui.tgRaidKillAll:set(cfg.raidKillAll)
+        ui.tgRaidKillAll.subLbl.Text = (cfg.raidKillAll or raid.isSplitKillAllActive()) and raid.killAllStatus or "Kill All quai trong Raid (Hold Sword Touch + RegisterHit toan dao)"
+    end
+    if ui.tgRaidKillPlr then
+        ui.tgRaidKillPlr:set(cfg.raidKillAllPlr)
+        ui.tgRaidKillPlr.subLbl.Text = cfg.raidKillAllPlr and raid.killAllPlrStatus or "Co che Kill All Universal (Cam kiem co Handle -> firetouchinterest)"
     end
     if ui.tgRaidNext then ui.tgRaidNext:set(cfg.raidAutoNext) end
     if ui.tgRaidAwk then ui.tgRaidAwk:set(cfg.raidAutoAwaken) end
@@ -16554,7 +16761,7 @@ local function syncUI()
     ui.v4BarBtn.Text = cfg.autoV4 and "V4+" or "V4"; ui.v4BarBtn.BackgroundColor3 = cfg.autoV4 and Color3.fromRGB(37, 130, 246) or Color3.fromRGB(26, 31, 44)
     ui.flyBarBtn.Text = flyPlr.active and "Bay+" or "Bay"; ui.flyBarBtn.BackgroundColor3 = flyPlr.active and Color3.fromRGB(14, 165, 233) or Color3.fromRGB(26, 31, 44)
     local anyFarm = farm.isLoopActive()
-    ui.farmBarBtn.Text = anyFarm and "STOP" or "Farm"; ui.farmBarBtn.BackgroundColor3 = anyFarm and Color3.fromRGB(34, 197, 94) or Color3.fromRGB(26, 31, 44)
+    ui.farmBarBtn.Text = anyFarm and "STOP" or "Farm"; ui.farmBarBtn.BackgroundColor3 = anyFarm and Color3.fromRGB(14, 165, 233) or Color3.fromRGB(26, 31, 44)
     ui.aimBarBtn.Text = cfg.aimBody and "Aim+" or "Aim"; ui.aimBarBtn.BackgroundColor3 = cfg.aimBody and Color3.fromRGB(239, 68, 68) or Color3.fromRGB(26, 31, 44)
     local stCol = flyPlr.active and Color3.fromRGB(115, 240, 255) or (anyFarm and Color3.fromRGB(95, 255, 165) or (cfg.autoV4 and Color3.fromRGB(255, 215, 85) or Color3.fromRGB(175, 230, 255)))
     ui.avDot.BackgroundColor3 = stCol
@@ -16579,13 +16786,13 @@ function ui.rebuildPlayerList()
 
             local row = Instance.new("TextButton")
             row.Size = UDim2.new(1, 0, 0, 22)
-            row.BackgroundColor3 = isSel and Color3.fromRGB(22, 163, 74) or Color3.fromRGB(24, 36, 30)
+            row.BackgroundColor3 = isSel and Color3.fromRGB(2, 132, 199) or Color3.fromRGB(9, 48, 88)
             row.BackgroundTransparency = isSel and 0.06 or 0.12
             row.Text = (isSel and "[CHON] " or "  ") .. plr.Name .. lvS .. distS
             row.TextColor3 = isSel and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(215, 226, 244)
             row.Font = Enum.Font.GothamBold; row.TextSize = 11
             row.TextXAlignment = Enum.TextXAlignment.Left; row.TextTruncate = Enum.TextTruncate.AtEnd; row.Parent = ui.plrList
-            cr(row, 4); st(row, isSel and Color3.fromRGB(74, 222, 128) or Color3.fromRGB(46, 108, 72), 1, isSel and 0.15 or 0.55)
+            cr(row, 4); st(row, isSel and Color3.fromRGB(56, 189, 248) or Color3.fromRGB(56, 189, 248), 1, isSel and 0.15 or 0.55)
             local rp = Instance.new("UIPadding"); rp.PaddingLeft = UDim.new(0, 6); rp.Parent = row
 
             local capId, capName = plr.UserId, plr.Name
@@ -16623,13 +16830,13 @@ function ui.rebuildV3PlayerList()
 
             local row = Instance.new("TextButton")
             row.Size = UDim2.new(1, 0, 0, 22)
-            row.BackgroundColor3 = isSel and Color3.fromRGB(22, 163, 74) or Color3.fromRGB(24, 36, 30)
+            row.BackgroundColor3 = isSel and Color3.fromRGB(2, 132, 199) or Color3.fromRGB(9, 48, 88)
             row.BackgroundTransparency = isSel and 0.06 or 0.12
             row.Text = (isSel and "[CHON] " or "  ") .. plr.Name .. raceS .. distS
             row.TextColor3 = isSel and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(215, 226, 244)
             row.Font = Enum.Font.GothamBold; row.TextSize = 11
             row.TextXAlignment = Enum.TextXAlignment.Left; row.TextTruncate = Enum.TextTruncate.AtEnd; row.Parent = ui.v3PlrList
-            cr(row, 4); st(row, isSel and Color3.fromRGB(74, 222, 128) or Color3.fromRGB(46, 108, 72), 1, isSel and 0.15 or 0.55)
+            cr(row, 4); st(row, isSel and Color3.fromRGB(56, 189, 248) or Color3.fromRGB(56, 189, 248), 1, isSel and 0.15 or 0.55)
             local rp = Instance.new("UIPadding"); rp.PaddingLeft = UDim.new(0, 6); rp.Parent = row
 
             local capId, capName = plr.UserId, plr.Name
@@ -16665,13 +16872,13 @@ function ui.rebuildMeleeList()
 
         local row = Instance.new("TextButton")
         row.Size = UDim2.new(1, 0, 0, 23)
-        row.BackgroundColor3 = isSel and Color3.fromRGB(22, 163, 74) or Color3.fromRGB(24, 36, 30)
+        row.BackgroundColor3 = isSel and Color3.fromRGB(2, 132, 199) or Color3.fromRGB(9, 48, 88)
         row.BackgroundTransparency = isSel and 0.06 or 0.12
         row.Text = (isSel and "[CHON] " or "  ") .. stItem.name .. "  -  " .. stItem.cost .. tag
         row.TextColor3 = isSel and Color3.fromRGB(255, 255, 255) or (inSea and Color3.fromRGB(220, 232, 248) or Color3.fromRGB(125, 140, 165))
         row.Font = Enum.Font.GothamBold; row.TextSize = 11
         row.TextXAlignment = Enum.TextXAlignment.Left; row.TextTruncate = Enum.TextTruncate.AtEnd; row.Parent = ui.meleeList
-        cr(row, 4); st(row, isSel and Color3.fromRGB(74, 222, 128) or Color3.fromRGB(46, 108, 72), 1, isSel and 0.15 or 0.55)
+        cr(row, 4); st(row, isSel and Color3.fromRGB(56, 189, 248) or Color3.fromRGB(56, 189, 248), 1, isSel and 0.15 or 0.55)
         local rp = Instance.new("UIPadding"); rp.PaddingLeft = UDim.new(0, 6); rp.Parent = row
 
         local capIdx = idx
@@ -16690,7 +16897,7 @@ ui.fpsConn = RunService.RenderStepped:Connect(function(dt)
 end)
 gui.AncestryChanged:Connect(function(_, p)
     if not p then
-        farm.stopAllFarmModes(); cfg.aimBody = false; setAimBodyLoop(false); stopFlyToPlayer(true); trial.stopAllModes(); setTrialPhysics(false); cfg.autoV3Follow = false; v3Sync.disconnectAll(); cfg.skillAutoFly = false; skillFly.cleanup(); freeFly.cleanup(); autoPvp.cleanup(); autoClick.cleanup(); skillMacro.cleanup(); weaponSwitch.cleanup(); skillCD.cleanup(); nearHit.cleanup(); autoHaki.cleanup(); upRace.cleanup(); flowerV2.cleanup(); questV3.cleanup(); dracoV4.cleanup(); dracoV13.cleanup(); tushita.cleanup(); yama.cleanup(); cdk.cleanup(); cyborg.cleanup(); seabeast.cleanup(); boat.cleanup(); autoSail.cleanup(); teleIsland.cleanup(); farmMat.cleanup(); autoGod.cleanup(); autoDragonTalon.cleanup(); autoEClaw.cleanup(); tyrant.cleanup(); terrorshark.cleanup(); prehistoric.cleanup(); farm39q.cleanup(); srv.cleanupFullMoon(); srv.leviWh.cleanup(); cfg.speedWalk = false; cfg.highJump = false; movement.cleanup(); moveCtrl.cleanup(); fruit.busy = false; fruit.cancel = true; fruit.clearPhysics(); melee.busy = false; melee.cancel = true; melee.clearPhysics(); cfg.autoChest = false; chest.setPhysics(false); cfg.autoRaid = false; raid.setPhysics(false)
+        farm.stopAllFarmModes(); cfg.aimBody = false; setAimBodyLoop(false); stopFlyToPlayer(true); trial.stopAllModes(); setTrialPhysics(false); cfg.autoV3Follow = false; v3Sync.disconnectAll(); cfg.skillAutoFly = false; skillFly.cleanup(); freeFly.cleanup(); autoPvp.cleanup(); autoClick.cleanup(); skillMacro.cleanup(); weaponSwitch.cleanup(); skillCD.cleanup(); nearHit.cleanup(); autoHaki.cleanup(); upRace.cleanup(); flowerV2.cleanup(); questV3.cleanup(); dracoV4.cleanup(); dracoV13.cleanup(); tushita.cleanup(); yama.cleanup(); cdk.cleanup(); cyborg.cleanup(); seabeast.cleanup(); boat.cleanup(); autoSail.cleanup(); teleIsland.cleanup(); farmMat.cleanup(); autoGod.cleanup(); autoDragonTalon.cleanup(); autoEClaw.cleanup(); tyrant.cleanup(); terrorshark.cleanup(); prehistoric.cleanup(); farm39q.cleanup(); srv.cleanupFullMoon(); srv.leviWh.cleanup(); cfg.speedWalk = false; cfg.highJump = false; movement.cleanup(); moveCtrl.cleanup(); fruit.busy = false; fruit.cancel = true; fruit.clearPhysics(); melee.busy = false; melee.cancel = true; melee.clearPhysics(); cfg.autoChest = false; chest.setPhysics(false); cfg.autoRaid = false; raid.setPhysics(false); raid.cleanupKillAll()
         if not cfg.render3D then pcall(function() RunService:Set3dRenderingEnabled(true) end) end
         if ui.fpsConn then pcall(function() ui.fpsConn:Disconnect() end) end
         if esp.plrLeaveConn then pcall(function() esp.plrLeaveConn:Disconnect() end) end
@@ -16766,6 +16973,8 @@ local function refresh()
     if flyPlr.active then table.insert(extraParts, flyPlr.status) end
     if cfg.autoChest then table.insert(extraParts, chest.status) end
     if cfg.autoRaid then table.insert(extraParts, raid.status) end
+    if cfg.raidKillAll then table.insert(extraParts, raid.killAllStatus) end
+    if cfg.raidKillAllPlr then table.insert(extraParts, "KillAll:ON") end
     if cfg.autoTushita then table.insert(extraParts, tushita.status) end
     if cfg.autoYama then table.insert(extraParts, yama.status) end
     if cfg.autoCDK then table.insert(extraParts, cdk.status) end
@@ -16831,6 +17040,7 @@ local function refresh()
             ui.actGoTemple.btn.Text = trial.goingTemple and "Huy" or "Bay >"
             ui.actGoTemple.subLbl.Text = trial.goingTemple and trial.status or "Bay len dinh Cay Dai Thu roi dung lai de ban tu noi chuyen NPC"
         end
+        if cfg.autoCyborg and ui.tgCyborg then ui.tgCyborg.subLbl.Text = cyborg.status end
     end
     if pop.Visible and cfg.activeTab == 9 then
         if ui.srvInfoTitle and ui.srvInfoSub then
@@ -16844,17 +17054,44 @@ local function refresh()
     end
     if pop.Visible and cfg.activeTab == 2 then
         if cfg.autoChest and ui.tgChest then ui.tgChest.subLbl.Text = chest.status end
+        if cfg.autoFarm39Q and ui.tgFarm39Q then ui.tgFarm39Q.subLbl.Text = farm39q.status end
+        if cfg.autoMaterial and ui.tgAutoMat then ui.tgAutoMat.subLbl.Text = farmMat.status end
+    end
+    if pop.Visible and cfg.activeTab == 10 then
+        if cfg.autoBossAll and ui.tgBossAll then ui.tgBossAll.subLbl.Text = "Boss da ha: " .. tostring(farm.bossKills) .. " | " .. farm.status end
+        if cfg.stackFarm and ui.tgStackFarm then ui.tgStackFarm.subLbl.Text = farm.status .. " | Elite: " .. tostring(farm.eliteKills) end
+        if cfg.autoSeaBeast and ui.tgSeaBeast then ui.tgSeaBeast.subLbl.Text = seabeast.status end
+        if cfg.autoTerrorShark and ui.tgTeroShark then ui.tgTeroShark.subLbl.Text = terrorshark.status end
+        if cfg.autoTyrant and ui.tgTyrant then ui.tgTyrant.subLbl.Text = tyrant.status end
+        if cfg.autoPrehistoric and ui.tgPrehist then ui.tgPrehist.subLbl.Text = prehistoric.status end
+        if cfg.autoSail and ui.tgAutoSail then ui.tgAutoSail.subLbl.Text = autoSail.status end
+        if cfg.autoTushita and ui.tgTushita then ui.tgTushita.subLbl.Text = tushita.status end
+        if cfg.autoYama and ui.tgYama then ui.tgYama.subLbl.Text = yama.status end
+        if cfg.autoCDK and ui.tgAutoCDK then ui.tgAutoCDK.subLbl.Text = cdk.status end
+    end
+    if pop.Visible and cfg.activeTab == 3 then
+        if cfg.autoRaid and ui.tgRaid then ui.tgRaid.subLbl.Text = raid.status end
+        if cfg.raidSplitKillAll and ui.tgRaidSplit then
+            if cfg.autoRaid and (tonumber(raid.curIsland) or 0) > 0 then
+                ui.tgRaidSplit.subLbl.Text = (raid.curIsland >= 4)
+                    and string.format("Dao %d/5: DANG KILL ALL UNIVERSAL!", raid.curIsland)
+                    or  string.format("Dao %d/5: Dang danh binh thuong (Den Dao 4-5 tu Kill All)", raid.curIsland)
+            else
+                ui.tgRaidSplit.subLbl.Text = "Dao 1-3 danh binh thuong | Dao 4-5 tu bat Kill All Universal"
+            end
+        end
+        if (cfg.raidKillAll or raid.isSplitKillAllActive()) and ui.tgRaidKillAll then ui.tgRaidKillAll.subLbl.Text = raid.killAllStatus end
+        if cfg.raidKillAllPlr and ui.tgRaidKillPlr then ui.tgRaidKillPlr.subLbl.Text = raid.killAllPlrStatus end
+        if fruit.busy then
+            ui.actRollFruit.subLbl.Text = fruit.status
+            ui.actFarmRoll.subLbl.Text = fruit.status
+        end
+    end
+    if pop.Visible and cfg.activeTab == 6 then
         if cfg.chestAutoHop and ui.tgChestHop then
             local hopLimS = math.clamp(math.floor(tonumber(cfg.chestHopLimit) or 20), 5, 100)
             ui.tgChestHop.subLbl.Text = string.format("Da nhat %d/%d ruong -> Tu Hop SV (%s)", chest.collected, hopLimS, cfg.chestHopMode == "low" and "It nguoi" or "Ngau nhien")
         end
-        if cfg.autoRaid and ui.tgRaid then ui.tgRaid.subLbl.Text = raid.status end
-        if cfg.autoBossAll and ui.tgBossAll then ui.tgBossAll.subLbl.Text = "Boss da ha: " .. tostring(farm.bossKills) .. " | " .. farm.status end
-        if cfg.stackFarm and ui.tgStackFarm then ui.tgStackFarm.subLbl.Text = farm.status .. " | Elite: " .. tostring(farm.eliteKills) end
-    end
-    if pop.Visible and (cfg.activeTab == 2 or cfg.activeTab == 3) and fruit.busy then
-        ui.actRollFruit.subLbl.Text = fruit.status
-        ui.actFarmRoll.subLbl.Text = fruit.status
     end
 
     if rt.mini then
@@ -17159,15 +17396,41 @@ ui.actChestHopMode.hit.MouseButton1Click:Connect(ui.toggleChestHopMode)
 ui.tgRaid.hit.MouseButton1Click:Connect(function()
     cfg.autoRaid = not cfg.autoRaid
     if cfg.autoRaid then
+        raid.initKillAll()
         if farm.isLoopActive() then farm.stopAllFarmModes() end
-        if cfg.autoChest then cfg.autoChest = false; chest.setPhysics(false); cfg.autoRaid = false; raid.setPhysics(false) end
+        if cfg.autoChest then cfg.autoChest = false; chest.setPhysics(false) end
         if flyPlr.active then stopFlyToPlayer(true) end
         if trial.isAnyActive() then trial.stopAllModes(); setTrialPhysics(false) end
     else
         raid.setPhysics(false)
     end
     syncUI(); saveAll()
-    note(cfg.autoRaid and "Auto Raid 1-5: ON" or "Auto Raid 1-5: OFF", cfg.autoRaid and "Dang bat Auto Raid (Dao 1 -> 5)!" or "Da tat Auto Raid.")
+    note(cfg.autoRaid and "Auto Raid 1-5: ON" or "Auto Raid 1-5: OFF",
+        cfg.autoRaid and (cfg.raidSplitKillAll and "Dang bat Auto Raid: Dao 1-3 danh BTH, Dao 4-5 Kill All Universal!" or "Dang bat Auto Raid (Dao 1 -> 5)!") or "Da tat Auto Raid.")
+    refresh()
+end)
+ui.tgRaidSplit.hit.MouseButton1Click:Connect(function()
+    cfg.raidSplitKillAll = not cfg.raidSplitKillAll
+    if cfg.raidSplitKillAll then raid.initKillAll() end
+    syncUI(); saveAll()
+    note(cfg.raidSplitKillAll and "Raid 3 BTH -> 2 Kill All: ON" or "Raid 3 BTH -> 2 Kill All: OFF",
+        cfg.raidSplitKillAll and "Dao 1-3 se danh binh thuong, qua Dao 4 & 5 tu bat Kill All Universal!" or "Da tat che do chia Dao 1-3 / 4-5 (Danh thuong ca 5 dao).")
+    refresh()
+end)
+ui.tgRaidKillAll.hit.MouseButton1Click:Connect(function()
+    cfg.raidKillAll = not cfg.raidKillAll
+    if cfg.raidKillAll then raid.initKillAll() else raid.killAllStatus = "Tat" end
+    syncUI(); saveAll()
+    note(cfg.raidKillAll and "Kill All Raid: ON" or "Kill All Raid: OFF",
+        cfg.raidKillAll and "Dang chay Kill All cho quai Raid (Touch + Hit)!" or "Da tat Kill All Raid.")
+    refresh()
+end)
+ui.tgRaidKillPlr.hit.MouseButton1Click:Connect(function()
+    cfg.raidKillAllPlr = not cfg.raidKillAllPlr
+    if cfg.raidKillAllPlr then raid.initKillAll() else raid.killAllPlrStatus = "Tat" end
+    syncUI(); saveAll()
+    note(cfg.raidKillAllPlr and "Kill All Universal: ON" or "Kill All Universal: OFF",
+        cfg.raidKillAllPlr and "Cam kiem/vu khi co Handle (Hold Sword) de kich hoat!" or "Da tat Kill All Universal.")
     refresh()
 end)
 ui.tgRaidNext.hit.MouseButton1Click:Connect(function()
@@ -18491,11 +18754,11 @@ ui.pClose.MouseButton1Click:Connect(function()
     if cfg.ord ~= "" or cfg.dis ~= "" or cfg.tgBeli > 0 or cfg.tgF > 0 or cfg.mCDK or cfg.mV4 or cfg.espOn or farm.isLoopActive() or cfg.autoChest or cfg.aimBody or cfg.speedWalk or cfg.highJump or cfg.autoV4 or cfg.autoV3Follow or cfg.autoBuyV4 or trial.isAnyActive() or flyPlr.active or fruit.busy or melee.busy then
         ui.pmt.collapseToDot(); bar.Visible = true; refresh()
     else
-        cfg.closed = true; farm.stopAllFarmModes(); cfg.autoChest = false; chest.setPhysics(false); cfg.autoRaid = false; cfg.autoBuyRaidChip = false; raid.setPhysics(false); cfg.aimBody = false; setAimBodyLoop(false); cfg.skillAutoFly = false; skillFly.cleanup(); freeFly.cleanup(); autoPvp.cleanup(); autoClick.cleanup(); skillMacro.cleanup(); weaponSwitch.cleanup(); skillCD.cleanup(); nearHit.cleanup(); autoHaki.cleanup(); upRace.cleanup(); flowerV2.cleanup(); questV3.cleanup(); dracoV4.cleanup(); dracoV13.cleanup(); tushita.cleanup(); yama.cleanup(); cdk.cleanup(); cyborg.cleanup(); seabeast.cleanup(); boat.cleanup(); autoSail.cleanup(); teleIsland.cleanup(); farmMat.cleanup(); autoGod.cleanup(); autoDragonTalon.cleanup(); autoEClaw.cleanup(); tyrant.cleanup(); terrorshark.cleanup(); prehistoric.cleanup(); farm39q.cleanup(); srv.cleanupFullMoon(); srv.leviWh.cleanup(); cfg.speedWalk = false; cfg.highJump = false; movement.cleanup(); moveCtrl.cleanup(); stopFlyToPlayer(true); trial.stopAllModes(); setTrialPhysics(false); fruit.busy = false; fruit.cancel = true; fruit.clearPhysics(); melee.busy = false; melee.cancel = true; melee.clearPhysics(); saveAll(); gui:Destroy()
+        cfg.closed = true; farm.stopAllFarmModes(); cfg.autoChest = false; chest.setPhysics(false); cfg.autoRaid = false; cfg.autoBuyRaidChip = false; raid.setPhysics(false); raid.cleanupKillAll(); cfg.aimBody = false; setAimBodyLoop(false); cfg.skillAutoFly = false; skillFly.cleanup(); freeFly.cleanup(); autoPvp.cleanup(); autoClick.cleanup(); skillMacro.cleanup(); weaponSwitch.cleanup(); skillCD.cleanup(); nearHit.cleanup(); autoHaki.cleanup(); upRace.cleanup(); flowerV2.cleanup(); questV3.cleanup(); dracoV4.cleanup(); dracoV13.cleanup(); tushita.cleanup(); yama.cleanup(); cdk.cleanup(); cyborg.cleanup(); seabeast.cleanup(); boat.cleanup(); autoSail.cleanup(); teleIsland.cleanup(); farmMat.cleanup(); autoGod.cleanup(); autoDragonTalon.cleanup(); autoEClaw.cleanup(); tyrant.cleanup(); terrorshark.cleanup(); prehistoric.cleanup(); farm39q.cleanup(); srv.cleanupFullMoon(); srv.leviWh.cleanup(); cfg.speedWalk = false; cfg.highJump = false; movement.cleanup(); moveCtrl.cleanup(); stopFlyToPlayer(true); trial.stopAllModes(); setTrialPhysics(false); fruit.busy = false; fruit.cancel = true; fruit.clearPhysics(); melee.busy = false; melee.cancel = true; melee.clearPhysics(); saveAll(); gui:Destroy()
     end
 end)
 ui.xBtn.MouseButton1Click:Connect(function()
-    cfg.closed = true; farm.stopAllFarmModes(); cfg.aimBody = false; setAimBodyLoop(false); cfg.skillAutoFly = false; skillFly.cleanup(); freeFly.cleanup(); autoPvp.cleanup(); autoClick.cleanup(); skillMacro.cleanup(); weaponSwitch.cleanup(); skillCD.cleanup(); nearHit.cleanup(); autoHaki.cleanup(); upRace.cleanup(); flowerV2.cleanup(); questV3.cleanup(); dracoV4.cleanup(); dracoV13.cleanup(); tushita.cleanup(); yama.cleanup(); cdk.cleanup(); cyborg.cleanup(); seabeast.cleanup(); boat.cleanup(); autoSail.cleanup(); teleIsland.cleanup(); farmMat.cleanup(); autoGod.cleanup(); autoDragonTalon.cleanup(); autoEClaw.cleanup(); tyrant.cleanup(); terrorshark.cleanup(); prehistoric.cleanup(); farm39q.cleanup(); srv.cleanupFullMoon(); srv.leviWh.cleanup(); cfg.speedWalk = false; cfg.highJump = false; movement.cleanup(); moveCtrl.cleanup(); stopFlyToPlayer(true); trial.stopAllModes(); setTrialPhysics(false); fruit.busy = false; fruit.cancel = true; fruit.clearPhysics(); melee.busy = false; melee.cancel = true; melee.clearPhysics(); cfg.autoChest = false; chest.setPhysics(false); cfg.autoRaid = false; raid.setPhysics(false)
+    cfg.closed = true; farm.stopAllFarmModes(); cfg.aimBody = false; setAimBodyLoop(false); cfg.skillAutoFly = false; skillFly.cleanup(); freeFly.cleanup(); autoPvp.cleanup(); autoClick.cleanup(); skillMacro.cleanup(); weaponSwitch.cleanup(); skillCD.cleanup(); nearHit.cleanup(); autoHaki.cleanup(); upRace.cleanup(); flowerV2.cleanup(); questV3.cleanup(); dracoV4.cleanup(); dracoV13.cleanup(); tushita.cleanup(); yama.cleanup(); cdk.cleanup(); cyborg.cleanup(); seabeast.cleanup(); boat.cleanup(); autoSail.cleanup(); teleIsland.cleanup(); farmMat.cleanup(); autoGod.cleanup(); autoDragonTalon.cleanup(); autoEClaw.cleanup(); tyrant.cleanup(); terrorshark.cleanup(); prehistoric.cleanup(); farm39q.cleanup(); srv.cleanupFullMoon(); srv.leviWh.cleanup(); cfg.speedWalk = false; cfg.highJump = false; movement.cleanup(); moveCtrl.cleanup(); stopFlyToPlayer(true); trial.stopAllModes(); setTrialPhysics(false); fruit.busy = false; fruit.cancel = true; fruit.clearPhysics(); melee.busy = false; melee.cancel = true; melee.clearPhysics(); cfg.autoChest = false; chest.setPhysics(false); cfg.autoRaid = false; raid.setPhysics(false); raid.cleanupKillAll()
     if not cfg.render3D then pcall(function() RunService:Set3dRenderingEnabled(true) end) end
     saveAll(); gui:Destroy()
 end)
