@@ -96,7 +96,7 @@ local cfg = {
     ord = "", dis = "", wh = "", ping = "", beliRaw = "", fRaw = "", tgBeli = 0, tgF = 0,
     mBeli = true, mF = false, mCDK = false, mV4 = false,
     sentBeli = false, sentF = false, sentCDK = false, sentV4 = false,
-    startTs = os.time(), closed = false, fixLag = true, espOn = false, espBox = false, espHp = false, lang = "vi", aimBody = false, aimFovOn = true, aimFovRadius = 180, aimTeamCheck = true, aimWallCheck = false, aimTargetLock = false, aimMode = "center", skillAutoFly = false, autoPvp = false, autoClickM1 = false, macroSkill = false, macroFruit = true, macroSword = true, macroMelee = true, macroUseF = false, macroDelayMs = 220, weaponSwitchBar = false, skillCooldownHud = false, autoHitNear = false, nearPlrRange = 10, autoKen = false, autoBuso = false, autoRaceV2V3 = false, autoFlowerV2 = false, autoQuestV3 = false, autoTushita = false, autoYama = false, autoCDK = false, autoCyborg = false, cyborgFarmLaw = false, autoSeaBeast = false, sbUseF = false, boatName = "Guardian", autoSail = false, sailSpeed = 220, autoMaterial = false, matIdx = 1, autoGod = false, autoDragonTalon = false, autoEClaw = false, autoTyrant = false, autoTerrorShark = false, autoPrehistoric = false, autoDracoV4 = false, autoDracoV13 = false, autoFarm39Q = false, farm39QDone = 0, freeFly = false, freeFlySpeed = 80, speedWalk = false, walkSpeedVal = 16, highJump = false, jumpVal = 50, moveCtrlOn = false, jumpCtrlOn = false, dashCtrlOn = false, dashPower = 85, moveSpeedBoost = false, dodgeAssistOn = false, dodgeRange = 24, glassMode = 1,
+    startTs = os.time(), closed = false, fixLag = true, ultraFixLag = true, uiFxOn = true, fpsCap = 60, espOn = false, espBox = false, espHp = false, lang = "vi", aimBody = false, aimFovOn = true, aimFovRadius = 180, aimTeamCheck = true, aimWallCheck = false, aimTargetLock = false, aimMode = "center", skillAutoFly = false, autoPvp = false, autoClickM1 = false, macroSkill = false, macroFruit = true, macroSword = true, macroMelee = true, macroUseF = false, macroDelayMs = 220, weaponSwitchBar = false, skillCooldownHud = false, autoHitNear = false, nearPlrRange = 10, autoKen = false, autoBuso = false, autoRaceV2V3 = false, autoFlowerV2 = false, autoQuestV3 = false, autoTushita = false, autoYama = false, autoCDK = false, autoCyborg = false, cyborgFarmLaw = false, autoSeaBeast = false, sbUseF = false, boatName = "Guardian", autoSail = false, sailSpeed = 220, autoMaterial = false, matIdx = 1, autoGod = false, autoDragonTalon = false, autoEClaw = false, autoTyrant = false, autoTerrorShark = false, autoPrehistoric = false, autoDracoV4 = false, autoDracoV13 = false, autoFarm39Q = false, farm39QDone = 0, freeFly = false, freeFlySpeed = 80, speedWalk = false, walkSpeedVal = 16, highJump = false, jumpVal = 50, moveCtrlOn = false, jumpCtrlOn = false, dashCtrlOn = false, dashPower = 85, moveSpeedBoost = false, dodgeAssistOn = false, dodgeRange = 24, glassMode = 1,
     -- Skill Auto Fly
     SkillKeys = {
         [Enum.KeyCode.Z] = true,
@@ -159,6 +159,9 @@ pcall(function()
                     if tonumber(d.ts) then cfg.startTs = tonumber(d.ts) end
                     cfg.closed = (d.cl == true)
                     if d.fl ~= nil then cfg.fixLag = (d.fl == true) end
+                    if d.ufl ~= nil then cfg.ultraFixLag = (d.ufl == true) end
+                    if d.ufx ~= nil then cfg.uiFxOn = (d.ufx == true) end
+                    if tonumber(d.fcap) then cfg.fpsCap = math.clamp(math.floor(tonumber(d.fcap)), 30, 240) end
                     if d.esp ~= nil then cfg.espOn = (d.esp == true) end
                     if d.espb ~= nil then cfg.espBox = (d.espb == true) end
                     if d.esph ~= nil then cfg.espHp = (d.esph == true) end
@@ -304,7 +307,7 @@ local function saveAll()
             writefile(SAVE_FILE, HttpService:JSONEncode({
                 o = cfg.ord, d = cfg.dis, w = cfg.wh, pg = cfg.ping, br = cfg.beliRaw, fr = cfg.fRaw, tb = cfg.tgBeli, tf = cfg.tgF,
                 mb = cfg.mBeli, mf = cfg.mF, mc = cfg.mCDK, mv = cfg.mV4, sb = cfg.sentBeli, sf = cfg.sentF, sc = cfg.sentCDK, sv = cfg.sentV4,
-                ts = cfg.startTs, cl = cfg.closed, fl = cfg.fixLag, esp = cfg.espOn, espb = cfg.espBox, esph = cfg.espHp, lng = cfg.lang, aim = cfg.aimBody, afov = cfg.aimFovOn, afovr = cfg.aimFovRadius, atc = cfg.aimTeamCheck, awc = cfg.aimWallCheck, atlk = cfg.aimTargetLock, amod = cfg.aimMode, saf = cfg.skillAutoFly, apvp = cfg.autoPvp, aclk = cfg.autoClickM1, macOn = cfg.macroSkill, macFr = cfg.macroFruit, macSw = cfg.macroSword, macMl = cfg.macroMelee, macF = cfg.macroUseF, macDl = cfg.macroDelayMs, wsb = cfg.weaponSwitchBar, scdh = cfg.skillCooldownHud, ahn = cfg.autoHitNear, nhr = cfg.nearPlrRange, aken = cfg.autoKen, abuso = cfg.autoBuso, ar23 = cfg.autoRaceV2V3, afv2 = cfg.autoFlowerV2, aqv3 = cfg.autoQuestV3, atush = cfg.autoTushita, ayama = cfg.autoYama, acdk = cfg.autoCDK, acyb = cfg.autoCyborg, cyblaw = cfg.cyborgFarmLaw, asb = cfg.autoSeaBeast, sbf = cfg.sbUseF, bnm = cfg.boatName, asail = cfg.autoSail, sspd = cfg.sailSpeed, amat = cfg.autoMaterial, midx = cfg.matIdx, agod = cfg.autoGod, adt = cfg.autoDragonTalon, aecl = cfg.autoEClaw, atyr = cfg.autoTyrant, ats = cfg.autoTerrorShark, apre = cfg.autoPrehistoric, adv4 = cfg.autoDracoV4, adv13 = cfg.autoDracoV13, af39q = cfg.autoFarm39Q, f39qd = cfg.farm39QDone, ffly = cfg.freeFly, ffsp = cfg.freeFlySpeed, swk = cfg.speedWalk, wsv = cfg.walkSpeedVal, hjp = cfg.highJump, jvv = cfg.jumpVal, mcon = cfg.moveCtrlOn, jcon = cfg.jumpCtrlOn, dcon = cfg.dashCtrlOn, dpwr = cfg.dashPower, msbst = cfg.moveSpeedBoost, dgst = cfg.dodgeAssistOn, dgrng = cfg.dodgeRange, av4 = cfg.autoV4, abv4 = cfg.autoBuyV4, atr = cfg.autoTrial, atvr = cfg.autoTrainV4Rage, av3f = cfg.autoV3Follow, av3l = cfg.autoV3Loop, aetp = cfg.autoEnterTemple, v3fn = cfg.v3FollowName, v4at = cfg.v4AutoTrain, v4isl = cfg.v4TrainIsland, ff = cfg.flyFollow, sl = cfg.showLogo, arf = cfg.autoRandomFruit, asf = cfg.autoStoreFruit, ae = cfg.autoExec, aeu = cfg.autoExecUrl, mbf = cfg.meleeBackFarm, ktp = cfg.killTrialPlr, kus = cfg.killUseSkill, artr = cfg.autoResetTrial, ach = cfg.autoChest, csr = cfg.chestStopRare, chh = cfg.chestAutoHop, chl = cfg.chestHopLimit, chm = cfg.chestHopMode, fsp = cfg.flySpeed, fms = cfg.farmMastery, mhp = cfg.masteryHpPct, mt = cfg.masteryTarget, muf = cfg.masteryUseF, gm = cfg.glassMode,
+                ts = cfg.startTs, cl = cfg.closed, fl = cfg.fixLag, ufl = cfg.ultraFixLag, ufx = cfg.uiFxOn, fcap = cfg.fpsCap, esp = cfg.espOn, espb = cfg.espBox, esph = cfg.espHp, lng = cfg.lang, aim = cfg.aimBody, afov = cfg.aimFovOn, afovr = cfg.aimFovRadius, atc = cfg.aimTeamCheck, awc = cfg.aimWallCheck, atlk = cfg.aimTargetLock, amod = cfg.aimMode, saf = cfg.skillAutoFly, apvp = cfg.autoPvp, aclk = cfg.autoClickM1, macOn = cfg.macroSkill, macFr = cfg.macroFruit, macSw = cfg.macroSword, macMl = cfg.macroMelee, macF = cfg.macroUseF, macDl = cfg.macroDelayMs, wsb = cfg.weaponSwitchBar, scdh = cfg.skillCooldownHud, ahn = cfg.autoHitNear, nhr = cfg.nearPlrRange, aken = cfg.autoKen, abuso = cfg.autoBuso, ar23 = cfg.autoRaceV2V3, afv2 = cfg.autoFlowerV2, aqv3 = cfg.autoQuestV3, atush = cfg.autoTushita, ayama = cfg.autoYama, acdk = cfg.autoCDK, acyb = cfg.autoCyborg, cyblaw = cfg.cyborgFarmLaw, asb = cfg.autoSeaBeast, sbf = cfg.sbUseF, bnm = cfg.boatName, asail = cfg.autoSail, sspd = cfg.sailSpeed, amat = cfg.autoMaterial, midx = cfg.matIdx, agod = cfg.autoGod, adt = cfg.autoDragonTalon, aecl = cfg.autoEClaw, atyr = cfg.autoTyrant, ats = cfg.autoTerrorShark, apre = cfg.autoPrehistoric, adv4 = cfg.autoDracoV4, adv13 = cfg.autoDracoV13, af39q = cfg.autoFarm39Q, f39qd = cfg.farm39QDone, ffly = cfg.freeFly, ffsp = cfg.freeFlySpeed, swk = cfg.speedWalk, wsv = cfg.walkSpeedVal, hjp = cfg.highJump, jvv = cfg.jumpVal, mcon = cfg.moveCtrlOn, jcon = cfg.jumpCtrlOn, dcon = cfg.dashCtrlOn, dpwr = cfg.dashPower, msbst = cfg.moveSpeedBoost, dgst = cfg.dodgeAssistOn, dgrng = cfg.dodgeRange, av4 = cfg.autoV4, abv4 = cfg.autoBuyV4, atr = cfg.autoTrial, atvr = cfg.autoTrainV4Rage, av3f = cfg.autoV3Follow, av3l = cfg.autoV3Loop, aetp = cfg.autoEnterTemple, v3fn = cfg.v3FollowName, v4at = cfg.v4AutoTrain, v4isl = cfg.v4TrainIsland, ff = cfg.flyFollow, sl = cfg.showLogo, arf = cfg.autoRandomFruit, asf = cfg.autoStoreFruit, ae = cfg.autoExec, aeu = cfg.autoExecUrl, mbf = cfg.meleeBackFarm, ktp = cfg.killTrialPlr, kus = cfg.killUseSkill, artr = cfg.autoResetTrial, ach = cfg.autoChest, csr = cfg.chestStopRare, chh = cfg.chestAutoHop, chl = cfg.chestHopLimit, chm = cfg.chestHopMode, fsp = cfg.flySpeed, fms = cfg.farmMastery, mhp = cfg.masteryHpPct, mt = cfg.masteryTarget, muf = cfg.masteryUseF, gm = cfg.glassMode,
                 fo = cfg.farmOn, fi = cfg.farmIsland, aq = cfg.autoQuest, gmb = cfg.gatherMobs, aball = cfg.autoBossAll, stf = cfg.stackFarm, sdk = cfg.stackDoughKing, sri = cfg.stackRipIndra, sel = cfg.stackElite, fh = cfg.farmHeight, wt = cfg.weaponType, ar = cfg.autoRaid, ran = cfg.raidAutoNext, raw = cfg.raidAutoAwaken, rchip = cfg.raidChip, rabchip = cfg.autoBuyRaidChip, rka = cfg.raidKillAll, rkap = cfg.raidKillAllPlr, rska = cfg.raidSplitKillAll, atm = cfg.autoTeam, ahfm = cfg.autoHopFM, hnfm = cfg.hopNearFM, whls = cfg.whLeviSpawn, whdg = cfg.whDracoGate, whlh = cfg.whLeviHeart, scv = cfg.uiScale, v9 = true
             }))
         end
@@ -346,37 +349,191 @@ local function sendWH(url, title, desc, col, pingStr, extraEmbed)
     return true, "OK"
 end
 
--- ================= FIX LAG MANH =================
-local lagState = { conn = nil, running = false }
-local function optimizeObj(v)
+-- ================= FIX LAG MANH & FIX LAG CUC MANH (ULTRA POTATO + ANTI-SPIKE QUEUE) =================
+local lagState = {
+    conn = nil, worker = nil, gcThread = nil, running = false,
+    queue = {}, qHead = 1, qTail = 0, cleaned = 0,
+    fpsPresets = { 30, 60, 90, 120, 240 },
+    clutterKeys = { "leaf", "leaves", "foliage", "bush", "grass", "weed", "vine", "cloud", "pebble", "seaweed", "coral", "kelp", "mist", "fog" },
+    keepKeys = { "volcanolava", "volcanorock", "flower", "chest", "egg", "torch", "fruit", "portal", "door", "button", "finish", "hitbox", "spawn" }
+}
+function lagState.applyFpsCap()
+    local cap = math.clamp(math.floor(tonumber(cfg.fpsCap) or 60), 30, 240)
+    pcall(function() if type(setfpscap) == "function" then setfpscap(cap) end end)
+end
+function lagState.hasAnyKey(str, list)
+    for i = 1, #list do
+        if string.find(str, list[i], 1, true) then return true end
+    end
+    return false
+end
+local function optimizeObj(v, ultra)
     if not v or not v.Parent then return end
-    local vLow = string.lower(v.Name or "")
-    if vLow == "volcanolava" or string.find(vLow, "volcanorock", 1, true) then return end
-    if v:IsA("ParticleEmitter") or v:IsA("Trail") or v:IsA("Beam") or v:IsA("Fire") or v:IsA("Smoke") or v:IsA("Sparkles") then
+    local cls = v.ClassName
+    -- 1. Hieu ung hat / anh sang / tia (nang GPU nhat khi combat)
+    if cls == "ParticleEmitter" or cls == "Trail" or cls == "Beam" or cls == "Fire" or cls == "Smoke" or cls == "Sparkles" then
+        pcall(function()
+            v.Enabled = false
+            if cls == "ParticleEmitter" then
+                v.Rate = 0
+                v.Lifetime = NumberRange.new(0)
+                if ultra then v.Transparency = NumberSequence.new(1) end
+            elseif cls == "Trail" then
+                v.Lifetime = 0
+            end
+        end)
+        return
+    elseif cls == "PointLight" or cls == "SpotLight" or cls == "SurfaceLight" then
         pcall(function() v.Enabled = false end)
-        if v:IsA("ParticleEmitter") or v:IsA("Trail") then pcall(function() v.Lifetime = NumberRange.new(0) end) end
-    elseif v:IsA("Explosion") then pcall(function() v.BlastPressure = 1; v.BlastRadius = 1; v.Visible = false end)
-    elseif v:IsA("PointLight") or v:IsA("SpotLight") or v:IsA("SurfaceLight") then pcall(function() v.Enabled = false end)
-    elseif v:IsA("Decal") or v:IsA("Texture") then pcall(function() v.Transparency = 1 end)
-    elseif v:IsA("MeshPart") then pcall(function() v.Material = Enum.Material.SmoothPlastic; v.Reflectance = 0; v.CastShadow = false; v.TextureID = "" end)
-    elseif v:IsA("SpecialMesh") then pcall(function() v.TextureId = "" end)
-    elseif v:IsA("BasePart") then pcall(function() v.Material = Enum.Material.SmoothPlastic; v.Reflectance = 0; v.CastShadow = false end)
-    elseif v:IsA("Clothing") or v:IsA("ShirtGraphic") or v:IsA("SurfaceAppearance") then pcall(function() v:Destroy() end) end
+        return
+    elseif cls == "Explosion" then
+        pcall(function() v.BlastPressure = 1; v.BlastRadius = 1; v.Visible = false end)
+        return
+    elseif cls == "Decal" or cls == "Texture" then
+        pcall(function() v.Transparency = 1 end)
+        return
+    elseif cls == "Clothing" or cls == "ShirtGraphic" or cls == "SurfaceAppearance" or cls == "Shirt" or cls == "Pants" then
+        pcall(function() v:Destroy() end)
+        return
+    elseif ultra and cls == "Highlight" then
+        pcall(function() v.Enabled = false end)
+        return
+    elseif cls == "SpecialMesh" then
+        pcall(function() v.TextureId = "" end)
+        return
+    elseif ultra and cls == "Accessory" then
+        local myCh = LP.Character
+        if (not myCh) or (not v:IsDescendantOf(myCh)) then
+            for _, p in ipairs(v:GetDescendants()) do
+                if p:IsA("BasePart") then
+                    pcall(function() p.Transparency = 1; p.CastShadow = false; p.Material = Enum.Material.SmoothPlastic end)
+                end
+            end
+        end
+        return
+    end
+
+    if not v:IsA("BasePart") then return end
+    local vName = v.Name or ""
+    if vName == "HumanoidRootPart" then return end
+    local vLow = string.lower(vName)
+    if vLow == "volcanolava" or string.find(vLow, "volcanorock", 1, true) then return end
+
+    if cls == "MeshPart" then
+        pcall(function()
+            v.Material = Enum.Material.SmoothPlastic
+            v.Reflectance = 0
+            v.CastShadow = false
+            v.TextureID = ""
+            if ultra then v.RenderFidelity = Enum.RenderFidelity.Performance end
+        end)
+    else
+        pcall(function()
+            v.Material = Enum.Material.SmoothPlastic
+            v.Reflectance = 0
+            v.CastShadow = false
+        end)
+    end
+
+    -- Ultra Potato: An cay co / la / may trang tri khong va cham (KHONG dong vao chest, hoa V2, lava, cua, quai)
+    if ultra and (v.CanCollide == false) and (v.Transparency < 1) then
+        if (not lagState.hasAnyKey(vLow, lagState.keepKeys)) and lagState.hasAnyKey(vLow, lagState.clutterKeys) then
+            local par = v.Parent
+            if par and (not par:FindFirstChildOfClass("Humanoid")) then
+                pcall(function() v.Transparency = 1 end)
+            end
+        end
+    end
+end
+function lagState.startQueueWorker()
+    if lagState.worker then return end
+    lagState.worker = task.spawn(function()
+        while (not gui or gui.Parent) and (cfg.fixLag or cfg.ultraFixLag) do
+            local ultra = (cfg.ultraFixLag == true)
+            local budget = ultra and 80 or 55
+            local done = 0
+            while lagState.qHead <= lagState.qTail and done < budget do
+                local obj = lagState.queue[lagState.qHead]
+                lagState.queue[lagState.qHead] = nil
+                lagState.qHead = lagState.qHead + 1
+                if obj and obj.Parent then
+                    optimizeObj(obj, ultra)
+                    lagState.cleaned = lagState.cleaned + 1
+                end
+                done = done + 1
+            end
+            if lagState.qHead > lagState.qTail then
+                lagState.queue = {}; lagState.qHead = 1; lagState.qTail = 0
+            end
+            task.wait(0.14)
+        end
+        lagState.worker = nil
+    end)
+end
+function lagState.startGcLoop()
+    if lagState.gcThread then return end
+    lagState.gcThread = task.spawn(function()
+        while (not gui or gui.Parent) and (cfg.fixLag or cfg.ultraFixLag) do
+            task.wait(22)
+            if not (cfg.fixLag or cfg.ultraFixLag) then break end
+            if cfg.ultraFixLag then
+                -- Don hieu ung rac trong _WorldOrigin (giu nguyen Locations!)
+                pcall(function()
+                    local wo = workspace:FindFirstChild("_WorldOrigin")
+                    if wo then
+                        for _, ch in ipairs(wo:GetChildren()) do
+                            if ch.Name ~= "Locations" then
+                                if ch:IsA("ParticleEmitter") or ch:IsA("Trail") or ch:IsA("Beam") or ch:IsA("Explosion") then
+                                    pcall(function() ch.Enabled = false end)
+                                else
+                                    for _, d in ipairs(ch:GetDescendants()) do
+                                        if d:IsA("ParticleEmitter") or d:IsA("Trail") or d:IsA("Beam") or d:IsA("PointLight") then
+                                            pcall(function() d.Enabled = false end)
+                                        end
+                                    end
+                                end
+                            end
+                        end
+                    end
+                end)
+                pcall(function() collectgarbage("step", 240) end)
+            end
+        end
+        lagState.gcThread = nil
+    end)
 end
 local function applyStrongFixLag(silent)
     if lagState.running then return end
     lagState.running = true
+    local ultra = (cfg.ultraFixLag == true)
     task.spawn(function()
-        pcall(function() if type(setfpscap) == "function" then setfpscap(120) end end)
-        pcall(function() settings().Rendering.QualityLevel = Enum.QualityLevel.Level01; settings().Rendering.MeshPartDetailLevel = Enum.MeshPartDetailLevel.Level04 end)
+        lagState.applyFpsCap()
+        pcall(function()
+            local r = settings().Rendering
+            r.QualityLevel = Enum.QualityLevel.Level01
+            r.MeshPartDetailLevel = ultra and Enum.MeshPartDetailLevel.Level01 or Enum.MeshPartDetailLevel.Level02
+        end)
+        pcall(function()
+            local ms = game:GetService("MaterialService")
+            if ms and ultra then ms.Use2022Materials = false end
+        end)
         pcall(function()
             Lighting.GlobalShadows = false; Lighting.FogEnd = 9e9; Lighting.FogStart = 9e9; Lighting.Brightness = 1
             Lighting.EnvironmentDiffuseScale = 0; Lighting.EnvironmentSpecularScale = 0
+            pcall(function() Lighting.ShadowSoftness = 0 end)
+            if ultra and type(sethiddenproperty) == "function" then
+                pcall(sethiddenproperty, Lighting, "Technology", Enum.Technology.Compatibility)
+            end
             for _, eff in ipairs(Lighting:GetChildren()) do
-                if eff:IsA("PostEffect") or eff:IsA("BlurEffect") or eff:IsA("SunRaysEffect") or eff:IsA("ColorCorrectionEffect") or eff:IsA("BloomEffect") or eff:IsA("DepthOfFieldEffect") then pcall(function() eff.Enabled = false end)
-                elseif eff:IsA("Atmosphere") then pcall(function() eff.Density = 0; eff.Haze = 0; eff.Glare = 0 end)
-                elseif eff:IsA("Clouds") then pcall(function() eff.Enabled = false end)
-                elseif eff:IsA("Sky") then pcall(function() eff.StarCount = 0; eff.CelestialBodiesShown = false end) end
+                if eff:IsA("PostEffect") or eff:IsA("BlurEffect") or eff:IsA("SunRaysEffect") or eff:IsA("ColorCorrectionEffect") or eff:IsA("BloomEffect") or eff:IsA("DepthOfFieldEffect") then
+                    pcall(function() eff.Enabled = false end)
+                elseif eff:IsA("Atmosphere") then
+                    pcall(function() eff.Density = 0; eff.Haze = 0; eff.Glare = 0; eff.Offset = 0 end)
+                elseif eff:IsA("Clouds") then
+                    pcall(function() eff.Enabled = false; if ultra then eff.Cover = 0 end end)
+                elseif eff:IsA("Sky") then
+                    pcall(function() eff.StarCount = 0; eff.CelestialBodiesShown = false end)
+                end
             end
         end)
         pcall(function()
@@ -386,17 +543,48 @@ local function applyStrongFixLag(silent)
                 if type(sethiddenproperty) == "function" then pcall(sethiddenproperty, ter, "Decoration", false) end
             end
         end)
+        -- Quet tung nhom 120 object de khong bao gio dung may khi bat
         local allDesc = workspace:GetDescendants()
-        for idx = 1, #allDesc do if not cfg.fixLag then break end; optimizeObj(allDesc[idx]); if idx % 300 == 0 then task.wait() end end
+        for idx = 1, #allDesc do
+            if (not cfg.fixLag) and (not cfg.ultraFixLag) then break end
+            optimizeObj(allDesc[idx], cfg.ultraFixLag)
+            if idx % 120 == 0 then task.wait() end
+        end
         if lagState.conn then pcall(function() lagState.conn:Disconnect() end); lagState.conn = nil end
-        if cfg.fixLag then
-            lagState.conn = workspace.DescendantAdded:Connect(function(obj) if cfg.fixLag then optimizeObj(obj) end end)
-            if not silent then note("Fix Lag: ON", "Da toi uu do hoa sieu muot!") end
+        if cfg.fixLag or cfg.ultraFixLag then
+            -- Dung hang doi (anti-spike queue) thay vi xu ly dong bo moi frame gay giat khi combat
+            lagState.conn = workspace.DescendantAdded:Connect(function(obj)
+                if not (cfg.fixLag or cfg.ultraFixLag) then return end
+                if (lagState.qTail - lagState.qHead) < 480 then
+                    lagState.qTail = lagState.qTail + 1
+                    lagState.queue[lagState.qTail] = obj
+                end
+            end)
+            lagState.startQueueWorker()
+            lagState.startGcLoop()
+            if ultra then pcall(function() collectgarbage("step", 300) end) end
+            if not silent then
+                note(ultra and "Fix Lag Cuc Manh: ON" or "Fix Lag: ON",
+                    ultra and "Da bat Ultra Potato + Compatibility + Chong giat combat + Don RAM!" or "Da toi uu do hoa sieu muot!")
+            end
         end
         lagState.running = false
     end)
 end
-local function stopFixLag() if lagState.conn then pcall(function() lagState.conn:Disconnect() end); lagState.conn = nil end end
+local function stopFixLag()
+    if lagState.conn then pcall(function() lagState.conn:Disconnect() end); lagState.conn = nil end
+    if lagState.worker then pcall(task.cancel, lagState.worker); lagState.worker = nil end
+    if lagState.gcThread then pcall(task.cancel, lagState.gcThread); lagState.gcThread = nil end
+    lagState.queue = {}; lagState.qHead = 1; lagState.qTail = 0
+end
+function lagState.cleanRamNow()
+    lagState.applyFpsCap()
+    if cfg.fixLag or cfg.ultraFixLag then
+        applyStrongFixLag(true)
+    end
+    pcall(function() collectgarbage("collect") end)
+    note("Don RAM & Fix Lag", "Da quet lai map & giai phong RAM thanh cong!")
+end
 
 -- ================= CHI SO GAME + CDK + V4 =================
 local function getCommF() local rem = ReplicatedStorage:FindFirstChild("Remotes"); return rem and rem:FindFirstChild("CommF_") or nil end
@@ -14533,7 +14721,7 @@ esp.plrLeaveConn = Players.PlayerRemoving:Connect(function(plr) if plr then esp.
 
 ui.avUrl = "rbxthumb://type=AvatarHeadShot&id=" .. tostring(LP.UserId) .. "&w=150&h=150"
 
--- ================= 1. CUA SO CHINH CHILL STORE - OCEAN BLUE GLASS EDITION =================
+-- ================= 1. CUA SO CHINH CHILL STORE - OCEAN BLUE GLASS FX EDITION =================
 ui.raw = {}
 ui.pageCurrentSection = {}
 ui.allSections = {}
@@ -14549,6 +14737,7 @@ ui.pmt = {
     Font     = Enum.Font.GothamMedium,
     FontBold = Enum.Font.GothamBold,
     conns    = {},
+    fxThreads = {},
     tabs     = {},
     tabsByIdx = {},
     state    = "panel",
@@ -14560,7 +14749,8 @@ ui.pmt = {
 }
 
 do
-    local DisableAnimation = LP:FindFirstChild("PlayerGui") and LP.PlayerGui:FindFirstChild("TouchGui") ~= nil
+    -- Bat hieu ung muot tren ca PC va Mobile/Cloud Phone (tu tam dung khi an menu de khong ton FPS)
+    local DisableAnimation = false
     local T1UIColor = {
         ["Border Color"] = Color3.fromRGB(14, 165, 233),
         ["Click Effect Color"] = Color3.fromRGB(224, 242, 254),
@@ -14594,13 +14784,14 @@ do
         ["Slider Line Color"] = Color3.fromRGB(14, 165, 233),
         ["Slider Highlight Color"] = Color3.fromRGB(56, 189, 248),
         ["Tween Animation 1 Speed"] = DisableAnimation and 0 or 0.20,
-        ["Tween Animation 2 Speed"] = DisableAnimation and 0 or 0.35,
-        ["Tween Animation 3 Speed"] = DisableAnimation and 0 or 0.10,
+        ["Tween Animation 2 Speed"] = DisableAnimation and 0 or 0.30,
+        ["Tween Animation 3 Speed"] = DisableAnimation and 0 or 0.12,
         ["Text Stroke Transparency"] = 0.5
     }
     env.UIColor = T1UIColor
     ui.raw.C = T1UIColor
     ui.raw.pageContainers = {}
+    ui.raw.rotGrads = {}
 
     local function rgbStr(c)
         return string.format("%d,%d,%d", math.floor(c.R * 255), math.floor(c.G * 255), math.floor(c.B * 255))
@@ -14611,6 +14802,22 @@ do
         if c then table.insert(ui.pmt.conns, c) end
         return c
     end
+
+    local function addNeonStrokeGrad(strokeObj)
+        local g = Instance.new("UIGradient")
+        g.Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0.00, Color3.fromRGB(2, 132, 199)),
+            ColorSequenceKeypoint.new(0.35, Color3.fromRGB(56, 189, 248)),
+            ColorSequenceKeypoint.new(0.50, Color3.fromRGB(210, 246, 255)),
+            ColorSequenceKeypoint.new(0.65, Color3.fromRGB(14, 165, 233)),
+            ColorSequenceKeypoint.new(1.00, Color3.fromRGB(2, 132, 199))
+        })
+        g.Rotation = 0
+        g.Parent = strokeObj
+        table.insert(ui.raw.rotGrads, g)
+        return g
+    end
+    ui.raw.addNeonStrokeGrad = addNeonStrokeGrad
 
     function ui.pmt.glassStroke(parent, tr, th)
         return st(parent, T1UIColor["Stroke Color"], th or 1, tr or 0.28)
@@ -14629,7 +14836,7 @@ do
         return l
     end
 
-    -- === HE THONG THONG BAO OCEAN BLUE (GOC PHAI DUOI) ===
+    -- === HE THONG THONG BAO OCEAN BLUE FX (GOC PHAI DUOI + THANH DEM THOI GIAN) ===
     local NotiContainer = Instance.new("Frame")
     NotiContainer.Name = "NotiContainer"
     NotiContainer.AnchorPoint = Vector2.new(1, 1)
@@ -14661,18 +14868,26 @@ do
 
         local Noticontainer = Instance.new("Frame")
         Noticontainer.Name = "Noticontainer"
-        Noticontainer.Position = UDim2.new(1, 0, 0, 0)
+        Noticontainer.Position = UDim2.new(1, 18, 0, 0)
         Noticontainer.Size = UDim2.new(1, 0, 0, 0)
         Noticontainer.AutomaticSize = Enum.AutomaticSize.Y
         Noticontainer.BackgroundColor3 = T1UIColor["Background 3 Color"]
-        Noticontainer.BackgroundTransparency = 0.12
+        Noticontainer.BackgroundTransparency = 0.10
         Noticontainer.Parent = NotiFrame
-        cr(Noticontainer, 6)
-        st(Noticontainer, T1UIColor["Border Color"], 1.2, 0.22)
+        cr(Noticontainer, 7)
+        st(Noticontainer, T1UIColor["Border Color"], 1.3, 0.20)
+
+        local nGrad = Instance.new("UIGradient")
+        nGrad.Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(16, 86, 148)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(8, 42, 82))
+        })
+        nGrad.Rotation = 90
+        nGrad.Parent = Noticontainer
 
         local pad = Instance.new("UIPadding")
-        pad.PaddingTop = UDim.new(0, 6); pad.PaddingBottom = UDim.new(0, 7)
-        pad.PaddingLeft = UDim.new(0, 8); pad.PaddingRight = UDim.new(0, 8)
+        pad.PaddingTop = UDim.new(0, 6); pad.PaddingBottom = UDim.new(0, 8)
+        pad.PaddingLeft = UDim.new(0, 9); pad.PaddingRight = UDim.new(0, 9)
         pad.Parent = Noticontainer
 
         local vLay = Instance.new("UIListLayout")
@@ -14681,6 +14896,7 @@ do
         vLay.Parent = Noticontainer
 
         local Topnoti = Instance.new("Frame")
+        Topnoti.LayoutOrder = 1
         Topnoti.BackgroundTransparency = 1
         Topnoti.Size = UDim2.new(1, 0, 0, 22)
         Topnoti.Parent = Noticontainer
@@ -14725,6 +14941,7 @@ do
 
         if nDesc ~= "" then
             local DescLbl = Instance.new("TextLabel")
+            DescLbl.LayoutOrder = 2
             DescLbl.BackgroundTransparency = 1
             DescLbl.Size = UDim2.new(1, 0, 0, 0)
             DescLbl.AutomaticSize = Enum.AutomaticSize.Y
@@ -14738,29 +14955,49 @@ do
             DescLbl.Parent = Noticontainer
         end
 
+        -- Thanh tien trinh thoi gian tu rut ngan o day thong bao
+        local progBack = Instance.new("Frame")
+        progBack.LayoutOrder = 3
+        progBack.BackgroundColor3 = Color3.fromRGB(6, 26, 52)
+        progBack.BackgroundTransparency = 0.35
+        progBack.BorderSizePixel = 0
+        progBack.Size = UDim2.new(1, 0, 0, 2)
+        progBack.Parent = Noticontainer
+        cr(progBack, 2)
+
+        local progFill = Instance.new("Frame")
+        progFill.BackgroundColor3 = Color3.fromRGB(125, 224, 255)
+        progFill.BorderSizePixel = 0
+        progFill.Size = UDim2.fromScale(1, 1)
+        progFill.Parent = progBack
+        cr(progFill, 2)
+
         local closed = false
         local function removeNoti()
             if closed then return end
             closed = true
-            TweenService:Create(Noticontainer, TweenInfo.new(T1UIColor["Tween Animation 1 Speed"]), {
-                Position = UDim2.new(1, 12, 0, 0)
+            TweenService:Create(Noticontainer, TweenInfo.new(0.24, Enum.EasingStyle.Quint, Enum.EasingDirection.In), {
+                Position = UDim2.new(1, 24, 0, 0)
             }):Play()
-            task.delay(0.24, function()
+            task.delay(0.25, function()
                 if NotiFrame and NotiFrame.Parent then NotiFrame:Destroy() end
             end)
         end
 
-        TweenService:Create(Noticontainer, TweenInfo.new(T1UIColor["Tween Animation 1 Speed"]), {
+        TweenService:Create(Noticontainer, TweenInfo.new(0.28, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
             Position = UDim2.new(0, 0, 0, 0)
+        }):Play()
+        TweenService:Create(progFill, TweenInfo.new(nDur, Enum.EasingStyle.Linear), {
+            Size = UDim2.fromScale(0, 1)
         }):Play()
 
         CloseBtn.MouseEnter:Connect(function()
-            TweenService:Create(CloseImg, TweenInfo.new(T1UIColor["Tween Animation 1 Speed"]), {
+            TweenService:Create(CloseImg, TweenInfo.new(0.15), {
                 ImageColor3 = T1UIColor["Search Icon Highlight Color"]
             }):Play()
         end)
         CloseBtn.MouseLeave:Connect(function()
-            TweenService:Create(CloseImg, TweenInfo.new(T1UIColor["Tween Animation 1 Speed"]), {
+            TweenService:Create(CloseImg, TweenInfo.new(0.15), {
                 ImageColor3 = T1UIColor["Search Icon Color"]
             }):Play()
         end)
@@ -14769,7 +15006,7 @@ do
     end
     env._csGlassNotify = ui.pmt.notify
 
-    -- === CUA SO CHINH - MENU CHINH GIUA XANH NUOC BIEN, XUNG QUANH TRONG SUOT (629 x 359) ===
+    -- === CUA SO CHINH - MENU CHINH GIUA XANH NUOC BIEN, XUNG QUANH TRONG SUOT + HIEU UNG NEON ===
     local mainWin = Instance.new("Frame")
     mainWin.Name = "Main"
     mainWin.BackgroundTransparency = 1
@@ -14790,34 +15027,66 @@ do
     Shadow.AnchorPoint = Vector2.new(0.5, 0.5)
     Shadow.BackgroundTransparency = 1
     Shadow.Position = UDim2.new(0.5, 0, 0.5, 0)
-    Shadow.Size = UDim2.new(1, 36, 1, 36)
+    Shadow.Size = UDim2.new(1, 44, 1, 44)
     Shadow.ZIndex = 0
     Shadow.Image = "rbxassetid://5028857084"
     Shadow.ImageColor3 = Color3.fromRGB(14, 165, 233)
-    Shadow.ImageTransparency = 0.72
+    Shadow.ImageTransparency = 0.65
     Shadow.ScaleType = Enum.ScaleType.Slice
     Shadow.SliceCenter = Rect.new(24, 24, 276, 276)
     Shadow.Parent = mainWin
 
-    -- Khung vien ngoai TRONG SUOT de lo nen game xung quanh menu
+    -- Khung vien ngoai TRONG SUOT + Vien sang xanh nuoc bien xoay tron
     local MainContainer = Instance.new("Frame")
     MainContainer.Name = "MainContainer"
     MainContainer.BackgroundColor3 = Color3.fromRGB(8, 42, 78)
     MainContainer.BackgroundTransparency = 0.88
     MainContainer.BorderSizePixel = 0
     MainContainer.Size = UDim2.new(1, 0, 1, 0)
+    MainContainer.ClipsDescendants = true
     MainContainer.ZIndex = 2
     MainContainer.Parent = mainWin
-    cr(MainContainer, 8)
-    st(MainContainer, T1UIColor["Border Color"], 1.4, 0.25)
+    cr(MainContainer, 9)
+    local mainStroke = st(MainContainer, Color3.fromRGB(255, 255, 255), 1.6, 0.14)
+    addNeonStrokeGrad(mainStroke)
     ui.pmt.island = MainContainer
 
-    -- TopMain Header (Xanh nuoc bien trong suot nhe, keo tha o thanh tieu de)
+    -- Lop hat anh sang xanh nuoc bien noi nhe ben trong menu (ZIndex = 1, khong can click)
+    local FxLayer = Instance.new("Frame")
+    FxLayer.Name = "OceanFxLayer"
+    FxLayer.BackgroundTransparency = 1
+    FxLayer.Size = UDim2.fromScale(1, 1)
+    FxLayer.ClipsDescendants = true
+    FxLayer.ZIndex = 1
+    FxLayer.Parent = MainContainer
+
+    local fxOrbs = {}
+    for k = 1, 7 do
+        local sz = (k % 3 == 0) and 6 or ((k % 2 == 0) and 4 or 3)
+        local orb = Instance.new("Frame")
+        orb.BackgroundColor3 = (k % 2 == 0) and Color3.fromRGB(125, 232, 255) or Color3.fromRGB(56, 189, 248)
+        orb.BackgroundTransparency = 0.65
+        orb.BorderSizePixel = 0
+        orb.Size = UDim2.fromOffset(sz, sz)
+        orb.Position = UDim2.new((k * 0.13) % 0.92 + 0.04, 0, (k * 0.17) % 0.90 + 0.05, 0)
+        orb.Parent = FxLayer
+        cr(orb, sz)
+        table.insert(fxOrbs, {
+            frame = orb,
+            x = (k * 0.13) % 0.92 + 0.04,
+            y = (k * 0.17) % 0.90 + 0.05,
+            spd = 0.004 + (k % 3) * 0.0022,
+            phase = k * 0.9
+        })
+    end
+
+    -- TopMain Header (Xanh nuoc bien trong suot nhe + vet sang luot ngang)
     local TopMain = Instance.new("Frame")
     TopMain.Name = "TopMain"
     TopMain.BackgroundColor3 = Color3.fromRGB(8, 48, 88)
-    TopMain.BackgroundTransparency = 0.42
+    TopMain.BackgroundTransparency = 0.36
     TopMain.BorderSizePixel = 0
+    TopMain.ClipsDescendants = true
     TopMain.Size = UDim2.new(1, 0, 0, 29)
     TopMain.ZIndex = 3
     TopMain.Parent = MainContainer
@@ -14825,34 +15094,76 @@ do
     ui.pHead = TopMain
     mkDrag(TopMain, mainWin)
 
+    -- Vet sang shimmer luot ngang thanh tieu de
+    local TopShimmer = Instance.new("Frame")
+    TopShimmer.Name = "TopShimmer"
+    TopShimmer.BackgroundColor3 = Color3.fromRGB(186, 240, 255)
+    TopShimmer.BackgroundTransparency = 0.80
+    TopShimmer.BorderSizePixel = 0
+    TopShimmer.Position = UDim2.new(-0.35, 0, 0, 0)
+    TopShimmer.Size = UDim2.new(0.28, 0, 1, 0)
+    TopShimmer.ZIndex = 1
+    TopShimmer.Parent = TopMain
+    local shimGrad = Instance.new("UIGradient")
+    shimGrad.Transparency = NumberSequence.new({
+        NumberSequenceKeypoint.new(0.0, 1),
+        NumberSequenceKeypoint.new(0.5, 0.25),
+        NumberSequenceKeypoint.new(1.0, 1)
+    })
+    shimGrad.Rotation = 18
+    shimGrad.Parent = TopShimmer
+
     local TopStroke = Instance.new("Frame")
     TopStroke.Name = "TopStroke"
-    TopStroke.BackgroundColor3 = T1UIColor["Border Color"]
-    TopStroke.BackgroundTransparency = 0.35
+    TopStroke.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+    TopStroke.BackgroundTransparency = 0.20
     TopStroke.BorderSizePixel = 0
     TopStroke.Position = UDim2.new(0, 0, 1, -1)
     TopStroke.Size = UDim2.new(1, 0, 0, 1)
+    TopStroke.ZIndex = 2
     TopStroke.Parent = TopMain
+    local tsGrad = Instance.new("UIGradient")
+    tsGrad.Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0.0, Color3.fromRGB(14, 165, 233)),
+        ColorSequenceKeypoint.new(0.5, Color3.fromRGB(205, 245, 255)),
+        ColorSequenceKeypoint.new(1.0, Color3.fromRGB(14, 165, 233))
+    })
+    tsGrad.Parent = TopStroke
 
     local TopLogo = Instance.new("ImageLabel")
     TopLogo.Name = "Ruafimg"
     TopLogo.BackgroundTransparency = 1
     TopLogo.Position = UDim2.new(0, 6, 0, 2)
     TopLogo.Size = UDim2.new(0, 24, 0, 24)
+    TopLogo.ZIndex = 2
     TopLogo.Image = T1UIColor["Logo Image"]
     TopLogo.Parent = TopMain
+    cr(TopLogo, 12)
+
+    -- Cham xanh phat sang nhip tho ben canh logo
+    local StatusDot = Instance.new("Frame")
+    StatusDot.Name = "StatusDot"
+    StatusDot.BackgroundColor3 = Color3.fromRGB(56, 224, 255)
+    StatusDot.BorderSizePixel = 0
+    StatusDot.AnchorPoint = Vector2.new(0.5, 0.5)
+    StatusDot.Position = UDim2.new(0, 28, 0, 21)
+    StatusDot.Size = UDim2.fromOffset(6, 6)
+    StatusDot.ZIndex = 4
+    StatusDot.Parent = TopMain
+    cr(StatusDot, 3)
 
     ui.pTitle = Instance.new("TextLabel")
     ui.pTitle.Name = "TextLabelMain"
     ui.pTitle.BackgroundTransparency = 1
-    ui.pTitle.Position = UDim2.new(0, 35, 0, 0)
-    ui.pTitle.Size = UDim2.new(0, 215, 1, 0)
+    ui.pTitle.Position = UDim2.new(0, 36, 0, 0)
+    ui.pTitle.Size = UDim2.new(0, 214, 1, 0)
     ui.pTitle.Font = Enum.Font.GothamBold
     ui.pTitle.RichText = true
     ui.pTitle.TextSize = 14
     ui.pTitle.TextXAlignment = Enum.TextXAlignment.Left
     ui.pTitle.TextTruncate = Enum.TextTruncate.AtEnd
     ui.pTitle.TextColor3 = T1UIColor["GUI Text Color"]
+    ui.pTitle.ZIndex = 2
     ui.pTitle.Text = '<font color="rgb(' .. rgbStr(T1UIColor["Title Text Color"]) .. ')">CHILL STORE</font>'
     ui.pTitle.Parent = TopMain
 
@@ -14865,6 +15176,7 @@ do
     ui.pSub.TextXAlignment = Enum.TextXAlignment.Left
     ui.pSub.TextTruncate = Enum.TextTruncate.AtEnd
     ui.pSub.TextColor3 = T1UIColor["Toggle Desc Color"]
+    ui.pSub.ZIndex = 2
     ui.pSub.Text = tostring(LP.Name)
     ui.pSub.Parent = TopMain
 
@@ -14874,7 +15186,7 @@ do
     ui.searchBtn = Instance.new("TextButton"); ui.searchBtn.Visible = false; ui.searchBtn.Size = UDim2.fromOffset(1, 1); ui.searchBtn.BackgroundTransparency = 1; ui.searchBtn.Text = ""; ui.searchBtn.Parent = TopMain
     ui.searchWrap = Instance.new("Frame"); ui.searchWrap.Visible = false; ui.searchWrap.Size = UDim2.fromOffset(1, 1); ui.searchWrap.BackgroundTransparency = 1; ui.searchWrap.Parent = TopMain
 
-    -- Cum nut goc phai Header (FPS / Ghim HUD / Zoom / Close)
+    -- Cum nut goc phai Header (FPS / Ghim HUD / Zoom / Close + hover muot)
     ui.pFpsMini = Instance.new("TextLabel")
     ui.pFpsMini.AnchorPoint = Vector2.new(1, 0.5)
     ui.pFpsMini.Position = UDim2.new(1, -104, 0.5, 0)
@@ -14885,8 +15197,10 @@ do
     ui.pFpsMini.TextColor3 = ui.pmt.Green
     ui.pFpsMini.Font = Enum.Font.GothamBold
     ui.pFpsMini.TextSize = 10
+    ui.pFpsMini.ZIndex = 3
     ui.pFpsMini.Parent = TopMain
-    cr(ui.pFpsMini, 4)
+    cr(ui.pFpsMini, 5)
+    st(ui.pFpsMini, T1UIColor["Stroke Color"], 1, 0.62)
 
     local function mkTopBtn(xOff, txt, bgCol, txtCol)
         local b = Instance.new("TextButton")
@@ -14895,12 +15209,23 @@ do
         b.Size = UDim2.new(0, 26, 0, 20)
         b.BackgroundColor3 = bgCol or T1UIColor["Background 2 Color"]
         b.BackgroundTransparency = 0.20
+        b.AutoButtonColor = false
         b.Font = Enum.Font.GothamBold
         b.Text = txt
         b.TextSize = 11
         b.TextColor3 = txtCol or T1UIColor["GUI Text Color"]
+        b.ZIndex = 3
         b.Parent = TopMain
-        cr(b, 4)
+        cr(b, 5)
+        local bSc = Instance.new("UIScale"); bSc.Scale = 1; bSc.Parent = b
+        b.MouseEnter:Connect(function()
+            TweenService:Create(b, TweenInfo.new(0.14), { BackgroundTransparency = 0.02 }):Play()
+            TweenService:Create(bSc, TweenInfo.new(0.14, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1.08 }):Play()
+        end)
+        b.MouseLeave:Connect(function()
+            TweenService:Create(b, TweenInfo.new(0.14), { BackgroundTransparency = 0.20 }):Play()
+            TweenService:Create(bSc, TweenInfo.new(0.14), { Scale = 1.0 }):Play()
+        end)
         return b
     end
     ui.pinHeadBtn = mkTopBtn(-72, "-", T1UIColor["Background 2 Color"], T1UIColor["Title Text Color"])
@@ -14925,11 +15250,11 @@ do
     PageControl.BackgroundColor3 = Color3.fromRGB(8, 38, 68)
     PageControl.BackgroundTransparency = 0.56
     PageControl.Parent = Concacontainer
-    cr(PageControl, 6)
+    cr(PageControl, 7)
     st(PageControl, T1UIColor["Stroke Color"], 1, 0.35)
     ui.pmt.pageControl = PageControl
 
-    -- Global Search Box trong Sidebar
+    -- Global Search Box trong Sidebar (+ focus glow)
     local PageSearch = Instance.new("Frame")
     PageSearch.Name = "PageSearch"
     PageSearch.AnchorPoint = Vector2.new(1, 0)
@@ -14939,8 +15264,8 @@ do
     PageSearch.Size = UDim2.new(0, 164, 0, 25)
     PageSearch.ClipsDescendants = true
     PageSearch.Parent = PageControl
-    cr(PageSearch, 5)
-    st(PageSearch, T1UIColor["Stroke Color"], 1, 0.45)
+    cr(PageSearch, 6)
+    local psStroke = st(PageSearch, T1UIColor["Stroke Color"], 1, 0.48)
 
     local SearchIcon = Instance.new("ImageLabel")
     SearchIcon.AnchorPoint = Vector2.new(0, 0.5)
@@ -14965,6 +15290,14 @@ do
     ui.searchBox.TextSize = 12
     ui.searchBox.TextXAlignment = Enum.TextXAlignment.Left
     ui.searchBox.Parent = PageSearch
+    ui.searchBox.Focused:Connect(function()
+        TweenService:Create(psStroke, TweenInfo.new(0.18), { Transparency = 0.05, Color = Color3.fromRGB(125, 224, 255) }):Play()
+        TweenService:Create(SearchIcon, TweenInfo.new(0.18), { ImageColor3 = Color3.fromRGB(125, 224, 255) }):Play()
+    end)
+    ui.searchBox.FocusLost:Connect(function()
+        TweenService:Create(psStroke, TweenInfo.new(0.18), { Transparency = 0.48, Color = T1UIColor["Stroke Color"] }):Play()
+        TweenService:Create(SearchIcon, TweenInfo.new(0.18), { ImageColor3 = T1UIColor["Search Icon Color"] }):Play()
+    end)
 
     local ControlList = Instance.new("ScrollingFrame")
     ControlList.Name = "ControlList"
@@ -15000,7 +15333,7 @@ do
     ui.contentArea = MainPage
     ui.raw.mainPage = MainPage
 
-    -- === NUT LOGO TRON AN/HIEN MENU (VIEN XANH NUOC BIEN - GOC TRAI DUOI) ===
+    -- === NUT LOGO TRON AN/HIEN MENU (VONG SONG PULSE + VIEN XOAY XANH NUOC BIEN) ===
     local btnHide = Instance.new("TextButton")
     btnHide.Name = "ChillStore_RawToggleBtn"
     btnHide.BackgroundTransparency = 1
@@ -15012,15 +15345,34 @@ do
     btnHide.Parent = gui
     ui.pmt.btnHide = btnHide
 
+    local btnHideScale = Instance.new("UIScale")
+    btnHideScale.Scale = 1
+    btnHideScale.Parent = btnHide
+
+    -- Vong song pulse nhip tho xung quanh nut tron
+    local PulseRing = Instance.new("Frame")
+    PulseRing.Name = "PulseRing"
+    PulseRing.AnchorPoint = Vector2.new(0.5, 0.5)
+    PulseRing.Position = UDim2.fromScale(0.5, 0.5)
+    PulseRing.Size = UDim2.fromScale(1, 1)
+    PulseRing.BackgroundTransparency = 1
+    PulseRing.BorderSizePixel = 0
+    PulseRing.ZIndex = 0
+    PulseRing.Parent = btnHide
+    cr(PulseRing, 32)
+    local pulseStroke = st(PulseRing, Color3.fromRGB(56, 189, 248), 1.6, 0.35)
+
     local btnHideFrame = Instance.new("Frame")
     btnHideFrame.AnchorPoint = Vector2.new(0.5, 0.5)
     btnHideFrame.Size = UDim2.new(1, 0, 1, 0)
     btnHideFrame.Position = UDim2.new(0.5, 0, 0.5, 0)
     btnHideFrame.BackgroundColor3 = Color3.fromRGB(8, 46, 86)
-    btnHideFrame.BackgroundTransparency = 0.14
+    btnHideFrame.BackgroundTransparency = 0.12
+    btnHideFrame.ZIndex = 1
     btnHideFrame.Parent = btnHide
     cr(btnHideFrame, 25)
-    st(btnHideFrame, T1UIColor["Border Color"], 1.8, 0.10)
+    local hideStroke = st(btnHideFrame, Color3.fromRGB(255, 255, 255), 2.0, 0.10)
+    addNeonStrokeGrad(hideStroke)
 
     local imgHide = Instance.new("ImageLabel")
     imgHide.Image = T1UIColor["Logo Image"]
@@ -15028,24 +15380,70 @@ do
     imgHide.AnchorPoint = Vector2.new(0.5, 0.5)
     imgHide.Position = UDim2.new(0.5, 0, 0.5, 0)
     imgHide.Size = UDim2.new(0, 38, 0, 38)
+    imgHide.ZIndex = 2
     imgHide.Parent = btnHide
     cr(imgHide, 19)
 
     local function syncRawToggleBtnVisual()
         local opened = mainWin.Visible
-        local sz = opened and 38 or 30
-        TweenService:Create(imgHide, TweenInfo.new(DisableAnimation and 0 or 0.2), { Size = UDim2.new(0, sz, 0, sz) }):Play()
-        TweenService:Create(btnHideFrame, TweenInfo.new(DisableAnimation and 0 or 0.2), { BackgroundTransparency = opened and 0.10 or 0.30 }):Play()
+        local sz = opened and 38 or 31
+        TweenService:Create(imgHide, TweenInfo.new(0.22, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Size = UDim2.new(0, sz, 0, sz) }):Play()
+        TweenService:Create(btnHideFrame, TweenInfo.new(0.22), { BackgroundTransparency = opened and 0.08 or 0.28 }):Play()
     end
     ui.raw.syncToggleBtn = syncRawToggleBtnVisual
+
+    -- Ham mo/dong Menu co hieu ung pop nay muot (chong xung dot khi bam nhanh)
+    local animToken = 0
+    local function animateMenuVisible(show, instant)
+        animToken = animToken + 1
+        local myToken = animToken
+        local targetSc = math.clamp(tonumber(cfg.uiScale) or 1.0, 0.80, 1.50)
+        if show then
+            mainWin.Visible = true
+            ui.pmt.state = "panel"
+            if instant or DisableAnimation then
+                ui.popScale.Scale = targetSc
+            else
+                ui.popScale.Scale = targetSc * 0.86
+                TweenService:Create(ui.popScale, TweenInfo.new(0.28, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+                    Scale = targetSc
+                }):Play()
+            end
+            syncRawToggleBtnVisual()
+        else
+            ui.pmt.state = "dot"
+            if instant or DisableAnimation or (not mainWin.Visible) then
+                mainWin.Visible = false
+                ui.popScale.Scale = targetSc
+                syncRawToggleBtnVisual()
+            else
+                local tw = TweenService:Create(ui.popScale, TweenInfo.new(0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+                    Scale = targetSc * 0.88
+                })
+                tw:Play()
+                task.delay(0.15, function()
+                    if animToken == myToken then
+                        mainWin.Visible = false
+                        ui.popScale.Scale = targetSc
+                        syncRawToggleBtnVisual()
+                    end
+                end)
+            end
+        end
+    end
+    ui.raw.animateMenuVisible = animateMenuVisible
 
     local dragging, moved = false, false
     local dragInput, dragStart, startPos
     trackConn(btnHide.InputBegan:Connect(function(input)
         if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
             dragging = true; moved = false; dragStart = input.Position; startPos = btnHide.Position
+            TweenService:Create(btnHideScale, TweenInfo.new(0.10), { Scale = 0.92 }):Play()
             input.Changed:Connect(function()
-                if input.UserInputState == Enum.UserInputState.End then dragging = false end
+                if input.UserInputState == Enum.UserInputState.End then
+                    dragging = false
+                    TweenService:Create(btnHideScale, TweenInfo.new(0.18, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+                end
             end)
         end
     end))
@@ -15061,14 +15459,99 @@ do
     end))
     btnHide.MouseButton1Click:Connect(function()
         if moved then return end
-        mainWin.Visible = not mainWin.Visible
-        ui.pmt.state = mainWin.Visible and "panel" or "dot"
-        syncRawToggleBtnVisual()
+        animateMenuVisible(not mainWin.Visible, false)
     end)
+
+    -- Ham bat/tat nhanh hieu ung menu de giam lag UI tren dien thoai / cloud phone
+    local hideGrad = hideStroke:FindFirstChildOfClass("UIGradient")
+    function ui.raw.syncUiFxState()
+        local fxOn = (cfg.uiFxOn == true)
+        FxLayer.Visible = fxOn
+        TopShimmer.Visible = fxOn
+        PulseRing.Visible = fxOn
+        if not fxOn then
+            Shadow.ImageTransparency = 0.72
+            StatusDot.BackgroundTransparency = 0.25
+        end
+    end
+    ui.raw.syncUiFxState()
+
+    -- === VONG LAP HIEU UNG TOI UU SIEU NHE (CHI XOAY VIEN DANG HIEN + NGU KHI TAT FX / AN MENU) ===
+    table.insert(ui.pmt.fxThreads, task.spawn(function()
+        local rot = 0
+        local tTick = 0
+        while gui and gui.Parent do
+            if not cfg.uiFxOn then
+                task.wait(0.65)
+            else
+                local menuOpen = mainWin.Visible
+                rot = (rot + 6.5) % 360
+                tTick = tTick + 0.08
+                if hideGrad and hideGrad.Parent and btnHide.Visible then
+                    hideGrad.Rotation = rot
+                end
+                if menuOpen then
+                    local mainG = mainStroke:FindFirstChildOfClass("UIGradient")
+                    if mainG then mainG.Rotation = rot end
+                    local curT = ui.pmt.tabsByIdx[cfg.activeTab]
+                    if curT and curT._container then
+                        local stObj = curT._container:FindFirstChildOfClass("UIStroke")
+                        local pgG = stObj and stObj:FindFirstChildOfClass("UIGradient")
+                        if pgG then pgG.Rotation = rot end
+                    end
+                    Shadow.ImageTransparency = 0.65 + math.sin(tTick * 2.0) * 0.10
+                    StatusDot.BackgroundTransparency = 0.15 + (math.sin(tTick * 3.5) * 0.5 + 0.5) * 0.50
+                    for _, o in ipairs(fxOrbs) do
+                        o.y = o.y - (o.spd * 1.8)
+                        if o.y < -0.05 then
+                            o.y = 1.04
+                            o.x = ((o.x + 0.27) % 0.90) + 0.05
+                        end
+                        local wobble = math.sin(tTick * 1.6 + o.phase) * 0.012
+                        o.frame.Position = UDim2.new(math.clamp(o.x + wobble, 0.02, 0.98), 0, o.y, 0)
+                    end
+                    task.wait(0.08)
+                else
+                    task.wait(0.20)
+                end
+            end
+        end
+    end))
+
+    -- Vong lap Shimmer luot ngang thanh tieu de + Pulse Ring (tu tam dung khi tat Hieu Ung Menu)
+    table.insert(ui.pmt.fxThreads, task.spawn(function()
+        while gui and gui.Parent do
+            if not cfg.uiFxOn then
+                task.wait(1.0)
+            else
+                if mainWin.Visible then
+                    TopShimmer.Position = UDim2.new(-0.35, 0, 0, 0)
+                    TweenService:Create(TopShimmer, TweenInfo.new(1.15, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), {
+                        Position = UDim2.new(1.15, 0, 0, 0)
+                    }):Play()
+                end
+                if btnHide.Visible then
+                    PulseRing.Size = UDim2.fromScale(1.0, 1.0)
+                    pulseStroke.Transparency = 0.32
+                    TweenService:Create(PulseRing, TweenInfo.new(1.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+                        Size = UDim2.fromScale(1.42, 1.42)
+                    }):Play()
+                    TweenService:Create(pulseStroke, TweenInfo.new(1.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+                        Transparency = 1
+                    }):Play()
+                end
+                task.wait(3.2)
+            end
+        end
+    end))
 
     gui.AncestryChanged:Connect(function(_, p)
         if not p then
             env._csGlassNotify = nil
+            for i = #ui.pmt.fxThreads, 1, -1 do
+                pcall(task.cancel, ui.pmt.fxThreads[i])
+                ui.pmt.fxThreads[i] = nil
+            end
             for i = #ui.pmt.conns, 1, -1 do
                 pcall(function() ui.pmt.conns[i]:Disconnect() end)
                 ui.pmt.conns[i] = nil
@@ -15078,25 +15561,17 @@ do
 
     -- Bridge ham trang thai tuong thich 100% voi Chill Store
     function ui.pmt.openPanelByIdx(idx)
-        mainWin.Visible = true
-        ui.pmt.state = "panel"
+        animateMenuVisible(true, false)
         ui.setActiveTab(idx or cfg.activeTab or 2)
-        syncRawToggleBtnVisual()
     end
     function ui.pmt.collapseToDot()
-        mainWin.Visible = false
-        ui.pmt.state = "dot"
-        syncRawToggleBtnVisual()
+        animateMenuVisible(false, false)
     end
     function ui.pmt.setDot()
-        mainWin.Visible = false
-        ui.pmt.state = "dot"
-        syncRawToggleBtnVisual()
+        animateMenuVisible(false, true)
     end
     function ui.pmt.setPill()
-        mainWin.Visible = true
-        ui.pmt.state = "panel"
-        syncRawToggleBtnVisual()
+        animateMenuVisible(true, false)
     end
     function ui.pmt.layoutTabs() end
 
@@ -15107,7 +15582,7 @@ end
 
 local pop = ui.pmt.panelGroup
 
--- === TAO TAB SIDEBAR + PAGE CONTAINER OCEAN BLUE ===
+-- === TAO TAB SIDEBAR + PAGE CONTAINER OCEAN BLUE FX ===
 function ui.mkSidebarTab(idx, iconTxt, nameTxt)
     local C = ui.raw.C
     local ord = ui.raw.tabOrder[idx] or idx
@@ -15115,25 +15590,26 @@ function ui.mkSidebarTab(idx, iconTxt, nameTxt)
     local PageName = Instance.new("Frame")
     PageName.Name = nameTxt .. "_Control"
     PageName.BackgroundTransparency = 1
-    PageName.Size = UDim2.new(1, -6, 0, 27)
+    PageName.Size = UDim2.new(1, -6, 0, 28)
     PageName.LayoutOrder = ord
     PageName.Parent = ui.raw.controlList
 
     local Frame = Instance.new("Frame")
-    Frame.BackgroundColor3 = Color3.fromRGB(14, 116, 178)
+    Frame.BackgroundColor3 = Color3.fromRGB(14, 130, 200)
     Frame.BackgroundTransparency = 1
     Frame.Position = UDim2.new(0, 4, 0, 0)
     Frame.Size = UDim2.new(1, -4, 1, 0)
     Frame.Parent = PageName
-    cr(Frame, 5)
+    cr(Frame, 6)
+    local tabStroke = st(Frame, Color3.fromRGB(125, 224, 255), 1, 1)
 
     local InLine = Instance.new("Frame")
     InLine.Name = "PageInLine"
     InLine.AnchorPoint = Vector2.new(0, 0.5)
     InLine.BorderSizePixel = 0
     InLine.Position = UDim2.new(0, 3, 0.5, 0)
-    InLine.Size = UDim2.new(0, 4, 0, 16)
-    InLine.BackgroundColor3 = C["Page Selected Color"]
+    InLine.Size = UDim2.new(0, 4, 0, 4)
+    InLine.BackgroundColor3 = Color3.fromRGB(125, 232, 255)
     InLine.BackgroundTransparency = 1
     InLine.Parent = Frame
     cr(InLine, 2)
@@ -15158,7 +15634,21 @@ function ui.mkSidebarTab(idx, iconTxt, nameTxt)
     PageButton.ZIndex = 5
     PageButton.Parent = PageName
 
-    -- Menu Chinh Giua mau Xanh Nuoc Bien noi bat
+    -- Hover truot chu & phat sang nhe tren Sidebar
+    PageButton.MouseEnter:Connect(function()
+        if cfg.activeTab ~= idx then
+            TweenService:Create(Frame, TweenInfo.new(0.15), { BackgroundTransparency = 0.72 }):Play()
+            TweenService:Create(TabTitle, TweenInfo.new(0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Position = UDim2.new(0, 18, 0, 0) }):Play()
+        end
+    end)
+    PageButton.MouseLeave:Connect(function()
+        if cfg.activeTab ~= idx then
+            TweenService:Create(Frame, TweenInfo.new(0.15), { BackgroundTransparency = 1 }):Play()
+            TweenService:Create(TabTitle, TweenInfo.new(0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Position = UDim2.new(0, 14, 0, 0) }):Play()
+        end
+    end)
+
+    -- Menu Chinh Giua mau Xanh Nuoc Bien noi bat + Vien Gradient Neon
     local PageContainer = Instance.new("Frame")
     PageContainer.Name = "Page" .. tostring(idx)
     PageContainer.BackgroundColor3 = Color3.fromRGB(10, 62, 114)
@@ -15168,15 +15658,16 @@ function ui.mkSidebarTab(idx, iconTxt, nameTxt)
     PageContainer.Size = UDim2.fromScale(1, 1)
     PageContainer.Visible = false
     PageContainer.Parent = ui.raw.mainPage
-    cr(PageContainer, 6)
-    st(PageContainer, C["Border Color"], 1.3, 0.22)
+    cr(PageContainer, 7)
+    local pcStroke = st(PageContainer, Color3.fromRGB(255, 255, 255), 1.4, 0.22)
+    ui.raw.addNeonStrokeGrad(pcStroke)
     table.insert(ui.raw.pageContainers, PageContainer)
 
     local pgGrad = Instance.new("UIGradient")
     pgGrad.Color = ColorSequence.new({
-        ColorSequenceKeypoint.new(0, Color3.fromRGB(14, 86, 148)),
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(16, 94, 162)),
         ColorSequenceKeypoint.new(0.55, Color3.fromRGB(10, 62, 114)),
-        ColorSequenceKeypoint.new(1, Color3.fromRGB(7, 42, 82))
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(6, 38, 76))
     })
     pgGrad.Rotation = 90
     pgGrad.Parent = PageContainer
@@ -15189,7 +15680,7 @@ function ui.mkSidebarTab(idx, iconTxt, nameTxt)
     PageTitle.Text = nameTxt
     PageTitle.TextSize = 15
     PageTitle.TextXAlignment = Enum.TextXAlignment.Left
-    PageTitle.TextColor3 = Color3.fromRGB(186, 236, 255)
+    PageTitle.TextColor3 = Color3.fromRGB(196, 240, 255)
     PageTitle.Parent = PageContainer
 
     local pg = Instance.new("ScrollingFrame")
@@ -15227,8 +15718,8 @@ function ui.mkSidebarTab(idx, iconTxt, nameTxt)
     PgSearch.ClipsDescendants = true
     PgSearch.ZIndex = 4
     PgSearch.Parent = PageContainer
-    cr(PgSearch, 4)
-    st(PgSearch, C["Stroke Color"], 1, 0.55)
+    cr(PgSearch, 5)
+    st(PgSearch, C["Stroke Color"], 1, 0.50)
 
     local PgSearchIcon = Instance.new("ImageLabel")
     PgSearchIcon.AnchorPoint = Vector2.new(0, 0.5)
@@ -15269,7 +15760,7 @@ function ui.mkSidebarTab(idx, iconTxt, nameTxt)
     end)
     PgSearchBtn.MouseButton1Click:Connect(function()
         pgSearchOpen = not pgSearchOpen
-        TweenService:Create(PgSearch, TweenInfo.new(C["Tween Animation 2 Speed"]), {
+        TweenService:Create(PgSearch, TweenInfo.new(C["Tween Animation 2 Speed"], Enum.EasingStyle.Quart, Enum.EasingDirection.Out), {
             Size = pgSearchOpen and UDim2.new(0, 175, 0, 20) or UDim2.new(0, 20, 0, 20)
         }):Play()
         if not pgSearchOpen and PgSearchBox.Text ~= "" then PgSearchBox.Text = "" end
@@ -15284,7 +15775,7 @@ function ui.mkSidebarTab(idx, iconTxt, nameTxt)
     end)
 
     local tabObj = {
-        idx = idx, Name = nameTxt, _btn = PageName, _bg = Frame, _inLine = InLine,
+        idx = idx, Name = nameTxt, _btn = PageName, _bg = Frame, _stroke = tabStroke, _inLine = InLine,
         _page = pg, _container = PageContainer, _pageTitle = PageTitle, _lbl = TabTitle
     }
     PageButton.MouseButton1Click:Connect(function()
@@ -15293,7 +15784,7 @@ function ui.mkSidebarTab(idx, iconTxt, nameTxt)
 
     ui.pmt.tabsByIdx[idx] = tabObj
     table.insert(ui.pmt.tabs, tabObj)
-    ui.tabBtns[idx] = { btn = PageName, stroke = nil, acc = InLine, icon = nil, lbl = TabTitle, tabObj = tabObj }
+    ui.tabBtns[idx] = { btn = PageName, stroke = tabStroke, acc = InLine, icon = nil, lbl = TabTitle, tabObj = tabObj }
     ui.pages[idx] = pg
     return pg
 end
@@ -15310,7 +15801,7 @@ local pgWebhook = ui.mkSidebarTab(8,  "WH", "Webhook")
 ui.pgHop        = ui.mkSidebarTab(9,  "SV", "Hop Server")
 ui.pgStack      = ui.mkSidebarTab(10, "BS", "Stack Farm")
 
--- ================= HELPER SECTION / CARD / TOGGLE / ACTION / INPUT (OCEAN BLUE) =================
+-- ================= HELPER SECTION / CARD / PILL TOGGLE / ACTION / INPUT (OCEAN BLUE FX) =================
 ui.cardOrder = 0
 function ui.nextOrd() ui.cardOrder = ui.cardOrder + 1; return ui.cardOrder end
 
@@ -15332,13 +15823,13 @@ function ui.mkSection(parent, text)
     Section.BackgroundTransparency = 0.22
     Section.BorderSizePixel = 0
     Section.Parent = parent
-    cr(Section, 6)
-    st(Section, C["Stroke Color"], 1, 0.42)
+    cr(Section, 7)
+    st(Section, C["Stroke Color"], 1, 0.38)
 
     local sGrad = Instance.new("UIGradient")
     sGrad.Color = ColorSequence.new({
-        ColorSequenceKeypoint.new(0, Color3.fromRGB(16, 88, 152)),
-        ColorSequenceKeypoint.new(1, Color3.fromRGB(9, 54, 100))
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(18, 96, 164)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(9, 52, 98))
     })
     sGrad.Rotation = 90
     sGrad.Parent = Section
@@ -15374,7 +15865,7 @@ function ui.mkSection(parent, text)
     Linesec.BorderSizePixel = 0
     Linesec.Position = UDim2.new(0.5, 0, 1, -2)
     Linesec.Size = UDim2.new(1, -12, 0, 2)
-    Linesec.BackgroundColor3 = C["Section Underline Color"]
+    Linesec.BackgroundColor3 = Color3.fromRGB(125, 232, 255)
     Linesec.Parent = Topsec
 
     local lg = Instance.new("UIGradient")
@@ -15402,8 +15893,19 @@ function ui.mkBaseCard(parent, h, searchKey)
     f.BorderSizePixel = 0
     f.ClipsDescendants = true
     f.Parent = host
-    cr(f, 6)
-    st(f, C["Stroke Color"], 1, 0.55)
+    cr(f, 7)
+    local cStroke = st(f, C["Stroke Color"], 1, 0.56)
+
+    -- Hover sang vien muot tren tung the chuc nang
+    f.MouseEnter:Connect(function()
+        TweenService:Create(cStroke, TweenInfo.new(0.16), { Transparency = 0.16, Color = Color3.fromRGB(125, 224, 255) }):Play()
+        TweenService:Create(f, TweenInfo.new(0.16), { BackgroundColor3 = Color3.fromRGB(13, 66, 118) }):Play()
+    end)
+    f.MouseLeave:Connect(function()
+        TweenService:Create(cStroke, TweenInfo.new(0.16), { Transparency = 0.56, Color = C["Stroke Color"] }):Play()
+        TweenService:Create(f, TweenInfo.new(0.16), { BackgroundColor3 = Color3.fromRGB(9, 48, 88) }):Play()
+    end)
+
     table.insert(ui.cards, f)
     if searchKey then
         table.insert(ui.searchItems, { frame = f, section = host, page = parent, key = string.lower(searchKey) })
@@ -15439,29 +15941,33 @@ function ui.mkCardLabels(card, title, sub, rightSpace)
     return t, s
 end
 
--- Toggle Checkbox Ocean Blue
+-- Cong tac truot Pill Switch phat sang hien dai (thay cho checkbox cu)
 function ui.mkToggleCard(parent, title, sub)
     local C = ui.raw.C
     local card = ui.mkBaseCard(parent, 46, title .. " " .. sub)
-    local tLbl, sLbl = ui.mkCardLabels(card, title, sub, 42)
+    local tLbl, sLbl = ui.mkCardLabels(card, title, sub, 56)
 
-    local checkbox = Instance.new("ImageLabel")
-    checkbox.AnchorPoint = Vector2.new(1, 0.5)
-    checkbox.BackgroundTransparency = 1
-    checkbox.Position = UDim2.new(1, -10, 0.5, 0)
-    checkbox.Size = UDim2.new(0, 24, 0, 24)
-    checkbox.Image = "rbxassetid://4552505888"
-    checkbox.ImageColor3 = C["Toggle Border Color"]
-    checkbox.Parent = card
+    -- Thanh truot dang vien thuoc (42 x 22)
+    local track = Instance.new("Frame")
+    track.AnchorPoint = Vector2.new(1, 0.5)
+    track.Position = UDim2.new(1, -10, 0.5, 0)
+    track.Size = UDim2.new(0, 42, 0, 22)
+    track.BackgroundColor3 = Color3.fromRGB(8, 30, 56)
+    track.BorderSizePixel = 0
+    track.ZIndex = 3
+    track.Parent = card
+    cr(track, 11)
+    local trSt = st(track, Color3.fromRGB(56, 189, 248), 1.2, 0.52)
 
-    local check = Instance.new("Frame")
-    check.AnchorPoint = Vector2.new(0.5, 0.5)
-    check.Position = UDim2.new(0.5, 0, 0.5, 0)
-    check.Size = UDim2.new(0, 0, 0, 0)
-    check.BackgroundColor3 = Color3.fromRGB(56, 189, 248)
-    check.BorderSizePixel = 0
-    check.Parent = checkbox
-    cr(check, 2)
+    local knob = Instance.new("Frame")
+    knob.AnchorPoint = Vector2.new(0, 0.5)
+    knob.Position = UDim2.new(0, 3, 0.5, 0)
+    knob.Size = UDim2.new(0, 16, 0, 16)
+    knob.BackgroundColor3 = Color3.fromRGB(190, 226, 248)
+    knob.BorderSizePixel = 0
+    knob.ZIndex = 4
+    knob.Parent = track
+    cr(knob, 8)
 
     local hit = Instance.new("TextButton")
     hit.Size = UDim2.fromScale(1, 1)
@@ -15470,20 +15976,45 @@ function ui.mkToggleCard(parent, title, sub)
     hit.ZIndex = 10
     hit.Parent = card
 
-    local trSt = st(check, C["Border Color"], 1, 1)
-    local obj = { card = card, hit = hit, titleLbl = tLbl, subLbl = sLbl, track = checkbox, trStroke = trSt, knob = check, _state = nil }
+    -- Hieu ung loe sang nhe khi bam bat/tat
+    hit.MouseButton1Down:Connect(function()
+        local flash = Instance.new("Frame")
+        flash.BackgroundColor3 = Color3.fromRGB(125, 232, 255)
+        flash.BackgroundTransparency = 0.80
+        flash.BorderSizePixel = 0
+        flash.Size = UDim2.fromScale(1, 1)
+        flash.ZIndex = 2
+        flash.Parent = card
+        cr(flash, 7)
+        local tw = TweenService:Create(flash, TweenInfo.new(0.28, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+            BackgroundTransparency = 1
+        })
+        tw:Play()
+        tw.Completed:Connect(function() flash:Destroy() end)
+    end)
+
+    local obj = { card = card, hit = hit, titleLbl = tLbl, subLbl = sLbl, track = track, trStroke = trSt, knob = knob, _state = nil }
     function obj:set(on)
         local v = (on == true)
         if self._state == v then return end
         self._state = v
-        TweenService:Create(self.knob, TweenInfo.new(C["Tween Animation 1 Speed"]), {
-            Size = v and UDim2.new(0.55, 0, 0.55, 0) or UDim2.new(0, 0, 0, 0)
+        local spd = C["Tween Animation 1 Speed"]
+        TweenService:Create(self.track, TweenInfo.new(spd), {
+            BackgroundColor3 = v and Color3.fromRGB(14, 165, 233) or Color3.fromRGB(8, 30, 56)
+        }):Play()
+        TweenService:Create(self.trStroke, TweenInfo.new(spd), {
+            Color = v and Color3.fromRGB(165, 238, 255) or Color3.fromRGB(56, 189, 248),
+            Transparency = v and 0.08 or 0.52
+        }):Play()
+        TweenService:Create(self.knob, TweenInfo.new(spd + 0.04, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+            Position = v and UDim2.new(1, -19, 0.5, 0) or UDim2.new(0, 3, 0.5, 0),
+            BackgroundColor3 = v and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(175, 212, 236)
         }):Play()
     end
     return obj
 end
 
--- Button Card Ocean Blue (Gradient Xanh Nuoc Bien + Hover Scale + Click Ripple)
+-- Button Card Ocean Blue FX (Gradient + Shine Luot + Hover Scale + Click Ripple)
 function ui.mkActionCard(parent, title, sub, btnTxt)
     local C = ui.raw.C
     local card = ui.mkBaseCard(parent, 46, title .. " " .. sub)
@@ -15506,6 +16037,7 @@ function ui.mkActionCard(parent, title, sub, btnTxt)
     ClickArea.ZIndex = 9
     ClickArea.Parent = card
     cr(ClickArea, 10)
+    st(ClickArea, Color3.fromRGB(165, 238, 255), 1, 0.45)
 
     local bgGrad = Instance.new("UIGradient")
     bgGrad.Color = ColorSequence.new({
@@ -15522,10 +16054,27 @@ function ui.mkActionCard(parent, title, sub, btnTxt)
     gloss.Position = UDim2.new(0.5, 0, 0, 2)
     gloss.Size = UDim2.new(1, -6, 0, 9)
     gloss.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-    gloss.BackgroundTransparency = 0.78
+    gloss.BackgroundTransparency = 0.76
     gloss.BorderSizePixel = 0
     gloss.Parent = ClickArea
     cr(gloss, 8)
+
+    local shine = Instance.new("Frame")
+    shine.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+    shine.BackgroundTransparency = 0.68
+    shine.BorderSizePixel = 0
+    shine.Position = UDim2.new(-0.5, 0, 0, 0)
+    shine.Size = UDim2.new(0.38, 0, 1, 0)
+    shine.ZIndex = 4
+    shine.Parent = ClickArea
+    local shGrad = Instance.new("UIGradient")
+    shGrad.Transparency = NumberSequence.new({
+        NumberSequenceKeypoint.new(0, 1),
+        NumberSequenceKeypoint.new(0.5, 0.2),
+        NumberSequenceKeypoint.new(1, 1)
+    })
+    shGrad.Rotation = 25
+    shGrad.Parent = shine
 
     local btnScale = Instance.new("UIScale")
     btnScale.Scale = 1
@@ -15542,33 +16091,45 @@ function ui.mkActionCard(parent, title, sub, btnTxt)
     btn.ZIndex = 5
     btn.Parent = ClickArea
 
+    local function playShine()
+        shine.Position = UDim2.new(-0.5, 0, 0, 0)
+        TweenService:Create(shine, TweenInfo.new(0.38, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+            Position = UDim2.new(1.25, 0, 0, 0)
+        }):Play()
+    end
+
     btn.MouseEnter:Connect(function()
-        TweenService:Create(btnScale, TweenInfo.new(0.12, Enum.EasingStyle.Sine), { Scale = 1.05 }):Play()
+        TweenService:Create(btnScale, TweenInfo.new(0.14, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1.06 }):Play()
+        playShine()
     end)
     btn.MouseLeave:Connect(function()
-        TweenService:Create(btnScale, TweenInfo.new(0.12, Enum.EasingStyle.Sine), { Scale = 1 }):Play()
+        TweenService:Create(btnScale, TweenInfo.new(0.14, Enum.EasingStyle.Sine), { Scale = 1 }):Play()
     end)
     btn.MouseButton1Down:Connect(function()
+        TweenService:Create(btnScale, TweenInfo.new(0.08), { Scale = 0.94 }):Play()
         local ripple = Instance.new("Frame")
         ripple.AnchorPoint = Vector2.new(0.5, 0.5)
         ripple.Position = UDim2.fromScale(0.5, 0.5)
         ripple.Size = UDim2.fromOffset(0, 0)
         ripple.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-        ripple.BackgroundTransparency = 0.50
+        ripple.BackgroundTransparency = 0.42
         ripple.ZIndex = 6
         ripple.Parent = ClickArea
-        cr(ripple, 10)
-        local tw = TweenService:Create(ripple, TweenInfo.new(0.32, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-            Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1
+        cr(ripple, 14)
+        local tw = TweenService:Create(ripple, TweenInfo.new(0.34, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+            Size = UDim2.fromScale(1.3, 1.3), BackgroundTransparency = 1
         })
         tw:Play()
         tw.Completed:Connect(function() ripple:Destroy() end)
+    end)
+    btn.MouseButton1Up:Connect(function()
+        TweenService:Create(btnScale, TweenInfo.new(0.14, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1.0 }):Play()
     end)
 
     return { card = card, hit = hit, titleLbl = tLbl, subLbl = sLbl, btn = btn }
 end
 
--- Input Card Ocean Blue (Gach chan xanh nuoc bien khi Focus)
+-- Input Card Ocean Blue FX (Gach chan xanh nuoc bien gian tu giua khi Focus)
 function ui.mkInputCard(parent, title, ph, val)
     local C = ui.raw.C
     local card = ui.mkBaseCard(parent, 58, title .. " " .. ph)
@@ -15591,7 +16152,8 @@ function ui.mkInputCard(parent, title, ph, val)
     boxBg.BackgroundTransparency = 0.15
     boxBg.ClipsDescendants = true
     boxBg.Parent = card
-    cr(boxBg, 4)
+    cr(boxBg, 5)
+    local bStroke = st(boxBg, Color3.fromRGB(56, 189, 248), 1, 0.65)
 
     local bx = Instance.new("TextBox")
     bx.Size = UDim2.new(1, -10, 1, 0)
@@ -15609,23 +16171,27 @@ function ui.mkInputCard(parent, title, ph, val)
     bx.Parent = boxBg
 
     local line = Instance.new("Frame")
-    line.BackgroundColor3 = C["Box Highlight Color"]
-    line.BackgroundTransparency = 1
+    line.AnchorPoint = Vector2.new(0.5, 1)
+    line.BackgroundColor3 = Color3.fromRGB(125, 232, 255)
+    line.BackgroundTransparency = 0.1
     line.BorderSizePixel = 0
-    line.Position = UDim2.new(0, 0, 1, -2)
-    line.Size = UDim2.new(1, 0, 0, 3)
+    line.Position = UDim2.new(0.5, 0, 1, 0)
+    line.Size = UDim2.new(0, 0, 0, 2)
     line.Parent = boxBg
     cr(line, 2)
 
     bx.Focused:Connect(function()
-        TweenService:Create(line, TweenInfo.new(C["Tween Animation 2 Speed"]), { BackgroundTransparency = 0 }):Play()
+        TweenService:Create(line, TweenInfo.new(0.24, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), { Size = UDim2.new(1, 0, 0, 2) }):Play()
+        TweenService:Create(bStroke, TweenInfo.new(0.20), { Transparency = 0.15, Color = Color3.fromRGB(125, 224, 255) }):Play()
     end)
     bx.FocusLost:Connect(function()
-        TweenService:Create(line, TweenInfo.new(C["Tween Animation 2 Speed"]), { BackgroundTransparency = 1 }):Play()
+        TweenService:Create(line, TweenInfo.new(0.20, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Size = UDim2.new(0, 0, 0, 2) }):Play()
+        TweenService:Create(bStroke, TweenInfo.new(0.20), { Transparency = 0.65, Color = Color3.fromRGB(56, 189, 248) }):Play()
     end)
     table.insert(ui.inputs, boxBg)
     return bx
 end
+
 
 -- ================= XAY DUNG NOI DUNG CAC TAB (SAP XEP GON GANG) =================
 function ui.mkMiniSeg(parent, xs, xo, ws, wo, y, txt)
@@ -15938,8 +16504,12 @@ ui.tgEsp    = ui.mkToggleCard(pgEsp, "ESP Nguoi Choi Toan Map", "Hien ten, Level
 ui.tgEspBox = ui.mkToggleCard(pgEsp, "Khoi Vuong Player (Box ESP 3D)", "Hien khoi vuong 3D bao quanh nguoi choi xuyen tuong toan map")
 ui.tgEspHp  = ui.mkToggleCard(pgEsp, "ESP Mau Player (HP Bar)", "Hien thanh mau & chi so HP cua nguoi choi xuyen tuong toan map")
 ui.actLang  = ui.mkActionCard(pgEsp, "Ngon Ngu / Language", "Chuyen doi giao dien giua Tieng Viet va English", "Tieng Viet >")
-ui.tgLag    = ui.mkToggleCard(pgEsp, "Fix Lag Manh", "Tat hieu ung, bong, giam do hoa sieu muot FPS")
-ui.tg3D     = ui.mkToggleCard(pgEsp, "Tat Render 3D (Treo AFK)", "Giam toi da tai GPU/CPU khi treo may lau")
+ui.tgLag      = ui.mkToggleCard(pgEsp, "Fix Lag Manh", "Tat hieu ung, bong, giam do hoa co ban cho muot FPS")
+ui.tgUltraLag = ui.mkToggleCard(pgEsp, "Fix Lag Cuc Manh (Ultra / Potato)", "Giam Mesh LOD, Lighting Compatibility, an la cay/phu kien, chong giat combat & don RAM")
+ui.tgUiFx     = ui.mkToggleCard(pgEsp, "Hieu Ung Menu (Tat De Giam Lag UI)", "Bat/tat vien xoay neon, hat sang noi, shimmer tren menu")
+ui.actFpsCap  = ui.mkActionCard(pgEsp, "Gioi Han FPS (FPS Cap)", "Chon 30 / 60 / 90 / 120 / 240 FPS de giam nong may & do giat", tostring(cfg.fpsCap or 60) .. " FPS >")
+ui.actCleanRam = ui.mkActionCard(pgEsp, "Quet Fix Lag & Don RAM Ngay", "Quet toi uu lai map moi load va giai phong RAM ngay lap tuc", "Don >")
+ui.tg3D       = ui.mkToggleCard(pgEsp, "Tat Render 3D (Treo AFK)", "Giam toi da tai GPU/CPU khi treo may lau")
 ui.actGlass = ui.mkActionCard(pgEsp, "Do Trong Suot Kinh", "Chuyen 3 muc trong suot (Xanh Trong / Sieu Trong / Xanh Dam)", "Kinh 1 >")
 ui.actZoom  = ui.mkActionCard(pgEsp, "Phong To Giao Dien", "Dieu chinh ti le hien thi Menu & HUD (85% - 145%)", "100% >")
 
@@ -16143,6 +16713,7 @@ ui.logoDot = Instance.new("Frame"); ui.logoDot.Size = UDim2.new(0, 8, 0, 8); ui.
 -- ================= DONG BO GIAO DIEN, SEARCH, FPS & WEBHOOK =================
 function ui.setActiveTab(idx)
     local C = ui.raw.C
+    local prevIdx = cfg.activeTab
     cfg.activeTab = idx
     ui.pmt.activeIdx = idx
     local targetTab = ui.pmt.tabsByIdx[idx]
@@ -16150,21 +16721,41 @@ function ui.setActiveTab(idx)
     for i, t in pairs(ui.pmt.tabsByIdx) do
         local isSel = (i == idx)
         if t._container then
-            t._container.Visible = isSel
-            t._container.Position = UDim2.new(0, 0, 0, 0)
+            if isSel then
+                t._container.Visible = true
+                if prevIdx ~= idx then
+                    t._container.Position = UDim2.new(0, 0, 0, 14)
+                    TweenService:Create(t._container, TweenInfo.new(0.22, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
+                        Position = UDim2.new(0, 0, 0, 0)
+                    }):Play()
+                else
+                    t._container.Position = UDim2.new(0, 0, 0, 0)
+                end
+            else
+                t._container.Visible = false
+            end
         end
         if t._bg then
             TweenService:Create(t._bg, TweenInfo.new(C["Tween Animation 1 Speed"]), {
-                BackgroundTransparency = isSel and 0.45 or 1
+                BackgroundTransparency = isSel and 0.38 or 1
+            }):Play()
+        end
+        if t._stroke then
+            TweenService:Create(t._stroke, TweenInfo.new(C["Tween Animation 1 Speed"]), {
+                Transparency = isSel and 0.25 or 1
             }):Play()
         end
         if t._inLine then
-            TweenService:Create(t._inLine, TweenInfo.new(C["Tween Animation 1 Speed"]), {
-                BackgroundTransparency = isSel and 0 or 1
+            TweenService:Create(t._inLine, TweenInfo.new(0.24, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+                BackgroundTransparency = isSel and 0 or 1,
+                Size = isSel and UDim2.new(0, 4, 0, 18) or UDim2.new(0, 4, 0, 4)
             }):Play()
         end
         if t._lbl then
-            t._lbl.TextColor3 = isSel and C["Title Text Color"] or C["GUI Text Color"]
+            t._lbl.TextColor3 = isSel and Color3.fromRGB(196, 244, 255) or C["GUI Text Color"]
+            TweenService:Create(t._lbl, TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+                Position = isSel and UDim2.new(0, 18, 0, 0) or UDim2.new(0, 14, 0, 0)
+            }):Play()
         end
     end
     if ui.pTitle then
@@ -16284,7 +16875,11 @@ function ui.applyLanguage()
     setLbl(ui.tgEspBox, "Khoi Vuong Player (Box ESP 3D)", "Player Box ESP (3D)", "Hien khoi vuong 3D bao quanh nguoi choi xuyen tuong toan map", "Draw 3D box around players through walls")
     setLbl(ui.tgEspHp, "ESP Mau Player (HP Bar)", "Player HP Bar ESP", "Hien thanh mau & chi so HP cua nguoi choi xuyen tuong toan map", "Show live health bar & HP value above players")
     setLbl(ui.actLang, "Ngon Ngu / Language", "Language / Ngon Ngu", "Chuyen doi giao dien giua Tieng Viet va English", "Switch UI language between English and Vietnamese")
-    setLbl(ui.tgLag, "Fix Lag Manh", "Strong FPS Boost", "Tat hieu ung, bong, giam do hoa sieu muot FPS", "Disable effects & shadows for maximum FPS")
+    setLbl(ui.tgLag, "Fix Lag Manh", "Strong FPS Boost", "Tat hieu ung, bong, giam do hoa co ban cho muot FPS", "Disable basic effects & shadows for smoother FPS")
+    setLbl(ui.tgUltraLag, "Fix Lag Cuc Manh (Ultra / Potato)", "Ultra Fix Lag (Potato Mode)", "Giam Mesh LOD, Lighting Compatibility, an la cay/phu kien, chong giat combat & don RAM", "Mesh LOD 1, Compatibility lighting, hide foliage/accessories, combat anti-spike & RAM GC")
+    setLbl(ui.tgUiFx, "Hieu Ung Menu (Tat De Giam Lag UI)", "Menu Visual FX (Off = Max FPS)", "Bat/tat vien xoay neon, hat sang noi, shimmer tren menu", "Toggle rotating neon border, floating orbs & header shimmer")
+    setLbl(ui.actFpsCap, "Gioi Han FPS (FPS Cap)", "FPS Cap Limit", "Chon 30 / 60 / 90 / 120 / 240 FPS de giam nong may & do giat", "Cycle 30 / 60 / 90 / 120 / 240 FPS cap to reduce throttling")
+    setLbl(ui.actCleanRam, "Quet Fix Lag & Don RAM Ngay", "Re-Scan Fix Lag & Clean RAM", "Quet toi uu lai map moi load va giai phong RAM ngay lap tuc", "Re-optimize newly loaded map objects and free memory now")
     setLbl(ui.tg3D, "Tat Render 3D (Treo AFK)", "Disable 3D Rendering (AFK)", "Giam toi da tai GPU/CPU khi treo may lau", "Minimize GPU/CPU usage during long AFK")
     setLbl(ui.actGlass, "Do Trong Suot Kinh", "UI Transparency", "Chuyen 3 muc kinh mo (Trong vua / Sieu trong / Dam)", "Cycle 3 dark transparency levels")
     setLbl(ui.actZoom, "Phong To Giao Dien", "UI Scale", "Dieu chinh ti le hien thi Menu & HUD (85% - 145%)", "Adjust Menu & HUD display scale (85% - 145%)")
@@ -16648,6 +17243,9 @@ local function syncUI()
     if ui.tgEspHp then ui.tgEspHp:set(cfg.espHp) end
     if ui.actLang then ui.actLang.btn.Text = (cfg.lang == "en") and "English >" or "Tieng Viet >" end
     ui.tgLag:set(cfg.fixLag)
+    if ui.tgUltraLag then ui.tgUltraLag:set(cfg.ultraFixLag) end
+    if ui.tgUiFx then ui.tgUiFx:set(cfg.uiFxOn) end
+    if ui.actFpsCap then ui.actFpsCap.btn.Text = tostring(cfg.fpsCap or 60) .. " FPS >" end
     ui.tg3D:set(not cfg.render3D)
 
     if ui.v3PlrLbl then
@@ -18182,9 +18780,46 @@ end
 ui.actLang.btn.MouseButton1Click:Connect(ui.toggleLanguage)
 ui.actLang.hit.MouseButton1Click:Connect(ui.toggleLanguage)
 ui.tgLag.hit.MouseButton1Click:Connect(function()
-    cfg.fixLag = not cfg.fixLag; syncUI(); saveAll()
+    cfg.fixLag = not cfg.fixLag
+    if not cfg.fixLag then cfg.ultraFixLag = false end
+    syncUI(); saveAll()
     if cfg.fixLag then applyStrongFixLag(false) else stopFixLag(); note("Fix Lag: OFF", "Da tat fix lag.") end
 end)
+ui.tgUltraLag.hit.MouseButton1Click:Connect(function()
+    cfg.ultraFixLag = not cfg.ultraFixLag
+    if cfg.ultraFixLag then cfg.fixLag = true end
+    syncUI(); saveAll()
+    if cfg.ultraFixLag then
+        applyStrongFixLag(false)
+    elseif cfg.fixLag then
+        note("Fix Lag Cuc Manh: OFF", "Da chuyen ve Fix Lag Manh co ban.")
+    else
+        stopFixLag()
+        note("Fix Lag Cuc Manh: OFF", "Da tat Fix Lag.")
+    end
+end)
+ui.tgUiFx.hit.MouseButton1Click:Connect(function()
+    cfg.uiFxOn = not cfg.uiFxOn
+    if ui.raw and ui.raw.syncUiFxState then ui.raw.syncUiFxState() end
+    syncUI(); saveAll()
+    note(cfg.uiFxOn and "Hieu Ung Menu: ON" or "Hieu Ung Menu: OFF",
+        cfg.uiFxOn and "Da bat vien xoay neon & hat sang tren menu!" or "Da tat hieu ung menu de giam lag UI toi da!")
+end)
+function ui.cycleFpsCap()
+    local cur = tonumber(cfg.fpsCap) or 60
+    local nextVal = lagState.fpsPresets[1]
+    for i, v in ipairs(lagState.fpsPresets) do
+        if v == cur then nextVal = lagState.fpsPresets[(i % #lagState.fpsPresets) + 1]; break end
+    end
+    cfg.fpsCap = nextVal
+    lagState.applyFpsCap()
+    syncUI(); saveAll()
+    note("Gioi Han FPS", "Da dat gioi han FPS: " .. tostring(cfg.fpsCap) .. " FPS")
+end
+ui.actFpsCap.btn.MouseButton1Click:Connect(ui.cycleFpsCap)
+ui.actFpsCap.hit.MouseButton1Click:Connect(ui.cycleFpsCap)
+ui.actCleanRam.btn.MouseButton1Click:Connect(lagState.cleanRamNow)
+ui.actCleanRam.hit.MouseButton1Click:Connect(lagState.cleanRamNow)
 ui.tg3D.hit.MouseButton1Click:Connect(function()
     cfg.render3D = not cfg.render3D; pcall(function() RunService:Set3dRenderingEnabled(cfg.render3D) end); syncUI()
     note("Render 3D", cfg.render3D and "Da BAT lai 3D" or "Da TAT 3D (Sieu nhe AFK)")
@@ -18779,7 +19414,7 @@ task.delay(0.85, function()
 end)
 if cfg.autoTeam == "Pirates" or cfg.autoTeam == "Marines" then srv.applyTeam(cfg.autoTeam, false) end
 melee.armAutoExec(false); ui.setActiveTab(2); ui.applyGlassTheme(); ui.applyLanguage(); syncUI(); ui.rebuildMeleeList(); ui.rebuildPlayerList(); ui.rebuildV3PlayerList(); if cfg.autoV3Follow then v3Sync.rebind() end; refresh(); ui.triggerScan()
-if cfg.fixLag then applyStrongFixLag(true) end; if cfg.espOn or cfg.espBox or cfg.espHp then esp.updateAllESP() end; if cfg.aimBody then setAimBodyLoop(true) end
+lagState.applyFpsCap(); if cfg.fixLag or cfg.ultraFixLag then applyStrongFixLag(true) end; if cfg.espOn or cfg.espBox or cfg.espHp then esp.updateAllESP() end; if cfg.aimBody then setAimBodyLoop(true) end
 movement.bindRespawn()
 moveCtrl.init()
 skillFly.init()
@@ -18912,7 +19547,7 @@ task.spawn(function()
     end
 end)
 task.spawn(function() while gui and gui.Parent do if cfg.espOn or cfg.espBox or cfg.espHp then esp.updateAllESP() end; task.wait(0.35) end end)
-task.spawn(function() while gui and gui.Parent do refresh(); task.wait(0.5) end end)
+task.spawn(function() while gui and gui.Parent do refresh(); task.wait(cfg.ultraFixLag and 0.90 or 0.55) end end)
 end)
 
 if not okRun then
